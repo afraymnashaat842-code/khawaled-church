@@ -49,6 +49,7 @@ Views.home = () => {
   const up = upcomingEvents(120, 6);
   const doneN = AGPEYA_HOURS.filter(h => tr[h.id]).length;
   const todayStories = getSynaxStories(info.coptic.month, info.coptic.day);
+  const readingPin = window.BibleProgress ? window.BibleProgress.getPin() : null;
 
   const synHtml = todayStories.length
     ? todayStories.map(st => st.b
@@ -72,6 +73,16 @@ Views.home = () => {
       ${info.fast ? `<div style="font-size:14px;opacity:.88;margin-top:4px">${esc(info.fast.desc)}</div>` : ''}
     </div>
   </div>
+
+  ${readingPin ? `<div class="card resume-banner">
+    <div class="row" style="align-items:center;gap:8px">
+      <div style="flex:1;min-width:160px">
+        <div class="muted" style="font-size:13px">📍 آخر مكان وقفت عنده في قراءة الكتاب المقدس:</div>
+        <b style="font-size:16.5px">${esc(readingPin.title)}</b>
+      </div>
+      <a class="btn gold" href="${readingPin.hash}">📖 كمّل القراءة من هنا</a>
+    </div>
+  </div>` : ''}
 
   <div class="grid g2">
     <div class="card">

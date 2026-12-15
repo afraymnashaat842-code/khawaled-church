@@ -1,8 +1,10 @@
 /* sw.js — Service Worker للتشغيل بدون إنترنت 100% */
-const CACHE_NAME = 'church-khawaled-final-20261215-184023';
+const CACHE_NAME = 'church-v1797358363';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./css/mobile-fix.css",
+  "./js/enhancements.js",
   "./main.js",
   "./manifest.json",
   "./package.json",

@@ -1,32 +1,85 @@
 /* ============================================================
-   view-bible.js - الكتاب المقدس الكامل + المزامير + الموضوعات + القطمارس الكامل + الخطة + البحث
+   view-bible.js - الكتاب المقدس الكامل + علامة «وقفت هنا» + المزامير + القطمارس + البحث
    ============================================================ */
 const OT_END = 39;
 function needBible() {
   return `<div class="card warn"><b>نص الكتاب المقدس غير مثبّت بعد.</b><br>ضع ملف <code>data/ar_svd_raw.json</code> ثم شغّل <code>python tools/build_bible.py</code>.</div>`;
 }
 
+function getReadingPinSafe() {
+  if (window.BibleProgress) return window.BibleProgress.getPin();
+  const last = store.get('lastRead', null);
+  return last ? { type: 'canon', b: last.b, c: last.c, cNum: last.c, v: null, title: `${BOOK_NAMES[last.b]} ${last.c}`, hash: `#/bible/${last.b}/${last.c}` } : null;
+}
+
+function decoratePinnedVerse(containerSel, pin, curHash) {
+  const box = document.querySelector(containerSel);
+  if (!box) return;
+  // Ensure every canonical verse has data-v for auto-tracking & scrolling
+  box.querySelectorAll('.v').forEach((el, idx) => {
+    if (!el.dataset.v) {
+      if (el.dataset.key) {
+        const parts = el.dataset.key.split('.');
+        if (parts[2]) el.dataset.v = parts[2];
+      } else {
+        el.dataset.v = String(idx + 1);
+      }
+    }
+    el.classList.remove('pinned-v');
+    const oldTag = el.querySelector('.pin-tag');
+    if (oldTag) oldTag.remove();
+  });
+  if (pin && pin.hash === curHash && pin.v) {
+    const target = box.querySelector(`.v[data-v="${pin.v}"]`);
+    if (target) {
+      target.classList.add('pinned-v');
+      const tag = document.createElement('span');
+      tag.className = 'pin-tag';
+      tag.textContent = '📍 وقفت هنا';
+      target.insertBefore(tag, target.firstChild);
+    }
+  }
+}
+
 Views.bible = (bs, cs, ds) => {
   if (!hasBible) return { title: 'الكتاب المقدس', html: needBible() };
+  const curPin = getReadingPinSafe();
+
   if (bs === undefined) {
-    const links = (a, b) => BOOK_NAMES.slice(a, b).map((n, i) => `<a href="#/bible/${a + i}">${n}<small class="muted" style="display:block;font-size:12px">${chapterCount(a + i)} إصحاح</small></a>`).join('');
-    const last = store.get('lastRead', null);
+    const links = (a, b) => BOOK_NAMES.slice(a, b).map((n, i) => {
+      const bi = a + i;
+      const tot = chapterCount(bi);
+      const readCnt = window.BibleProgress ? window.BibleProgress.countReadInBook('canon', bi, tot) : 0;
+      return `<a href="#/bible/${bi}">${n}<small class="muted" style="display:block;font-size:12px">${tot} إصحاح${readCnt ? ` · ✓ ${readCnt}` : ''}</small></a>`;
+    }).join('');
     const bms = store.get('bookmarks', []);
     return {
       title: 'الكتاب المقدس (٦٦ سفراً كاملاً)',
       html: `
-        <div class="card row">
-          ${last ? `<span>📍 آخر قراءة:</span><a class="btn gold sm" href="#/bible/${last.b}/${last.c}">${BOOK_NAMES[last.b]} ${last.c}</a>` : '<span>📖 ٣١,١٠٢ آية متاحة بالكامل بدون إنترنت</span>'}
-          <span class="spacer"></span>
-          <a class="btn ghost sm" href="#/bible/bookmarks">⭐ المحفوظات (${bms.length})</a>
-          <a class="btn ghost sm" href="#/topics">🔖 فهرس الموضوعات</a>
+        <div class="card resume-banner">
+          <div class="row" style="align-items:center;gap:8px">
+            <div style="flex:1;min-width:180px">
+              ${curPin
+                ? `<div style="font-size:13px" class="muted">📍 آخر موضع قراءة محفوظ لك:</div><b style="font-size:16px">${esc(curPin.title)}</b>`
+                : '<b>📖 الكتاب المقدس الكامل (٣١,١٠٢ آية بدون إنترنت)</b><div class="muted" style="font-size:13px">افتح أي إصحاح واضغط على الآية لحفظ مكانك «📍 وقفت هنا».</div>'}
+            </div>
+            <div class="row" style="gap:6px">
+              ${curPin ? `<a class="btn gold" href="${curPin.hash}">📖 كمّل من حيث وقفت</a>` : ''}
+              <a class="btn ghost sm" href="#/bible/bookmarks">⭐ المحفوظات (${bms.length})</a>
+              <a class="btn ghost sm" href="#/topics">🔖 الموضوعات</a>
+            </div>
+          </div>
         </div>
         <h2>العهد القديم (٣٩ سفراً)</h2><div class="book-list">${links(0, OT_END)}</div>
         <h2>العهد الجديد (٢٧ سفراً)</h2><div class="book-list">${links(OT_END, 66)}</div>
         <h2>الأسفار القانونية الثانية (٩ أسفار — العهد القديم)</h2>
         ${(window.APP_EXTRAS && Array.isArray(window.APP_EXTRAS.deuterocanon) && window.APP_EXTRAS.deuterocanon.length)
-          ? `<div class="book-list">${window.APP_EXTRAS.deuterocanon.map((bk, idx) => `<a href="#/bible/dc/${idx}">${esc(bk.name)}<small class="muted" style="display:block;font-size:12px">${bk.chapters.length} أصحاح</small></a>`).join('')}</div>`
-          : `<div class="card muted">لتحميل النصوص الكاملة للأسفار القانونية الثانية التسعة (طوبيا، يهوديت، تتمة أستير، الحكمة، يشوع بن سيراخ، باروخ، تتمة دانيال، المكابيين الأول والثاني) أوفلاين، شغّل الأمر: <code dir="ltr">python tools\build_extras.py</code></div>`}
+          ? `<div class="book-list">${window.APP_EXTRAS.deuterocanon.map((bk, idx) => {
+              const tot = bk.chapters.length;
+              const readCnt = window.BibleProgress ? window.BibleProgress.countReadInBook('dc', idx, tot) : 0;
+              return `<a href="#/bible/dc/${idx}">${esc(bk.name)}<small class="muted" style="display:block;font-size:12px">${tot} أصحاح${readCnt ? ` · ✓ ${readCnt}` : ''}</small></a>`;
+            }).join('')}</div>`
+          : `<div class="card muted">لتحميل النصوص الكاملة للأسفار القانونية الثانية التسعة أوفلاين، شغّل الأمر: <code dir="ltr">python tools\build_extras.py</code></div>`}
         <p class="muted" style="margin-top:20px">الكتاب المقدس الكامل المعتمد في الكنيسة القبطية الأرثوذكسية (٦٦ سفراً + الأسفار القانونية الثانية).</p>`,
     };
   }
@@ -68,18 +121,35 @@ Views.bible = (bs, cs, ds) => {
     const di = Math.min(Math.max(0, Number(parts[0]) || 0), dcList.length - 1);
     const book = dcList[di];
     if (parts.length === 1) {
+      const readCnt = window.BibleProgress ? window.BibleProgress.countReadInBook('dc', di, book.chapters.length) : 0;
       return {
         title: book.name,
         html: `<a class="btn ghost sm" href="#/bible/dc">‹ الأسفار القانونية الثانية</a>
-          <h2>${esc(book.name)} (${book.chapters.length} أصحاحاً)</h2>
-          <div class="chap-grid">${book.chapters.map((ch, idx) => `<a href="#/bible/dc/${di}-${idx + 1}">${ch.c}</a>`).join('')}</div>`,
+          <h2>${esc(book.name)} (${book.chapters.length} أصحاحاً)${readCnt ? ` <small class="muted">— قرأت ${readCnt}</small>` : ''}</h2>
+          <div class="chap-grid">${book.chapters.map((ch, idx) => {
+            const cIdx = idx + 1;
+            const isRd = window.BibleProgress && window.BibleProgress.isChapterRead('dc', di, cIdx);
+            const isPn = curPin && curPin.type === 'dc' && curPin.b === di && curPin.c === cIdx;
+            return `<a href="#/bible/dc/${di}-${cIdx}" class="${isRd ? 'chap-read' : ''} ${isPn ? 'chap-pinned' : ''}">${ch.c}</a>`;
+          }).join('')}</div>`,
       };
     }
     const ci = Math.min(Math.max(1, Number(parts[1]) || 1), book.chapters.length);
     const chObj = book.chapters[ci - 1];
+    const curHash = `#/bible/dc/${di}-${ci}`;
     const prevDc = ci > 1 ? `#/bible/dc/${di}-${ci - 1}` : (di > 0 ? `#/bible/dc/${di - 1}-${dcList[di - 1].chapters.length}` : null);
     const nextDc = ci < book.chapters.length ? `#/bible/dc/${di}-${ci + 1}` : (di < dcList.length - 1 ? `#/bible/dc/${di + 1}-1` : null);
-    const versesHtml = `<div class="reader">${chObj.v.map((vt, vi) => `<span class="v"><sup class="vn">${vi + 1}</sup>${esc(dispVerse(vt))} </span>`).join('')}</div>`;
+    const isRead = window.BibleProgress ? window.BibleProgress.isChapterRead('dc', di, ci) : false;
+
+    if (window.BibleProgress && (!curPin || curPin.hash !== curHash)) {
+      window.BibleProgress.savePin({
+        type: 'dc', b: di, c: ci, cNum: chObj.c, v: 1,
+        title: `${book.name} — الإصحاح ${chObj.c}`,
+        hash: curHash,
+      }, false);
+    }
+
+    const versesHtml = `<div class="reader">${chObj.v.map((vt, vi) => `<span class="v" data-action="dc-verse" data-di="${di}" data-ci="${ci}" data-cnum="${chObj.c}" data-v="${vi + 1}"><sup class="vn">${vi + 1}</sup>${esc(dispVerse(vt))} </span>`).join('')}</div>`;
     return {
       title: `${book.name} ${chObj.c}`,
       html: `
@@ -88,6 +158,7 @@ Views.bible = (bs, cs, ds) => {
           <select id="dc-chsel">${book.chapters.map((ch, idx) => `<option value="${idx + 1}" ${idx + 1 === ci ? 'selected' : ''}>أصحاح ${ch.c}</option>`).join('')}</select>
           <span class="spacer"></span>
           <span class="fs-ctl">
+            <button class="btn gold sm" data-action="pin-chapter" data-type="dc" data-b="${di}" data-c="${ci}" data-cnum="${chObj.c}" data-name="${esc(book.name)}">📍 وقفت هنا</button>
             <button class="btn ghost sm" data-action="tashkeel">${settings.tashkeel ? 'بـِتشكيل ✓' : 'بدون تشكيل'}</button>
             <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button>
             <button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
@@ -96,27 +167,70 @@ Views.bible = (bs, cs, ds) => {
             <button class="btn ghost sm" data-action="print">🖨</button>
           </span>
         </div>
+        <div id="dc-verse-bar" class="card verse-bar" style="display:none;padding:10px 14px;margin-bottom:10px">
+          <div class="row">
+            <b id="dc-vb-ref"></b>
+            <span class="spacer"></span>
+            <button class="btn gold sm" data-action="dc-vb-pin">📍 وقفت عند هذه الآية</button>
+            <button class="btn ghost sm" data-action="dc-vb-copy">📋 نسخ</button>
+          </div>
+        </div>
         <div class="card"><h2 style="margin-top:0">${esc(book.name)} — الإصحاح ${chObj.c}</h2>
           <div id="dc-chap-body">${versesHtml}</div>
+          <p class="muted" style="font-size:13px;margin-top:12px">انقر على أي آية لحفظ مكانك «📍 وقفت عند هذه الآية» أو لنسخها.</p>
         </div>
-        <div class="row">${prevDc ? `<a class="btn ghost" href="${prevDc}">› الإصحاح السابق</a>` : ''}<span class="spacer"></span>${nextDc ? `<a class="btn" href="${nextDc}">الإصحاح التالي ‹</a>` : ''}</div>`,
-      after: () => { $('#dc-chsel').addEventListener('change', (e) => { location.hash = `#/bible/dc/${di}-${e.target.value}`; }); },
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          ${prevDc ? `<a class="btn ghost" href="${prevDc}">› الإصحاح السابق</a>` : ''}
+          <button class="btn ${isRead ? 'gold' : 'ghost'}" data-action="toggle-chap-read" data-type="dc" data-b="${di}" data-c="${ci}">${isRead ? '✅ تم قراءة الإصحاح' : '☑️ علّم الإصحاح كمقروء'}</button>
+          <span class="spacer"></span>
+          ${nextDc ? `<a class="btn" href="${nextDc}">الإصحاح التالي ‹</a>` : ''}
+        </div>`,
+      after: () => {
+        $('#dc-chsel').addEventListener('change', (e) => { location.hash = `#/bible/dc/${di}-${e.target.value}`; });
+        const latestPin = getReadingPinSafe();
+        decoratePinnedVerse('#dc-chap-body', latestPin, curHash);
+        if (window.BibleProgress) {
+          if (latestPin && latestPin.hash === curHash && latestPin.v && latestPin.v > 1) {
+            window.BibleProgress.scrollToPinnedVerse('#dc-chap-body', latestPin.v);
+          }
+          window.BibleProgress.attachAutoVerseTracker({
+            containerSel: '#dc-chap-body', type: 'dc', b: di, c: ci, cNum: chObj.c, bookName: book.name, hash: curHash,
+          });
+        }
+      },
     };
   }
 
   const b = Number(bs);
   if (isNaN(b) || b < 0 || b > 65) return Views.bible();
   if (cs === undefined) {
+    const tot = chapterCount(b);
+    const readCnt = window.BibleProgress ? window.BibleProgress.countReadInBook('canon', b, tot) : 0;
     return {
       title: BOOK_NAMES[b],
-      html: `<a class="btn ghost sm" href="#/bible">‹ كل الأسفار</a><h2>${BOOK_NAMES[b]} (${chapterCount(b)} إصحاحاً)</h2>
-        <div class="chap-grid">${BIBLE[b].map((_, i) => `<a href="#/bible/${b}/${i + 1}">${i + 1}</a>`).join('')}</div>`,
+      html: `<a class="btn ghost sm" href="#/bible">‹ كل الأسفار</a><h2>${BOOK_NAMES[b]} (${tot} إصحاحاً)${readCnt ? ` <small class="muted">— قرأت ${readCnt}</small>` : ''}</h2>
+        <div class="chap-grid">${BIBLE[b].map((_, i) => {
+          const cNum = i + 1;
+          const isRd = window.BibleProgress && window.BibleProgress.isChapterRead('canon', b, cNum);
+          const isPn = curPin && curPin.type === 'canon' && curPin.b === b && curPin.c === cNum;
+          return `<a href="#/bible/${b}/${cNum}" class="${isRd ? 'chap-read' : ''} ${isPn ? 'chap-pinned' : ''}">${cNum}</a>`;
+        }).join('')}</div>`,
     };
   }
   const c = Math.min(Math.max(1, Number(cs)), chapterCount(b));
+  const curHash = `#/bible/${b}/${c}`;
   store.set('lastRead', { b, c });
+  if (window.BibleProgress && (!curPin || curPin.hash !== curHash)) {
+    window.BibleProgress.savePin({
+      type: 'canon', b, c, cNum: c, v: 1,
+      title: `${BOOK_NAMES[b]} — الإصحاح ${c}`,
+      hash: curHash,
+    }, false);
+  }
   const prev = c > 1 ? `#/bible/${b}/${c - 1}` : (b > 0 ? `#/bible/${b - 1}/${chapterCount(b - 1)}` : null);
   const next = c < chapterCount(b) ? `#/bible/${b}/${c + 1}` : (b < 65 ? `#/bible/${b + 1}/1` : null);
+  const isRead = window.BibleProgress ? window.BibleProgress.isChapterRead('canon', b, c) : false;
+
   return {
     title: `${BOOK_NAMES[b]} ${c}`,
     html: `
@@ -125,6 +239,7 @@ Views.bible = (bs, cs, ds) => {
         <select id="chsel">${BIBLE[b].map((_, i) => `<option value="${i + 1}" ${i + 1 === c ? 'selected' : ''}>إصحاح ${i + 1}</option>`).join('')}</select>
         <span class="spacer"></span>
         <span class="fs-ctl">
+          <button class="btn gold sm" data-action="pin-chapter" data-type="canon" data-b="${b}" data-c="${c}" data-cnum="${c}" data-name="${esc(BOOK_NAMES[b])}">📍 وقفت هنا</button>
           <button class="btn ghost sm" data-action="tashkeel" title="إظهار أو إخفاء التشكيل">${settings.tashkeel ? 'بـِتشكيل ✓' : 'بدون تشكيل'}</button>
           <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button>
           <button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
@@ -137,7 +252,8 @@ Views.bible = (bs, cs, ds) => {
         <div class="row">
           <b id="vb-ref"></b>
           <span class="spacer"></span>
-          <button class="btn gold sm" data-action="vb-bm">⭐ حفظ/إلغاء</button>
+          <button class="btn gold sm" data-action="vb-pin">📍 وقفت عند هذه الآية</button>
+          <button class="btn ghost sm" data-action="vb-bm">⭐ حفظ</button>
           <button class="btn ghost sm" data-action="vb-copy">📋 نسخ</button>
           <span class="hl-dots">
             <button class="hl-dot hl-y" data-action="vb-hl" data-c="y" title="تمييز أصفر"></button>
@@ -150,14 +266,33 @@ Views.bible = (bs, cs, ds) => {
       </div>
       <div class="card"><h2 style="margin-top:0">${BOOK_NAMES[b]} — الإصحاح ${c}</h2>
         <div id="chap-body">${renderVerses({ b, c })}</div>
-        <p class="muted" style="font-size:13px;margin-top:12px">انقر على أي آية لحفظها ⭐ أو تلوينها 🎨 أو نسخها 📋.</p>
+        <p class="muted" style="font-size:13px;margin-top:12px">انقر على أي آية لتحديد «📍 وقفت عند هذه الآية» أو لحفظها ⭐ أو تلوينها 🎨 أو نسخها 📋.</p>
       </div>
-      <div class="row">${prev ? `<a class="btn ghost" href="${prev}">› الإصحاح السابق</a>` : ''}<span class="spacer"></span>${next ? `<a class="btn" href="${next}">الإصحاح التالي ‹</a>` : ''}</div>`,
-    after: () => { $('#chsel').addEventListener('change', (e) => { location.hash = `#/bible/${b}/${e.target.value}`; }); },
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        ${prev ? `<a class="btn ghost" href="${prev}">› الإصحاح السابق</a>` : ''}
+        <button class="btn ${isRead ? 'gold' : 'ghost'}" data-action="toggle-chap-read" data-type="canon" data-b="${b}" data-c="${c}">${isRead ? '✅ تم قراءة الإصحاح' : '☑️ علّم الإصحاح كمقروء'}</button>
+        <span class="spacer"></span>
+        ${next ? `<a class="btn" href="${next}">الإصحاح التالي ‹</a>` : ''}
+      </div>`,
+    after: () => {
+      $('#chsel').addEventListener('change', (e) => { location.hash = `#/bible/${b}/${e.target.value}`; });
+      const latestPin = getReadingPinSafe();
+      decoratePinnedVerse('#chap-body', latestPin, curHash);
+      if (window.BibleProgress) {
+        if (latestPin && latestPin.hash === curHash && latestPin.v && latestPin.v > 1) {
+          window.BibleProgress.scrollToPinnedVerse('#chap-body', latestPin.v);
+        }
+        window.BibleProgress.attachAutoVerseTracker({
+          containerSel: '#chap-body', type: 'canon', b, c, cNum: c, bookName: BOOK_NAMES[b], hash: curHash,
+        });
+      }
+    },
   };
 };
 
 let activeVerseKey = null;
+let activeDcVerse = null;
+
 Actions.tashkeel = () => { settings.tashkeel = !settings.tashkeel; saveSettings(); route(); };
 Actions.verse = (t) => {
   const key = t.dataset.key;
@@ -176,6 +311,98 @@ Actions.verse = (t) => {
   $('#vb-ref').textContent = `${BOOK_NAMES[b]} ${c}:${v}`;
   bar.style.display = '';
 };
+
+Actions['vb-pin'] = () => {
+  if (!activeVerseKey || !window.BibleProgress) return;
+  const [b, c, v] = activeVerseKey.split('.').map(Number);
+  const hash = `#/bible/${b}/${c}`;
+  const pin = { type: 'canon', b, c, cNum: c, v, title: `${BOOK_NAMES[b]} — الإصحاح ${c} (آية ${v})`, hash };
+  window.BibleProgress.savePin(pin, true);
+  decoratePinnedVerse('#chap-body', pin, hash);
+  toast(`📍 تم حفظ مكانك: ${BOOK_NAMES[b]} ${c}:${v}`);
+};
+
+Actions['dc-verse'] = (t) => {
+  activeDcVerse = {
+    di: Number(t.dataset.di),
+    ci: Number(t.dataset.ci),
+    cNum: Number(t.dataset.cnum),
+    v: Number(t.dataset.v),
+    el: t,
+  };
+  $$('#dc-chap-body .v.sel-v').forEach(x => x.classList.remove('sel-v'));
+  t.classList.add('sel-v');
+  const dcList = (window.APP_EXTRAS && window.APP_EXTRAS.deuterocanon) || [];
+  const bk = dcList[activeDcVerse.di];
+  const bar = $('#dc-verse-bar');
+  if (bar && bk) {
+    $('#dc-vb-ref').textContent = `${bk.name} ${activeDcVerse.cNum}:${activeDcVerse.v}`;
+    bar.style.display = '';
+  }
+};
+
+Actions['dc-vb-pin'] = () => {
+  if (!activeDcVerse || !window.BibleProgress) return;
+  const dcList = (window.APP_EXTRAS && window.APP_EXTRAS.deuterocanon) || [];
+  const bk = dcList[activeDcVerse.di];
+  if (!bk) return;
+  const hash = `#/bible/dc/${activeDcVerse.di}-${activeDcVerse.ci}`;
+  const pin = {
+    type: 'dc', b: activeDcVerse.di, c: activeDcVerse.ci, cNum: activeDcVerse.cNum, v: activeDcVerse.v,
+    title: `${bk.name} — الإصحاح ${activeDcVerse.cNum} (آية ${activeDcVerse.v})`, hash,
+  };
+  window.BibleProgress.savePin(pin, true);
+  decoratePinnedVerse('#dc-chap-body', pin, hash);
+  toast(`📍 تم حفظ مكانك: ${bk.name} ${activeDcVerse.cNum}:${activeDcVerse.v}`);
+};
+
+Actions['dc-vb-copy'] = () => {
+  if (!activeDcVerse) return;
+  const dcList = (window.APP_EXTRAS && window.APP_EXTRAS.deuterocanon) || [];
+  const bk = dcList[activeDcVerse.di];
+  const ch = bk && bk.chapters[activeDcVerse.ci - 1];
+  const txt = ch && ch.v[activeDcVerse.v - 1];
+  if (txt && navigator.clipboard) {
+    navigator.clipboard.writeText(`«${dispVerse(txt)}» (${bk.name} ${activeDcVerse.cNum}:${activeDcVerse.v})`);
+    toast('📋 نُسخت الآية مع الشاهد');
+  }
+};
+
+Actions['pin-chapter'] = (t) => {
+  if (!window.BibleProgress) return;
+  const type = t.dataset.type || 'canon';
+  const b = Number(t.dataset.b);
+  const c = Number(t.dataset.c);
+  const cNum = Number(t.dataset.cnum) || c;
+  const name = t.dataset.name || '';
+  const containerSel = type === 'dc' ? '#dc-chap-body' : '#chap-body';
+  const hash = type === 'dc' ? `#/bible/dc/${b}-${c}` : `#/bible/${b}/${c}`;
+  // Find currently visible verse at top of viewport
+  let visV = 1;
+  const box = document.querySelector(containerSel);
+  if (box) {
+    const targetY = Math.min(180, window.innerHeight * 0.28);
+    for (const el of box.querySelectorAll('.v[data-v]')) {
+      if (el.getBoundingClientRect().bottom >= targetY - 20) {
+        visV = Number(el.dataset.v) || 1;
+        break;
+      }
+    }
+  }
+  const pin = { type, b, c, cNum, v: visV, title: `${name} — الإصحاح ${cNum} (آية ${visV})`, hash };
+  window.BibleProgress.savePin(pin, true);
+  decoratePinnedVerse(containerSel, pin, hash);
+  toast(`📍 تم حفظ مكانك: ${name} ${cNum}:${visV}`);
+};
+
+Actions['toggle-chap-read'] = (t) => {
+  if (!window.BibleProgress) return;
+  const ok = window.BibleProgress.toggleChapterRead(t.dataset.type || 'canon', Number(t.dataset.b), Number(t.dataset.c));
+  t.textContent = ok ? '✅ تم قراءة الإصحاح' : '☑️ علّم الإصحاح كمقروء';
+  t.className = ok ? 'btn gold' : 'btn ghost';
+  toast(ok ? '✅ تم تسجيل قراءة الإصحاح' : 'تم إلغاء علامة القراءة');
+};
+
 Actions['vb-bm'] = () => {
   if (!activeVerseKey) return;
   let bms = store.get('bookmarks', []);
