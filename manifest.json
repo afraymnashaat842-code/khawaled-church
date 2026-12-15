@@ -1,0 +1,27 @@
+{
+  "name": "كنيسة الملاك ميخائيل والأنبا شنودة — خوالد القارة",
+  "short_name": "كنيسة خوالد القارة",
+  "description": "الموسوعة القبطية الأرثوذكسية الشاملة (تعمل بدون إنترنت): الكتاب المقدس والأسفار القانونية الثانية، الأجبية، الخولاجي، التسبحة، أسبوع الآلام، السنكسار، القطمارس، والألحان والترانيم.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#4a0f1f",
+  "theme_color": "#4a0f1f",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

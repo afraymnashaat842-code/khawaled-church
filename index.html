@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+  <title>كنيسة الملاك ميخائيل والأنبا شنودة - بخوالد القارة</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="manifest" href="manifest.json">
+<!-- PWA_HEAD_START -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4a0f1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كنيسة خوالد القارة">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!-- PWA_HEAD_END -->
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="brand">
+        <img src="assets/icon.svg" alt="" width="44" height="44">
+        <div><strong>كنيسة الملاك ميخائيل<br>والأنبا شنودة</strong><small>بخوالد - القارة</small></div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="side-foot">✝ المسيح قام - بالحقيقة قام</div>
+    </aside>
+    <main id="main">
+      <header id="topbar">
+        <button id="menu-btn" aria-label="القائمة">☰</button>
+        <h1 id="page-title">الرئيسية</h1>
+        <div class="top-actions">
+          <input id="global-search" type="search" placeholder="🔍 ابحث في الكتاب المقدس والصلوات..." autocomplete="off">
+          <button id="theme-btn" title="تغيير المظهر">🌓</button>
+        </div>
+      </header>
+      <section id="view" tabindex="-1"></section>
+    </main>
+  </div>
+  <div id="toast" role="status"></div>
+
+  <script src="js/coptic.js"></script>
+  <script src="js/data-prayers.js"></script>
+  <script src="js/data-agpeya.js"></script>
+  <script src="js/data-liturgy.js"></script>
+    <script src="data/synaxarium.js"></script>
+    <script src="data/katameros.js"></script>
+<script src="data/tasbeha.js"></script>
+    <script src="data/extras.js"></script>
+  <script src="data/pascha.js"></script>
+  <script src="data/hymns.js"></script>
+    <script src="data/liturgy.js"></script>
+  <script src="js/data-misc.js"></script>
+  <script src="data/bible.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/view-home.js"></script>
+  <script src="js/view-prayers.js"></script>
+  <script src="js/view-liturgy.js"></script>
+  <script src="js/view-bible.js"></script>
+  <script src="js/view-more.js"></script>
+  <script src="js/app.js"></script>
+<!-- PWA_SCRIPT_START -->
+<script>
+(function () {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && !navigator.serviceWorker.controller) {
+              if (typeof toast === 'function') toast('✅ تم حفظ التطبيق كاملاً للعمل بدون إنترنت');
+            }
+          });
+        });
+      }).catch(function () {});
+    });
+  }
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (document.getElementById('pwa-install-btn')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'pwa-install-btn';
+    wrap.style.cssText = 'position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;align-items:center;gap:6px;background:#4a0f1f;color:#f7e2a0;border:2px solid #e5c158;border-radius:999px;padding:8px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-family:inherit;font-size:14px;font-weight:700';
+    wrap.innerHTML = '<button type="button" id="pwa-do-inst" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0">📲 تثبيت التطبيق أوفلاين</button><button type="button" id="pwa-close-inst" title="إخفاء" style="background:none;border:0;color:#f7e2a0;opacity:.75;cursor:pointer;font-size:16px;padding:0 4px">✕</button>';
+    document.body.appendChild(wrap);
+    document.getElementById('pwa-do-inst').addEventListener('click', function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; wrap.remove(); });
+    });
+    document.getElementById('pwa-close-inst').addEventListener('click', function () { wrap.remove(); });
+  });
+})();
+</script>
+<!-- PWA_SCRIPT_END -->
+</body>
+</html>
