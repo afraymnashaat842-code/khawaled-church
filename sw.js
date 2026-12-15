@@ -1,8 +1,10 @@
 /* sw.js — Service Worker للتشغيل بدون إنترنت 100% */
-const CACHE_NAME = 'church-v1797358363';
+const CACHE_NAME = 'church-v1797372621';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./css/pro-features.css",
+  "./js/pro-features.js",
   "./css/mobile-fix.css",
   "./js/enhancements.js",
   "./main.js",

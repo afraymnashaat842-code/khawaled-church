@@ -30,6 +30,17 @@ function quoteOfDay() {
   return PATRISTIC_QUOTES[(dayOfYear() + new Date().getFullYear()) % PATRISTIC_QUOTES.length];
 }
 
+function cleanSynHtml(s) {
+  return String(s || '')
+    .replace(/<\s*\/\s*p\s*>\s*<\s*p[^>]*>/gi, '\n\n')
+    .replace(/<\s*br\s*\/?\s*>/gi, '\n')
+    .replace(/<\s*\/?\s*(?:p|div|span|b|strong|i|em|font)[^>]*>/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function getSynaxStories(month, day) {
   const key = month + '-' + day;
   if (window.SYNAXARIUM_FULL && Array.isArray(window.SYNAXARIUM_FULL[key]) && window.SYNAXARIUM_FULL[key].length) {
@@ -53,7 +64,7 @@ Views.home = () => {
 
   const synHtml = todayStories.length
     ? todayStories.map(st => st.b
-        ? `<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:600">• ${esc(st.t)}</summary><div class="prayer" style="margin-top:6px;white-space:pre-line;font-size:var(--fs)">${esc(st.b)}</div></details>`
+        ? `<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:600">• ${esc(st.t)}</summary><div class="prayer" style="margin-top:6px;white-space:pre-line;font-size:var(--fs)">${esc(cleanSynHtml(st.b))}</div></details>`
         : `<p class="prayer" style="font-size:var(--fs);margin:6px 0">• ${esc(st.t)}</p>`).join('')
     : `<p class="prayer" style="font-size:var(--fs);margin:6px 0">تذكار جميع الشهداء والقديسين الأبرار، صلواتهم تكون معنا آمين.</p>`;
 
@@ -141,7 +152,11 @@ Views.home = () => {
       ['liturgy/rituals', '🕯', 'طقوس خاصة', 'اللقان والسجدة والقنديل'],
       ['bible/dc', '📜', 'الأسفار القانونية الثانية', '٩ أسفار مكملة للعهد القديم'],
       ['hymns', '🎶', 'الألحان والترانيم', 'الألحان الصعبة ومدارس الأحد'],
-      ['calendar', '🗓', 'التقويم والمحوّل', 'ميلادي ⇄ قبطي']]
+      ['calendar', '🗓', 'التقويم والمحوّل', 'ميلادي ⇄ قبطي'],
+      ['birthday', '🕊️', 'قدّيسو ميلادك', 'اعرف شفعاء يوم ميلادك القبطي'],
+      ['quiz', '🎯', 'المسابقة الكنسية', 'أسئلة تفاعلية للشباب والأطفال'],
+      ['confession', '🔒', 'الاعتراف وقائمة الصلاة', 'فحص ضمير + مرضى وراقدين'],
+      ['card', '🖼️', 'مصمّم كروت الآيات', 'كروت جاهزة لحالة الواتساب']]
       .map(([id, ic, t, s]) => `<a class="tile" href="#/${id}"><span class="ic">${ic}</span><b>${t}</b><small>${s}</small></a>`).join('')}
   </div>`;
   return { title: 'الرئيسية', html };
@@ -297,7 +312,7 @@ Views.synaxarium = (mm, dd) => {
           <button class="btn ghost sm" data-action="speak" data-target="#syn-${month}-${d}-${idx}">🔊 استماع</button>
           <button class="btn ghost sm" data-action="stopspeak">⏹</button>` : ''}
         </div>
-        ${st.b ? `<div class="prayer" id="syn-${month}-${d}-${idx}" style="white-space:pre-line">${esc(st.b)}</div>` : ''}
+        ${st.b ? `<div class="prayer" id="syn-${month}-${d}-${idx}" style="white-space:pre-line">${esc(cleanSynHtml(st.b))}</div>` : ''}
       </div>`).join('');
 
     blocks += `<details class="section syn-row" id="synday-${d}" data-t="${esc(searchBlob)}" ${isOpen ? 'open' : ''}>
