@@ -145,7 +145,62 @@
     attachAutoVerseTracker,
   };
 
-  /* ---------------- 2. محرك الاستماع الصوتي العربي المُصلَح (موبايل + كمبيوتر) ---------------- */
+  /* ---------------- 2. محرك الاستماع الصوتي العربي المُطوّر (نبرة وقورة + تحسين المخارج) ---------------- */
+  const TONE_PRESETS = {
+    reverent: { id: 'reverent', label: '⛪ وقورة',  rate: 0.86, pitch: 0.84, pauseMs: 230 },
+    meditate: { id: 'meditate', label: '🕯️ تأمل',   rate: 0.78, pitch: 0.80, pauseMs: 310 },
+    natural:  { id: 'natural',  label: '📖 طبيعية', rate: 0.94, pitch: 0.96, pauseMs: 150 },
+  };
+  const TONE_ORDER = ['reverent', 'meditate', 'natural'];
+
+  // قاموس تصحيح نطق الكلمات الكنسية والقبطية لتحسين المخارج أثناء القراءة فقط
+  const LITURGICAL_DICT = [
+    [/كيرياليصون|كرياليصون|كيرياليسون/g, 'كِيرْيَالِيسُون'],
+    [/هلليلويا|الليلويا|هللويا/g, 'هَلِّيلُويَا'],
+    [/أجيوس|اجيوس/g, 'آجِيُوس'],
+    [/إبؤورو|ابؤورو/g, 'إِبْؤُورُو'],
+    [/أوصنا|اوصنا/g, 'أُوصَنَّا'],
+    [/ثيؤطوكوس|ثيئوطوكوس/g, 'ثِيؤُطُوكُوس'],
+    [/ثيؤطوكية|ثيئوطوكية/g, 'ثِيؤُطُوكِيَّة'],
+    [/ذكصولوجية|ذوكصولوجية/g, 'ذُكْصُولُوجِيَّة'],
+    [/الإبصلمودية|الابصلمودية/g, 'الإِبْصَلْمُودِيَّة'],
+    [/إبصلمودية|ابصلمودية/g, 'إِبْصَلْمُودِيَّة'],
+    [/القطمارس/g, 'القَطَمَارِس'],
+    [/السنكسار/g, 'السِّنِكْسَار'],
+    [/الأجبية|الاجبية/g, 'الأَجْبِيَّة'],
+    [/الخولاجي/g, 'الخُولَاجِي'],
+    [/البصخة/g, 'البَصْخَة'],
+    [/الإبركسيس|الابركسيس/g, 'الإِبْرَكْسِيس'],
+    [/الكاثوليكون/g, 'الكَاثُولِيكُون'],
+    [/الأنبا|الانبا/g, 'الأَنْبَا'],
+    [/ميخائيل/g, 'مِيخَائِيل'],
+    [/شنودة/g, 'شِنُودَة'],
+    [/(آمين|أمين)(?=[\s\.\!\؟\n]|$)/g, 'آمِين.'],
+    [/(^|\s)الرب(?=\s|[\.\،\؟\!]|$)/g, '$1الرَّبّ'],
+    [/(^|\s)المسيح(?=\s|[\.\،\؟\!]|$)/g, '$1المَسِيح'],
+    [/(^|\s)القدوس(?=\s|[\.\،\؟\!]|$)/g, '$1القُدُّوس'],
+    [/(^|\s)القديس(?=\s|[\.\،\؟\!]|$)/g, '$1القِدِّيس'],
+    [/(^|\s)الملاك(?=\s|[\.\،\؟\!]|$)/g, '$1المَلَاك'],
+    [/(^|\s)أورشليم|اورشليم/g, '$1أُورُشَلِيم'],
+    [/(^|\s)صهيون/g, '$1صِهْيَوْن'],
+    [/(^|\s)داود/g, '$1دَاوُد'],
+    [/(^|\s)إسحق|اسحق/g, '$1إِسْحَاق'],
+    [/(^|\s)يوحنا/g, '$1يُوحَنَّا'],
+    [/(^|\s)مرقس/g, '$1مُرْقُس'],
+    [/(^|\s)لوقا/g, '$1لُوقَا'],
+    [/(^|\s)متى(?=\s|[\.\،\؟\!]|$)/g, '$1مَتَّى'],
+    [/(^|\s)بولس/g, '$1بُولُس'],
+    [/(^|\s)بطرس/g, '$1بُطْرُس'],
+    [/(^|\s)الثالوث/g, '$1الثَّالُوث'],
+    [/(^|\s)العذراء/g, '$1العَذْرَاء'],
+    [/(^|\s)مزمور/g, '$1مَزْمُور'],
+    [/(^|\s)تسبحة/g, '$1تَسْبِحَة'],
+    [/مارجرجس/g, 'مَارِ جِرْجِس'],
+    [/مارمينا/g, 'مَارِ مِينَا'],
+    [/مارمرقس/g, 'مَارِ مُرْقُس'],
+    [/إفخارستيا|افخارستيا/g, 'إِفْخَارِسْتِيَّا'],
+  ];
+
   const TTS = {
     sessionId: 0,
     chunks: [],
@@ -153,11 +208,16 @@
     paused: false,
     speaking: false,
     startedAny: false,
-    rate: Number(store.get('tts_rate', 0.95)) || 0.95,
+    tone: store.get('tts_tone', 'reverent'),
+    keepTashkeel: store.get('tts_keep_tashkeel', true),
+    voiceName: store.get('tts_voice_name', ''),
     voices: [],
     watchdog: null,
+    pauseTimer: null,
     currentUtterance: null,
+    lastTargetSel: null,
   };
+  if (!TONE_PRESETS[TTS.tone]) TTS.tone = 'reverent';
 
   function loadVoices() {
     if (!('speechSynthesis' in window)) return [];
@@ -177,48 +237,102 @@
     }
   }
 
-  function pickArabicVoice() {
+  function getArabicVoices() {
     const list = loadVoices();
-    if (!list.length) return null;
-    const isAr = (v) => /^ar\b/i.test(v.lang || '') || /arabic|العربية/i.test(v.name || '');
-    const arList = list.filter(isAr);
+    return list.filter(v => /^ar\b/i.test(v.lang || '') || /arabic|العربية/i.test(v.name || ''));
+  }
+
+  function scoreArabicVoice(v) {
+    const name = (v.name || '').toLowerCase();
+    const lang = (v.lang || '').toLowerCase();
+    let score = 0;
+
+    // 0. تثبيت صوت جمال (المغرب — Jamal Morocco) كخيار افتراضي أول
+    if (/jamal|جمال/i.test(name) && (/^ar[-_]ma/i.test(lang) || /morocco|المغرب/i.test(name))) score += 250;
+    else if (/jamal|جمال/i.test(name)) score += 180;
+
+    // 1. أولوية عالية للأصوات الذكورية الرخيمة والطبيعية (Neural / Online / Male)
+    if (/natural|neural|online|enhanced|premium/i.test(name)) score += 35;
+    if (/shakir|hamed|naayf|maged|tarik|bassel|hamdan|laith|moaz|male|رجل|ذكر/i.test(name)) score += 45;
+    if (/salma|hoda|zariyah|laila|mariam|fatima|female|أنثى/i.test(name)) score -= 20;
+
+    // 2. أولوية للعربية الفصحى لدقة المخارج مع التشكيل
+    if (/^ar[-_]ma/i.test(lang)) score += 25;
+    else if (/^ar[-_]sa/i.test(lang) || /^ar[-_]xa/i.test(lang)) score += 20;
+    else if (/^ar[-_]eg/i.test(lang)) score += 14;
+    else if (/^ar/i.test(lang)) score += 10;
+
+    if (/google/i.test(name)) score += 12;
+    if (/microsoft/i.test(name)) score += 10;
+    return score;
+  }
+
+  function pickArabicVoice() {
+    const arList = getArabicVoices();
     if (!arList.length) return null;
-    return (
-      arList.find(v => /ar[-_]EG/i.test(v.lang)) ||
-      arList.find(v => /ar[-_]SA/i.test(v.lang)) ||
-      arList.find(v => /google/i.test(v.name)) ||
-      arList[0]
-    );
+    if (TTS.voiceName) {
+      const exact = arList.find(v => v.name === TTS.voiceName);
+      if (exact) return exact;
+    }
+    const sorted = [...arList].sort((a, b) => scoreArabicVoice(b) - scoreArabicVoice(a));
+    return sorted[0] || null;
+  }
+
+  function enhanceArabicPronunciation(rawTxt) {
+    let txt = String(rawTxt || '');
+    // إزالة التطويل (ـ) وعلامات التحكم غير المرئية فقط
+    txt = txt.replace(/[\u0640\u200B-\u200F\uFEFF]/g, '');
+
+    if (!TTS.keepTashkeel) {
+      txt = txt.replace(/[\u064B-\u065F\u0670]/g, '');
+    }
+
+    // إزالة الأرقام داخل أقواس أو رموز الزخرفة مع الحفاظ على سكتات النطق
+    txt = txt.replace(/[✝️✝🕯⛪📜🕊🌟📖👼🎶🗓⭐📍🎨📋🔊⏹🖨🔥✨•▪▫►◄📺🖼️🔒🎯]/g, ' ');
+    txt = txt.replace(/[«»""]/g, ' ');
+    txt = txt.replace(/\(\s*\d+\s*\)|\[\s*\d+\s*\]/g, ' ');
+
+    // تطبيق قاموس المخارج الكنسية
+    for (const [rx, rep] of LITURGICAL_DICT) {
+      txt = txt.replace(rx, rep);
+    }
+
+    // تحسين الوقفات عند الفواصل وعلامات الترقيم
+    txt = txt.replace(/\s*:\s*/g, '، ');
+    txt = txt.replace(/\s*\n+\s*/g, '.\n');
+    txt = txt.replace(/\.{2,}/g, '.');
+    txt = txt.replace(/[ \t]+/g, ' ').trim();
+    return txt;
   }
 
   function extractCleanSpeechText(targetSel) {
     const el = targetSel ? document.querySelector(targetSel) : null;
     if (!el) return '';
     const clone = el.cloneNode(true);
-    // Remove verse numbers, buttons, badges, and hidden UI elements so speech flows naturally
+
+    // إزالة أرقام الآيات والأزرار والشارات
     clone.querySelectorAll('.vn, .pin-tag, button, select, .badge, script, style').forEach(n => n.remove());
-    let txt = (clone.innerText || clone.textContent || '').trim();
-    // Remove Arabic diacritics (tashkeel) & tatweel — avoids garbled/silent playback on many Android TTS engines
-    txt = txt.replace(/[\u064B-\u065F\u0670\u0640]/g, '');
-    // Replace decorative symbols/emojis with pauses
-    txt = txt.replace(/[✝️✝🕯⛪📜🕊🌟📖👼🎶🗓⭐📍🎨📋🔊⏹🖨🔥✨•▪▫►◄«»]/g, ' ');
-    txt = txt.replace(/\s*\n+\s*/g, '.\n');
-    txt = txt.replace(/[ \t]+/g, ' ').trim();
-    return txt;
+
+    // إضافة سكتة واضحة بعد كل آية أو فقرة لتنفس القارئ
+    clone.querySelectorAll('.v, p, li, h2, h3').forEach(n => {
+      n.appendChild(document.createTextNode('\n'));
+    });
+
+    const raw = (clone.innerText || clone.textContent || '').trim();
+    return enhanceArabicPronunciation(raw);
   }
 
-  function splitIntoChunks(text, maxLen = 155) {
-    const rawParts = text.split(/(?<=[\.\!\؟\?\؛\n])\s+/);
+  function splitIntoChunks(text, maxLen = 145) {
+    const rawParts = text.replace(/([\.\!\؟\?\؛\n])\s+/g, '$1\u0001').split('\u0001');
     const out = [];
     for (let part of rawParts) {
-      part = part.trim();
+      part = part.trim().replace(/^\.+/, '').trim();
       if (!part || !/[\u0600-\u06FFA-Za-z0-9]/.test(part)) continue;
       if (part.length <= maxLen) {
         out.push(part);
         continue;
       }
-      // Split long sentences at commas or spaces
-      const subParts = part.split(/(?<=[،,])\s+/);
+      const subParts = part.replace(/([،,])\s+/g, '$1\u0001').split('\u0001');
       let buf = '';
       for (const sp of subParts) {
         if ((buf + ' ' + sp).trim().length <= maxLen) {
@@ -258,40 +372,93 @@
       bar.id = 'tts-bar';
       document.body.appendChild(bar);
     }
-    const rateLbl = TTS.rate <= 0.85 ? 'بطيء' : TTS.rate >= 1.15 ? 'سريع' : 'عادي';
+    const preset = TONE_PRESETS[TTS.tone] || TONE_PRESETS.reverent;
     const cur = Math.min(TTS.idx + 1, TTS.chunks.length);
+    const arVoices = getArabicVoices();
+    const activeVoice = pickArabicVoice();
+
+    const voiceSelectHtml = arVoices.length > 1
+      ? `<select id="tts-voice-sel" title="اختيار صوت القارئ" style="max-width:155px;padding:4px 6px;border-radius:8px;border:1px solid rgba(229,193,88,.6);background:#2a0712;color:#fff6e0;font-size:12.5px;font-family:inherit">
+          ${arVoices.map(v => {
+            const shortName = v.name.replace(/Microsoft |Google |Online \(Natural\) |Arabic /gi, '').slice(0, 22);
+            const sel = activeVoice && activeVoice.name === v.name ? 'selected' : '';
+            return `<option value="${esc(v.name)}" ${sel}>🎙️ ${esc(shortName || v.lang)}</option>`;
+          }).join('')}
+        </select>`
+      : '';
+
     bar.innerHTML = `
       <div class="tts-status">${TTS.paused ? '⏸ متوقف مؤقتاً' : '🔊 جاري القراءة'} (${cur} / ${TTS.chunks.length})</div>
       <div class="tts-btns">
-        <button type="button" id="tts-rate-btn" title="تغيير سرعة القراءة">⚡ ${rateLbl}</button>
+        ${voiceSelectHtml}
+        <button type="button" id="tts-tone-btn" title="تغيير نبرة القراءة">${preset.label}</button>
+        <button type="button" id="tts-tash-btn" title="تفعيل التشكيل لدقة المخارج">${TTS.keepTashkeel ? 'بالتشكيل ✓' : 'بدون تشكيل'}</button>
         <button type="button" id="tts-pause-btn">${TTS.paused ? '▶ استكمال' : '⏸ إيقاف مؤقت'}</button>
         <button type="button" id="tts-stop-btn" class="tts-stop">⏹ إيقاف</button>
       </div>`;
+
     bar.querySelector('#tts-stop-btn').onclick = () => stopSpeech(true);
+
     bar.querySelector('#tts-pause-btn').onclick = () => {
       if (!('speechSynthesis' in window)) return;
       if (TTS.paused) {
         TTS.paused = false;
-        // Re-speak current chunk (more reliable on Android than speechSynthesis.resume())
-        const sid = TTS.sessionId;
-        speakChunk(sid);
+        speakChunk(TTS.sessionId);
       } else {
         TTS.paused = true;
         clearTimeout(TTS.watchdog);
+        clearTimeout(TTS.pauseTimer);
         try { window.speechSynthesis.cancel(); } catch (e) {}
         renderTtsBar();
       }
     };
-    bar.querySelector('#tts-rate-btn').onclick = () => {
-      TTS.rate = TTS.rate <= 0.85 ? 0.95 : TTS.rate < 1.15 ? 1.18 : 0.80;
-      store.set('tts_rate', TTS.rate);
+
+    bar.querySelector('#tts-tone-btn').onclick = () => {
+      const nextIdx = (TONE_ORDER.indexOf(TTS.tone) + 1) % TONE_ORDER.length;
+      TTS.tone = TONE_ORDER[nextIdx];
+      store.set('tts_tone', TTS.tone);
+      if (typeof toast === 'function') toast('🎙️ النبرة: ' + TONE_PRESETS[TTS.tone].label);
       if (!TTS.paused && TTS.speaking) {
+        clearTimeout(TTS.pauseTimer);
         try { window.speechSynthesis.cancel(); } catch (e) {}
         speakChunk(TTS.sessionId);
       } else {
         renderTtsBar();
       }
     };
+
+    bar.querySelector('#tts-tash-btn').onclick = () => {
+      TTS.keepTashkeel = !TTS.keepTashkeel;
+      store.set('tts_keep_tashkeel', TTS.keepTashkeel);
+      if (TTS.lastTargetSel) {
+        const cleanText = extractCleanSpeechText(TTS.lastTargetSel);
+        if (cleanText) {
+          const prevIdx = TTS.idx;
+          TTS.chunks = splitIntoChunks(cleanText, 145);
+          TTS.idx = Math.min(prevIdx, Math.max(0, TTS.chunks.length - 1));
+        }
+      }
+      if (!TTS.paused && TTS.speaking) {
+        clearTimeout(TTS.pauseTimer);
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        speakChunk(TTS.sessionId);
+      } else {
+        renderTtsBar();
+      }
+    };
+
+    const vsel = bar.querySelector('#tts-voice-sel');
+    if (vsel) {
+      vsel.onchange = () => {
+        TTS.voiceName = vsel.value;
+        store.set('tts_voice_name', TTS.voiceName);
+        if (!TTS.paused && TTS.speaking) {
+          clearTimeout(TTS.pauseTimer);
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          speakChunk(TTS.sessionId);
+        }
+      };
+    }
   }
 
   function stopSpeech(showToastMsg) {
@@ -302,6 +469,7 @@
     TTS.idx = 0;
     TTS.currentUtterance = null;
     clearTimeout(TTS.watchdog);
+    clearTimeout(TTS.pauseTimer);
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
@@ -313,7 +481,7 @@
 
   function showVoiceHelpToast() {
     if (typeof toast === 'function') {
-      toast('⚠️ لتشغيل الصوت العربي على الموبايل: افتح الإعدادات ← إمكانية الوصول ← تحويل النص إلى كلام ← واختر اللغة العربية (Google Speech).');
+      toast('⚠️ لتحسين الصوت العربي على الموبايل: افتح الإعدادات ← إمكانية الوصول ← تحويل النص إلى كلام ← واختر اللغة العربية (Google Speech).');
     }
   }
 
@@ -327,20 +495,20 @@
 
     renderTtsBar();
     const synth = window.speechSynthesis;
+    const preset = TONE_PRESETS[TTS.tone] || TONE_PRESETS.reverent;
     const text = TTS.chunks[TTS.idx];
     const u = new SpeechSynthesisUtterance(text);
     const voice = pickArabicVoice();
     if (voice) {
       u.voice = voice;
-      u.lang = voice.lang || 'ar-EG';
+      u.lang = voice.lang || 'ar-SA';
     } else {
-      u.lang = 'ar-EG';
+      u.lang = 'ar-SA';
     }
-    u.rate = TTS.rate;
-    u.pitch = 1.0;
+    u.rate = preset.rate;
+    u.pitch = preset.pitch;
     u.volume = 1.0;
 
-    // Keep reference to prevent Safari/Chrome GC bug dropping onend!
     TTS.currentUtterance = u;
 
     clearTimeout(TTS.watchdog);
@@ -350,7 +518,7 @@
           stopSpeech(false);
           showVoiceHelpToast();
         }
-      }, 3200);
+      }, 3500);
     }
 
     u.onstart = () => {
@@ -362,7 +530,8 @@
     u.onend = () => {
       if (sid !== TTS.sessionId || TTS.paused) return;
       TTS.idx++;
-      speakChunk(sid);
+      // سكتة تنفس طبيعية بين الآيات والجمل
+      TTS.pauseTimer = setTimeout(() => speakChunk(sid), preset.pauseMs || 200);
     };
 
     u.onerror = (ev) => {
@@ -375,10 +544,9 @@
         showVoiceHelpToast();
         return;
       }
-      // Try moving to next chunk on transient error
       TTS.idx++;
       if (TTS.idx < TTS.chunks.length) {
-        setTimeout(() => speakChunk(sid), 120);
+        TTS.pauseTimer = setTimeout(() => speakChunk(sid), 140);
       } else {
         stopSpeech(false);
       }
@@ -386,7 +554,6 @@
 
     try {
       synth.speak(u);
-      // Chrome desktop/Android resume nudge if synth got stuck paused
       if (synth.paused) synth.resume();
     } catch (e) {
       stopSpeech(false);
@@ -403,6 +570,7 @@
     }
 
     const sel = targetEl && targetEl.dataset ? targetEl.dataset.target : null;
+    TTS.lastTargetSel = sel;
     const cleanText = extractCleanSpeechText(sel);
     if (!cleanText) {
       if (typeof toast === 'function') toast('لا يوجد نص لقراءته هنا');
@@ -412,15 +580,15 @@
     const synth = window.speechSynthesis;
     const wasActive = synth.speaking || synth.pending;
 
-    // Reset state cleanly
     TTS.sessionId++;
     const sid = TTS.sessionId;
-    TTS.chunks = splitIntoChunks(cleanText, 155);
+    TTS.chunks = splitIntoChunks(cleanText, 145);
     TTS.idx = 0;
     TTS.paused = false;
     TTS.speaking = true;
     TTS.startedAny = false;
     clearTimeout(TTS.watchdog);
+    clearTimeout(TTS.pauseTimer);
 
     if (!TTS.chunks.length) return;
 
@@ -428,11 +596,9 @@
       try { synth.cancel(); } catch (e) {}
     }
 
-    // Call speakChunk synchronously inside the user gesture for iOS Safari & Android Chrome compatibility
     speakChunk(sid);
   }
 
-  // Override Actions.speak & Actions.stopspeak reliably
   function wireSpeechActions() {
     if (typeof Actions === 'object' && Actions) {
       Actions.speak = (t) => startSpeech(t);

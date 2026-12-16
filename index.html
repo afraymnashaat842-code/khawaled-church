@@ -20,6 +20,7 @@
 <!-- PWA_HEAD_END -->
     <link rel="stylesheet" href="css/mobile-fix.css">
     <link rel="stylesheet" href="css/pro-features.css">
+    <link rel="stylesheet" href="css/hymns-osama.css">
 </head>
 <body>
   <div id="app">
@@ -67,24 +68,46 @@
   <script src="js/app.js"></script>
     <script src="js/enhancements.js"></script>
     <script src="js/pro-features.js"></script>
+    <script src="js/hymns-osama.js"></script>
+    <script src="data/hymns-index.js"></script>
 <!-- PWA_SCRIPT_START -->
 <script>
 (function () {
+  function showOfflineBanner(text, done) {
+    var el = document.getElementById('offline-prog-bar');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'offline-prog-bar';
+      el.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:10500;background:#3a0b18;color:#fff6e0;border:2px solid #e5c158;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13.5px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.35);direction:rtl;max-width:92vw;text-align:center';
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    if (done) {
+      el.style.background = '#1b5e36';
+      setTimeout(function () { if (el && el.parentNode) el.remove(); }, 4500);
+    }
+  }
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    navigator.serviceWorker.addEventListener('message', function (ev) {
+      var d = ev.data || {};
+      if (d.type === 'OFFLINE_PROGRESS' && d.total) {
+        var pct = Math.min(100, Math.round((d.done * 100) / d.total));
+        if (pct < 100) {
+          showOfflineBanner('⏳ جاري حفظ الكتب للعمل بدون إنترنت... ' + pct + '%', false);
+        }
+      } else if (d.type === 'OFFLINE_READY') {
+        showOfflineBanner('✅ تم حفظ التطبيق بالكامل — يعمل الآن بدون إنترنت ١٠٠٪', true);
+      }
+    });
+
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').then(function (reg) {
-        reg.addEventListener('updatefound', function () {
-          var nw = reg.installing;
-          if (!nw) return;
-          nw.addEventListener('statechange', function () {
-            if (nw.state === 'installed' && !navigator.serviceWorker.controller) {
-              if (typeof toast === 'function') toast('✅ تم حفظ التطبيق كاملاً للعمل بدون إنترنت');
-            }
-          });
-        });
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+        reg.update().catch(function () {});
       }).catch(function () {});
     });
   }
+
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();

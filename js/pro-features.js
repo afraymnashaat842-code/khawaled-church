@@ -23,13 +23,24 @@
   }
 
   /* ============================================================
-     ١. مصمّم كروت الآيات والأقوال (Canvas PNG — جاهز للواتساب)
+     ١. مصمّم كروت الآيات والأقوال (٨ تصاميم فنية + خلفية صورة من جهازك — أوفلاين ١٠٠٪)
      ============================================================ */
   const CARD_THEMES = [
-    { id: 'burgundy', name: 'عنابي وذهبي', bg1: '#591124', bg2: '#290610', border: '#e5c158', text: '#fff8ea', ref: '#f7e2a0', accent: '#e5c158' },
-    { id: 'navy',     name: 'كحلي ملكي',    bg1: '#102447', bg2: '#071124', border: '#e5c158', text: '#ffffff', ref: '#f7d97a', accent: '#e5c158' },
-    { id: 'parch',    name: 'مخطوطة قبطية', bg1: '#f7eedb', bg2: '#e9d8b5', border: '#8c5e1a', text: '#2e1a0f', ref: '#6b182c', accent: '#8c5e1a' },
-    { id: 'emerald',  name: 'أخضر زمردي',   bg1: '#0f4230', bg2: '#062018', border: '#e5c158', text: '#f6fff9', ref: '#f7e2a0', accent: '#e5c158' },
+    { id: 'arch',     name: '⛪ محراب قبطي',  style: 'arch',     bg1: '#4d0d1e', bg2: '#1f040b', border: '#e5c158', text: '#fff8ea', ref: '#f7e2a0', accent: '#e5c158' },
+    { id: 'rays',     name: '✨ أشعة نور',     style: 'rays',     bg1: '#1b2b52', bg2: '#091124', border: '#f0cc69', text: '#ffffff', ref: '#ffe394', accent: '#f0cc69' },
+    { id: 'stained',  name: '🎨 زجاج معشّق',   style: 'stained',  bg1: '#2a113b', bg2: '#120821', border: '#e5c158', text: '#fffaf0', ref: '#ffd97d', accent: '#e5c158' },
+    { id: 'starry',   name: '🌌 سماء ونجوم',   style: 'starry',   bg1: '#0a1931', bg2: '#040a17', border: '#d4af37', text: '#f4f8ff', ref: '#f7df94', accent: '#f7df94' },
+    { id: 'parch',    name: '📜 مخطوطة أثرية', style: 'parch',    bg1: '#f6ebd4', bg2: '#e4cfa3', border: '#8c5a18', text: '#2c170b', ref: '#6b1629', accent: '#8c5a18' },
+    { id: 'emerald',  name: '🌿 أخضر زمردي',   style: 'vine',     bg1: '#0e4230', bg2: '#052017', border: '#e5c158', text: '#f5fff8', ref: '#f7e2a0', accent: '#e5c158' },
+    { id: 'marble',   name: '🕊️ رخام هادي',    style: 'marble',   bg1: '#fdfbf7', bg2: '#efe7d8', border: '#b38b2d', text: '#2b1519', ref: '#6e172c', accent: '#b38b2d' },
+    { id: 'sunset',   name: '🌅 غروب دافئ',    style: 'sunset',   bg1: '#7c2d23', bg2: '#2d0c16', border: '#f5cb6c', text: '#fff8ef', ref: '#ffe099', accent: '#f5cb6c' },
+  ];
+
+  const CARD_EMBLEMS = [
+    { id: 'cross',  label: '✝ صليب قبطي',  glyph: '✝' },
+    { id: 'ornate', label: '✦ صليب مزخرف', glyph: '✙' },
+    { id: 'dove',   label: '🕊️ حمامة سلام', glyph: '🕊' },
+    { id: 'none',   label: 'بدون رمز',     glyph: '' },
   ];
 
   const CARD_SIZES = {
@@ -58,95 +69,216 @@
     return lines;
   }
 
-  function drawVerseCard(canvas, text, ref, themeId, sizeKey) {
-    const th = CARD_THEMES.find(x => x.id === themeId) || CARD_THEMES[0];
-    const sz = CARD_SIZES[sizeKey] || CARD_SIZES.square;
-    canvas.width = sz.w;
-    canvas.height = sz.h;
-    const ctx = canvas.getContext('2d');
-    const W = sz.w, H = sz.h;
-
-    // Background gradient
+  function drawCardArtwork(ctx, W, H, th) {
+    // 1. Base gradient
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, th.bg1);
     grad.addColorStop(1, th.bg2);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle radial glow
-    const rad = ctx.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.42, W * 0.65);
-    rad.addColorStop(0, 'rgba(229,193,88,0.12)');
+    ctx.save();
+    if (th.style === 'rays') {
+      // Sunburst divine rays from top-center
+      const cx = W / 2, cy = H * 0.14;
+      for (let i = 0; i < 18; i++) {
+        const a1 = (i * Math.PI * 2) / 18;
+        const a2 = a1 + Math.PI / 36;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, Math.max(W, H) * 1.1, a1, a2);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(240, 204, 105, 0.06)';
+        ctx.fill();
+      }
+    } else if (th.style === 'stained') {
+      // Stained-glass geometric diamond mosaic
+      const step = 120;
+      const palette = ['rgba(229,193,88,0.08)', 'rgba(180,50,110,0.09)', 'rgba(70,130,220,0.08)', 'rgba(40,180,150,0.07)'];
+      let k = 0;
+      for (let y = 0; y < H + step; y += step) {
+        for (let x = 0; x < W + step; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, y - step / 2);
+          ctx.lineTo(x + step / 2, y);
+          ctx.lineTo(x, y + step / 2);
+          ctx.lineTo(x - step / 2, y);
+          ctx.closePath();
+          ctx.fillStyle = palette[(k++) % palette.length];
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(229,193,88,0.10)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    } else if (th.style === 'starry') {
+      // Deterministic starry night sky
+      let seed = 1337;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 95; i++) {
+        const sx = rand() * W;
+        const sy = rand() * H;
+        const r = 1.2 + rand() * 2.8;
+        ctx.fillStyle = `rgba(255, 240, 190, ${0.2 + rand() * 0.65})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (th.style === 'arch') {
+      // Coptic sanctuary arch silhouette
+      ctx.strokeStyle = 'rgba(229,193,88,0.28)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(95, H - 95);
+      ctx.lineTo(95, 310);
+      ctx.arc(W / 2, 310, W / 2 - 95, Math.PI, 0, false);
+      ctx.lineTo(W - 95, H - 95);
+      ctx.stroke();
+    } else if (th.style === 'vine') {
+      // Subtle botanical halo rings
+      ctx.strokeStyle = 'rgba(229,193,88,0.14)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(W / 2, H * 0.45, W * 0.38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(W / 2, H * 0.45, W * 0.43, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (th.style === 'marble' || th.style === 'parch') {
+      // Soft diagonal paper/marble veins
+      ctx.strokeStyle = 'rgba(140, 90, 24, 0.06)';
+      ctx.lineWidth = 18;
+      for (let i = -H; i < W + H; i += 190) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.bezierCurveTo(i + 120, H * 0.35, i - 100, H * 0.7, i + 180, H);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Soft center glow
+    const rad = ctx.createRadialGradient(W / 2, H * 0.44, 40, W / 2, H * 0.44, W * 0.65);
+    rad.addColorStop(0, 'rgba(229,193,88,0.13)');
     rad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = rad;
     ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawVerseCard(canvas, text, ref, themeId, sizeKey, emblemId, customImg) {
+    const th = CARD_THEMES.find(x => x.id === themeId) || CARD_THEMES[0];
+    const emb = CARD_EMBLEMS.find(x => x.id === emblemId) || CARD_EMBLEMS[0];
+    const sz = CARD_SIZES[sizeKey] || CARD_SIZES.square;
+    canvas.width = sz.w;
+    canvas.height = sz.h;
+    const ctx = canvas.getContext('2d');
+    const W = sz.w, H = sz.h;
+
+    let textColor = th.text;
+    let refColor = th.ref;
+    let accentColor = th.accent;
+    let borderColor = th.border;
+
+    if (customImg) {
+      // Cover-fit uploaded image + dark elegant veil for readability
+      const imgRatio = customImg.width / customImg.height;
+      const canRatio = W / H;
+      let dw = W, dh = H, dx = 0, dy = 0;
+      if (imgRatio > canRatio) {
+        dw = H * imgRatio;
+        dx = (W - dw) / 2;
+      } else {
+        dh = W / imgRatio;
+        dy = (H - dh) / 2;
+      }
+      ctx.drawImage(customImg, dx, dy, dw, dh);
+      ctx.fillStyle = 'rgba(18, 6, 12, 0.58)';
+      ctx.fillRect(0, 0, W, H);
+      textColor = '#ffffff';
+      refColor = '#ffe49e';
+      accentColor = '#f0cc69';
+      borderColor = '#e5c158';
+    } else {
+      drawCardArtwork(ctx, W, H, th);
+    }
 
     // Double ornamental border
-    ctx.strokeStyle = th.border;
+    ctx.strokeStyle = borderColor;
     ctx.lineWidth = 8;
     ctx.strokeRect(36, 36, W - 72, H - 72);
     ctx.lineWidth = 2.5;
     ctx.strokeRect(54, 54, W - 108, H - 108);
 
-    // Corner diamonds
+    // Corner ornamental diamonds
     const corners = [[54, 54], [W - 54, 54], [54, H - 54], [W - 54, H - 54]];
-    ctx.fillStyle = th.accent;
+    ctx.fillStyle = accentColor;
     corners.forEach(([cx, cy]) => {
-      ctx.beginPath();
-      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-8, -8, 16, 16);
+      ctx.restore();
     });
 
-    // Top Coptic Cross
+    // Top Emblem / Cross
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.direction = 'rtl';
-    ctx.fillStyle = th.accent;
-    ctx.font = 'bold 84px "Segoe UI", Tahoma, sans-serif';
-    ctx.fillText('✝', W / 2, 130);
+    if (emb.glyph) {
+      ctx.fillStyle = accentColor;
+      ctx.font = 'bold 84px "Segoe UI", Tahoma, sans-serif';
+      ctx.fillText(emb.glyph, W / 2, 134);
+    }
 
-    // Divider line
-    ctx.strokeStyle = th.accent;
-    ctx.globalAlpha = 0.55;
+    // Ornamental top divider
+    ctx.strokeStyle = accentColor;
+    ctx.globalAlpha = 0.58;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(W * 0.28, 190);
-    ctx.lineTo(W * 0.72, 190);
+    ctx.moveTo(W * 0.25, 198);
+    ctx.lineTo(W * 0.75, 198);
     ctx.stroke();
     ctx.globalAlpha = 1;
 
     // Auto-fit main text
-    const maxW = W - 170;
-    const availH = H - 470;
+    const maxW = W - 180;
+    const availH = H - 480;
     let fontSize = text.length > 260 ? 38 : text.length > 150 ? 46 : 56;
     let lines = [];
     while (fontSize >= 26) {
       ctx.font = `700 ${fontSize}px "Cairo", "Amiri", "Segoe UI", Tahoma, sans-serif`;
       lines = wrapArabicText(ctx, `« ${text.trim()} »`, maxW);
-      const totalH = lines.length * (fontSize * 1.55);
+      const totalH = lines.length * (fontSize * 1.56);
       if (totalH <= availH) break;
       fontSize -= 3;
     }
 
-    const lineH = fontSize * 1.55;
+    const lineH = fontSize * 1.56;
     const blockH = lines.length * lineH;
-    const startY = 210 + (availH - blockH) / 2 + lineH / 2;
+    const startY = 215 + (availH - blockH) / 2 + lineH / 2;
 
-    ctx.fillStyle = th.text;
+    ctx.save();
+    if (customImg || (th.style !== 'parch' && th.style !== 'marble')) {
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 10;
+    }
+    ctx.fillStyle = textColor;
     ctx.font = `700 ${fontSize}px "Cairo", "Amiri", "Segoe UI", Tahoma, sans-serif`;
     lines.forEach((ln, idx) => {
       ctx.fillText(ln, W / 2, startY + idx * lineH);
     });
+    ctx.restore();
 
     // Reference badge
     if (ref && ref.trim()) {
-      ctx.fillStyle = th.ref;
+      ctx.fillStyle = refColor;
       ctx.font = '700 36px "Cairo", "Segoe UI", Tahoma, sans-serif';
-      ctx.fillText(`— ${ref.trim()} —`, W / 2, H - 195);
+      ctx.fillText(`— ${ref.trim()} —`, W / 2, H - 196);
     }
 
     // Bottom divider + Church branding
-    ctx.strokeStyle = th.accent;
-    ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = accentColor;
+    ctx.globalAlpha = 0.48;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(W * 0.2, H - 140);
@@ -154,7 +286,7 @@
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    ctx.fillStyle = th.ref;
+    ctx.fillStyle = refColor;
     ctx.font = '700 28px "Cairo", "Segoe UI", Tahoma, sans-serif';
     ctx.fillText(CHURCH_FOOTER, W / 2, H - 96);
   }
@@ -163,24 +295,32 @@
     const old = document.getElementById('card-modal-bg');
     if (old) old.remove();
 
-    let curTheme = store.get('card_theme', 'burgundy');
+    let curTheme = store.get('card_theme', 'arch');
+    if (!CARD_THEMES.some(x => x.id === curTheme)) curTheme = 'arch';
     let curSize = store.get('card_size', 'status');
+    let curEmblem = store.get('card_emblem', 'cross');
+    let customImg = null;
 
     const bg = document.createElement('div');
     bg.id = 'card-modal-bg';
     bg.innerHTML = `
       <div id="card-modal">
         <div class="cm-head">
-          <h3>🖼️ مصمّم كروت الآيات (جاهز لحالة الواتساب)</h3>
+          <h3>🖼️ مصمّم كروت الآيات (٨ قوالب فنية)</h3>
           <button type="button" class="btn ghost sm" id="cm-close">✕ إغلاق</button>
         </div>
         <div class="cm-preview"><canvas id="cm-canvas"></canvas></div>
         <div class="cm-themes">
           ${CARD_THEMES.map(t => `<button type="button" class="cm-theme-btn ${t.id === curTheme ? 'active' : ''}" data-th="${t.id}" style="background:${t.bg1};color:${t.text}">${t.name}</button>`).join('')}
         </div>
-        <div class="row" style="gap:6px;margin-bottom:8px">
+        <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">
+          ${CARD_EMBLEMS.map(e => `<button type="button" class="btn sm ${e.id === curEmblem ? 'gold' : 'ghost'}" data-emb="${e.id}">${e.label}</button>`).join('')}
+        </div>
+        <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">
           <button type="button" class="btn sm ${curSize === 'status' ? 'gold' : 'ghost'}" data-sz="status">📱 طولي (حالة واتساب)</button>
           <button type="button" class="btn sm ${curSize === 'square' ? 'gold' : 'ghost'}" data-sz="square">⬜ مربع (منشور)</button>
+          <label class="btn ghost sm" style="cursor:pointer">📷 خلفية من جهازك<input type="file" id="cm-file" accept="image/*" style="display:none"></label>
+          <button type="button" class="btn ghost sm" id="cm-clr-img" style="display:none">✕ إزالة الصورة</button>
         </div>
         <textarea id="cm-text" rows="3" placeholder="اكتب الآية أو القول الأبوي...">${esc(initialText || '')}</textarea>
         <input type="text" id="cm-ref" value="${esc(initialRef || '')}" placeholder="الشاهد أو اسم القديس (مثال: مزمور ٢٣: ١)">
@@ -194,8 +334,9 @@
     const canvas = bg.querySelector('#cm-canvas');
     const txtEl = bg.querySelector('#cm-text');
     const refEl = bg.querySelector('#cm-ref');
+    const clrImgBtn = bg.querySelector('#cm-clr-img');
 
-    const redraw = () => drawVerseCard(canvas, txtEl.value, refEl.value, curTheme, curSize);
+    const redraw = () => drawVerseCard(canvas, txtEl.value, refEl.value, curTheme, curSize, curEmblem, customImg);
     redraw();
 
     txtEl.addEventListener('input', redraw);
@@ -204,8 +345,22 @@
     bg.querySelectorAll('.cm-theme-btn').forEach(b => {
       b.onclick = () => {
         curTheme = b.dataset.th;
+        customImg = null;
+        clrImgBtn.style.display = 'none';
         store.set('card_theme', curTheme);
         bg.querySelectorAll('.cm-theme-btn').forEach(x => x.classList.toggle('active', x === b));
+        redraw();
+      };
+    });
+
+    bg.querySelectorAll('[data-emb]').forEach(b => {
+      b.onclick = () => {
+        curEmblem = b.dataset.emb;
+        store.set('card_emblem', curEmblem);
+        bg.querySelectorAll('[data-emb]').forEach(x => {
+          x.classList.toggle('gold', x === b);
+          x.classList.toggle('ghost', x !== b);
+        });
         redraw();
       };
     });
@@ -221,6 +376,28 @@
         redraw();
       };
     });
+
+    bg.querySelector('#cm-file').addEventListener('change', (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          customImg = im;
+          clrImgBtn.style.display = '';
+          redraw();
+        };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    clrImgBtn.onclick = () => {
+      customImg = null;
+      clrImgBtn.style.display = 'none';
+      redraw();
+    };
 
     const downloadPng = () => {
       const a = document.createElement('a');
