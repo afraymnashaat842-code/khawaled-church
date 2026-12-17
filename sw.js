@@ -1,5 +1,5 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v3';
+const CACHE_NAME = 'church-full2338-webp-v15';
 const PRECACHE_URLS = [
   "./index.html",
   "./main.js",
@@ -103,6 +103,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET' || event.request.url.includes('workers.dev')) return;
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
