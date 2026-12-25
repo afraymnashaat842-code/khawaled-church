@@ -1,0 +1,22 @@
+{
+  "name": "st-michael-anba-shenouda-church",
+  "productName": "St Michael and Anba Shenouda Church",
+  "version": "1.0.0",
+  "description": "تطبيق مسيحي شامل: الأجبية والصلوات والكتاب المقدس والتقويم القبطي",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.church.app",
+    "productName": "St Michael and Anba Shenouda Church",
+    "files": ["index.html", "css/**", "js/**", "data/bible.js", "assets/**", "main.js"],
+    "win": { "icon": "assets/icon.png", "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "language": "1025" }
+  }
+}
