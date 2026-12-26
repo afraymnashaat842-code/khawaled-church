@@ -1,5 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v26';
+const CACHE_NAME = 'church-full2338-webp-v27';
+const UPDATE_NOTE = 'نظام إشعارات التحديث التلقائي + واجهة الأقسام الجديدة';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
@@ -102,7 +103,8 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
     await self.clients.claim();
-    await broadcast({ type: 'OFFLINE_READY', total: PRECACHE_URLS.length });
+    await broadcast({ type: 'OFFLINE_READY', total: PRECACHE_URLS.length, version: CACHE_NAME, note: UPDATE_NOTE });
+    await broadcast({ type: 'APP_UPDATED', version: CACHE_NAME, note: UPDATE_NOTE });
   })());
 });
 
@@ -123,6 +125,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/sw.js')) return;
   const scopePath = new URL(self.registration.scope).pathname;
   const isHtmlNav = req.mode === 'navigate' || url.pathname === scopePath || url.pathname.endsWith('/index.html');
 
@@ -163,6 +166,10 @@ let votdState = null;
 
 self.addEventListener('message', (event) => {
   const d = event.data || {};
+  if (d.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
   if (d.type === 'VOTD_SYNC_CONFIG') {
     votdState = {
       enabled: Boolean(d.enabled),

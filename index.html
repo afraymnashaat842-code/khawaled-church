@@ -2025,6 +2025,10 @@
 <!-- PWA_SCRIPT_START -->
 <script>
 (function () {
+  var VER_KEY = 'khawaled_app_version_v1';
+  var updateDismissedFor = '';
+  var swRegistration = null;
+
   function showOfflineBanner(text, done) {
     var el = document.getElementById('offline-prog-bar');
     if (!el) {
@@ -2040,6 +2044,127 @@
     }
   }
 
+  function applyAppUpdate(targetVer) {
+    try {
+      if (targetVer) localStorage.setItem(VER_KEY, targetVer);
+    } catch (e) {}
+
+    var btn = document.getElementById('pwa-upd-now');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري التحديث...';
+    }
+
+    var tasks = [];
+    if ('caches' in window) {
+      tasks.push(
+        caches.keys().then(function (keys) {
+          return Promise.all(keys.filter(function (k) {
+            return !targetVer || k !== targetVer;
+          }).map(function (k) { return caches.delete(k); }));
+        }).catch(function () {})
+      );
+    }
+    if (swRegistration) {
+      if (swRegistration.waiting) {
+        try { swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+      }
+      tasks.push(swRegistration.update().catch(function () {}));
+    }
+
+    Promise.all(tasks).finally(function () {
+      setTimeout(function () {
+        window.location.reload();
+      }, 300);
+    });
+  }
+
+  function showUpdateBanner(serverVer, note) {
+    if (!serverVer || updateDismissedFor === serverVer) return;
+    if (document.getElementById('pwa-update-banner')) return;
+
+    var bar = document.createElement('div');
+    bar.id = 'pwa-update-banner';
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10600;width:min(94vw,460px);background:linear-gradient(135deg,#3a0b18,#5e1428);color:#fff8e7;border:2px solid #e5c158;border-radius:16px;padding:11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.45);direction:rtl;font-family:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-sizing:border-box';
+
+    var info = document.createElement('div');
+    info.style.cssText = 'flex:1 1 190px;min-width:0';
+
+    var title = document.createElement('div');
+    title.style.cssText = 'font-size:14px;font-weight:800;color:#ffe599;line-height:1.3';
+    title.textContent = '✨ نزل تحديث جديد للتطبيق!';
+    info.appendChild(title);
+
+    var desc = document.createElement('div');
+    desc.style.cssText = 'font-size:12px;color:rgba(255,248,231,.9);margin-top:2px;line-height:1.4';
+    desc.textContent = (note && note.trim()) ? note.trim() : 'اضغط تحديث الآن لتحميل أحدث الإضافات والتحسينات.';
+    info.appendChild(desc);
+
+    var actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0';
+
+    var updBtn = document.createElement('button');
+    updBtn.type = 'button';
+    updBtn.id = 'pwa-upd-now';
+    updBtn.style.cssText = 'background:#e5c158;color:#2b0711;border:0;border-radius:999px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap';
+    updBtn.textContent = '🔄 تحديث الآن';
+    updBtn.addEventListener('click', function () { applyAppUpdate(serverVer); });
+
+    var laterBtn = document.createElement('button');
+    laterBtn.type = 'button';
+    laterBtn.style.cssText = 'background:rgba(255,255,255,.14);color:#fff8e7;border:1px solid rgba(255,229,153,.4);border-radius:999px;padding:7px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap';
+    laterBtn.textContent = 'لاحقاً';
+    laterBtn.addEventListener('click', function () {
+      updateDismissedFor = serverVer;
+      bar.remove();
+    });
+
+    actions.appendChild(updBtn);
+    actions.appendChild(laterBtn);
+    bar.appendChild(info);
+    bar.appendChild(actions);
+    document.body.appendChild(bar);
+  }
+
+  function handleVersionDetected(serverVer, note) {
+    if (!serverVer) return;
+    var saved = '';
+    try { saved = localStorage.getItem(VER_KEY) || ''; } catch (e) {}
+    if (!saved) {
+      try { localStorage.setItem(VER_KEY, serverVer); } catch (e) {}
+      return;
+    }
+    if (saved !== serverVer) {
+      showUpdateBanner(serverVer, note);
+    }
+  }
+
+  var lastCheckAt = 0;
+  function checkForAppUpdate(force) {
+    if (navigator.onLine === false) return;
+    if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+    var now = Date.now();
+    if (!force && (now - lastCheckAt) < 45000) return;
+    lastCheckAt = now;
+
+    if (swRegistration) {
+      swRegistration.update().catch(function () {});
+    }
+
+    fetch('./sw.js?vcheck=' + now, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (txt) {
+        if (!txt) return;
+        var mVer = txt.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+        var mNote = txt.match(/const\s+UPDATE_NOTE\s*=\s*['"]([^'"]*)['"]/);
+        if (mVer && mVer[1]) {
+          handleVersionDetected(mVer[1], mNote ? mNote[1] : '');
+        }
+      })
+      .catch(function () {});
+  }
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
     navigator.serviceWorker.addEventListener('message', function (ev) {
       var d = ev.data || {};
@@ -2050,14 +2175,30 @@
         }
       } else if (d.type === 'OFFLINE_READY') {
         showOfflineBanner('✅ تم حفظ التطبيق بالكامل — يعمل الآن بدون إنترنت ١٠٠٪', true);
+        if (d.version) handleVersionDetected(d.version, d.note || '');
+      } else if (d.type === 'APP_UPDATED' && d.version) {
+        handleVersionDetected(d.version, d.note || '');
       }
     });
 
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+        swRegistration = reg;
         reg.update().catch(function () {});
+        reg.addEventListener('updatefound', function () {
+          setTimeout(function () { checkForAppUpdate(true); }, 1200);
+        });
       }).catch(function () {});
+      setTimeout(function () { checkForAppUpdate(true); }, 2500);
     });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') checkForAppUpdate(false);
+    });
+    window.addEventListener('online', function () { checkForAppUpdate(true); });
+    setInterval(function () {
+      if (document.visibilityState === 'visible') checkForAppUpdate(false);
+    }, 15 * 60 * 1000);
   }
 
   var deferredPrompt = null;
@@ -2318,7 +2459,7 @@
     if (!el || el.nodeType !== 1) return true;
     var id = el.id || '';
     var cls = typeof el.className === 'string' ? el.className : '';
-    if (id === 'app' || id === 'sidebar' || id === 'toast' || id === 'offline-prog-bar' || id === 'pwa-install-btn') return true;
+    if (id === 'app' || id === 'sidebar' || id === 'toast' || id === 'offline-prog-bar' || id === 'pwa-install-btn' || id === 'pwa-update-banner') return true;
     if (id.indexOf('ls-') === 0) return true;
     if (/(^|\b|-)(ai|chat|assistant|bot|search)(-|\b|_)/i.test(id) || /(^|\b|-)(ai|chat|assistant|bot)(-|\b|_)/i.test(cls)) return true;
     return false;
