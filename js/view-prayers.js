@@ -68,7 +68,7 @@ Views.agpeya = (id, svcIdx) => {
   const idx = AGPEYA_HOURS.indexOf(hMeta);
   const prev = AGPEYA_HOURS[idx - 1], next = AGPEYA_HOURS[idx + 1];
   const tr = store.get('tracker', {})[todayKey()] || {};
-  const readMode = store.get('agp_mode', 'book'); // 'book' (swipe left/right) | 'scroll'
+  const readMode = store.get('agp_mode', 'book'); // 'book' (swipe right=next, left=prev) | 'scroll'
 
   let pages = [];
   let svcTabsHtml = '';
@@ -102,17 +102,34 @@ Views.agpeya = (id, svcIdx) => {
     <span class="spacer"></span><a class="btn ghost" href="#/agpeya">كل الساعات</a>
   </div>`;
 
-  const pagesHtml = pages.map((pg, i) => `<section class="card agp-page" data-pidx="${i}" style="margin:0 0 12px">
-    <div class="row" style="margin-bottom:8px;gap:6px">
-      <span class="badge b-saint">${i + 1} / ${pages.length}</span>
-      <h3 style="margin:0;font-size:17px">${esc(pg.title)}</h3>
-      <span class="spacer"></span>
-      <button class="btn ghost sm" data-action="copytxt" data-target="#agp-t-${i}">📋</button>
-      <button class="btn ghost sm" data-action="speak" data-target="#agp-t-${i}">🔊</button>
-      <button class="btn ghost sm" data-action="stopspeak">⏹</button>
-    </div>
-    <p class="prayer big" id="agp-t-${i}" style="white-space:pre-line">${esc(pg.text)}</p>
-  </section>`).join('');
+  let kyrieAdded = false;
+  const pagesHtml = pages.map((pg, i) => {
+    const hasKyrie41 = /41\s*مرة|٤١\s*مرة/.test(pg.text || '');
+    const kyrieIdAttr = !kyrieAdded && hasKyrie41 ? ' id="kyrie-n"' : '';
+    if (hasKyrie41) kyrieAdded = true;
+    const kyrieWidget = hasKyrie41 ? `<div class="counter" style="margin-top:14px">
+      <div class="n kyrie-n"${kyrieIdAttr}>0</div>
+      <div>
+        <div><b>يا رب ارحم (كيرياليسون)</b> — الهدف ٤١ مرة</div>
+        <div class="row" style="margin-top:6px">
+          <button type="button" class="btn gold" data-action="kyrie">✝ يا رب ارحم</button>
+          <button type="button" class="btn ghost sm" data-action="kyrie-reset">إعادة</button>
+        </div>
+      </div>
+    </div>` : '';
+    return `<section class="card agp-page" data-pidx="${i}" style="margin:0 0 12px">
+      <div class="row" style="margin-bottom:8px;gap:6px">
+        <span class="badge b-saint">${i + 1} / ${pages.length}</span>
+        <h3 style="margin:0;font-size:17px">${esc(pg.title)}</h3>
+        <span class="spacer"></span>
+        <button class="btn ghost sm" data-action="copytxt" data-target="#agp-t-${i}">📋</button>
+        <button class="btn ghost sm" data-action="speak" data-target="#agp-t-${i}">🔊</button>
+        <button class="btn ghost sm" data-action="stopspeak">⏹</button>
+      </div>
+      <p class="prayer big" id="agp-t-${i}" style="white-space:pre-line">${esc(pg.text)}</p>
+      ${kyrieWidget}
+    </section>`;
+  }).join('');
 
   const jumpPills = `<div class="lit-jump-bar" style="margin-bottom:10px">${pages.map((pg, i) =>
     `<button type="button" class="lit-jump-pill agp-jbtn" data-pidx="${i}">${i + 1}. ${esc(pg.title.slice(0, 26))}</button>`
@@ -159,7 +176,7 @@ Views.agpeya = (id, svcIdx) => {
       if (nextBtn) nextBtn.addEventListener('click', () => showPage(curP + 1, true));
       jBtns.forEach(b => b.addEventListener('click', () => showPage(Number(b.dataset.pidx), true)));
 
-      // RTL swipe: swipe right -> prev page, swipe left -> next page
+      // Arabic RTL book swipe: swipe right (dx > 0) -> next page, swipe left (dx < 0) -> previous page
       let sx = 0, sy = 0;
       if (wrap) {
         wrap.addEventListener('touchstart', (e) => {
@@ -173,8 +190,8 @@ Views.agpeya = (id, svcIdx) => {
           const dx = e.changedTouches[0].clientX - sx;
           const dy = e.changedTouches[0].clientY - sy;
           if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            if (dx > 0) showPage(curP - 1, true);
-            else showPage(curP + 1, true);
+            if (dx > 0) showPage(curP + 1, true);
+            else showPage(curP - 1, true);
           }
         }, { passive: true });
       }
@@ -186,8 +203,8 @@ Views.agpeya = (id, svcIdx) => {
 Actions['agp-mode'] = (btn) => { store.set('agp_mode', btn.dataset.v); route(); };
 
 Actions.fs = (t) => { settings.fs = Math.max(14, Math.min(34, settings.fs + 2 * Number(t.dataset.d))); saveSettings(); };
-Actions.kyrie = () => { const el = $('#kyrie-n'); const n = (+el.textContent + 1); el.textContent = n; if (n === 41) toast('أكملتَ ٤١ مرة كيرياليصون 🙏'); };
-Actions['kyrie-reset'] = () => { $('#kyrie-n').textContent = 0; };
+Actions.kyrie = (t) => { const el = (t && t.closest && t.closest('.counter')?.querySelector('.kyrie-n')) || $('#kyrie-n'); if (!el) return; const n = (+el.textContent + 1); el.textContent = n; if (n === 41) toast('أكملتَ ٤١ مرة كيرياليصون 🙏'); };
+Actions['kyrie-reset'] = (t) => { const el = (t && t.closest && t.closest('.counter')?.querySelector('.kyrie-n')) || $('#kyrie-n'); if (el) el.textContent = 0; };
 Actions.prayed = (t) => {
   const ok = markPrayed(t.dataset.id);
   t.textContent = ok ? '✅ مُسجَّلة اليوم' : '✅ أتممتُ هذه الصلاة';

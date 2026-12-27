@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v30';
-const UPDATE_NOTE = 'تحديث الخولاجي والأجبية السبعينية + وضع التقليب يمين/شمال';
+const CACHE_NAME = 'church-full2338-webp-v31';
+const UPDATE_NOTE = 'تحديث الخولاجي الكامل + الأجبية السبعينية (٨ ساعات) مع التقليب الصحيح يمين/شمال';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
