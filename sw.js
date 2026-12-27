@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v33';
-const UPDATE_NOTE = 'تبسيط صفحة كيرياليسون ٤١ (العدّاد فوق الـ ٣ جُمل مباشرة)';
+const CACHE_NAME = 'church-full2338-webp-v34';
+const UPDATE_NOTE = 'تفعيل إشعارات آية اليوم ومنبّه صلوات الأجبية السحابية (تعمل والتطبيق مغلق)';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
@@ -54,7 +54,8 @@ const PRECACHE_URLS = [
   "./js/view-home.js",
   "./js/view-liturgy.js",
   "./js/view-more.js",
-  "./js/view-prayers.js"
+  "./js/view-prayers.js",
+  "./js/push-reminders.js"
 ];
 
 async function broadcast(msg) {
@@ -221,13 +222,18 @@ self.addEventListener('periodicsync', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = new URL((event.notification.data && event.notification.data.url) || './index.html?votd=1', self.registration.scope).href;
+  const rawUrl = (event.notification.data && event.notification.data.url) || './index.html?votd=1';
+  const targetUrlObj = new URL(rawUrl, self.registration.scope);
+  const targetUrl = targetUrlObj.href;
+  const targetHash = targetUrlObj.hash || '';
+  const isVotd = targetUrlObj.searchParams.get('votd') === '1';
   event.waitUntil((async () => {
     const allClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of allClients) {
       if (c.url.startsWith(self.registration.scope)) {
         try { await c.focus(); } catch (e) {}
-        c.postMessage({ type: 'OPEN_VOTD' });
+        if (targetHash) c.postMessage({ type: 'NAVIGATE_HASH', hash: targetHash });
+        else if (isVotd) c.postMessage({ type: 'OPEN_VOTD' });
         return;
       }
     }

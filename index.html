@@ -3873,6 +3873,7 @@
   function saveNotifPrefs(prefs) {
     try { localStorage.setItem(NOTIF_KEY, JSON.stringify(prefs)); } catch (e) {}
     syncNotifToSW(prefs);
+    if (window.ChurchPush) window.ChurchPush.syncFromVotd(prefs);
   }
 
   function isIosBrowserNotStandalone() {
@@ -4431,7 +4432,13 @@
       testBtn.type = 'button';
       testBtn.className = 'bs-test-btn';
       testBtn.textContent = 'جرّب الإشعار الآن';
-      testBtn.addEventListener('click', function () { fireVerseNotification(true); });
+      testBtn.addEventListener('click', function () {
+        if (window.ChurchPush && navigator.onLine !== false) {
+          window.ChurchPush.sendTestPush('votd').then(function (ok) { if (!ok) fireVerseNotification(true); });
+        } else {
+          fireVerseNotification(true);
+        }
+      });
       notifBar.appendChild(testBtn);
     }
 
@@ -4736,6 +4743,8 @@
         if (ev.data && ev.data.type === 'OPEN_VOTD') {
           markGoalDone('verse', false);
           openAndHighlightVotd();
+        } else if (ev.data && ev.data.type === 'NAVIGATE_HASH' && ev.data.hash) {
+          location.hash = ev.data.hash;
         }
       });
     }
@@ -4790,5 +4799,6 @@
 })();
 </script>
 <!-- MODERN_COPTIC_BOTTOM_NAV_END -->
+  <script src="js/push-reminders.js"></script>
 </body>
 </html>
