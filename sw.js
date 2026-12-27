@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v29';
-const UPDATE_NOTE = 'إضافة مشغّل الكتاب المقدس المسموع بصوت بشري (أونلاين)';
+const CACHE_NAME = 'church-full2338-webp-v30';
+const UPDATE_NOTE = 'تحديث الخولاجي والأجبية السبعينية + وضع التقليب يمين/شمال';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
@@ -120,9 +120,8 @@ async function fetchWithTimeout(req, ms) {
 }
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || event.request.url.includes('workers.dev')) return;
   const req = event.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.url.includes('workers.dev')) return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return;

@@ -1,0 +1,22 @@
+[33mcommit dc18000781511d8752a0f30e087d0cdc09740063[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: afraymnashaat842-code <afraymnashaat842-code@users.noreply.github.com>
+Date:   Sun Dec 27 16:55:23 2026 +0200
+
+    Update v29 + Full Kholagy
+
+ data/liturgy.js    |  29 [32m+++[m[31m-[m
+ index.html         | 103 [32m+++++++++++++[m[31m-[m
+ js/view-bible.js   | 400 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ js/view-liturgy.js | 177 [32m+++++++++++++++++++[m[31m-----[m
+ sw.js              |   4 [32m+[m[31m-[m
+ 5 files changed, 671 insertions(+), 42 deletions(-)
+
+[33mcommit de0022333d0902da3ea757df04d518072bcd6765[m[33m ([m[1;31morigin/main[m[33m)[m
+Author: afraymnashaat842-code <afraymnashaat842-code@users.noreply.github.com>
+Date:   Sat Dec 26 03:38:25 2026 +0200
+
+    Add auto-update banner v27
+
+ index.html | 143 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m[31m-[m
+ sw.js      |  11 [32m++++[m[31m-[m
+ 2 files changed, 151 insertions(+), 3 deletions(-)

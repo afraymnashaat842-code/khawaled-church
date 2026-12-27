@@ -12,8 +12,10 @@ function renderLxxPsalms(list) {
   return parts.map(p => `<div class="psalm-title">مزمور ${p.lxx}${p.p !== p.lxx ? ` <small class="muted">(بالكتاب المقدس: مزمور ${p.p})</small>` : ''}${p.f ? ` (${p.f}-${p.t})` : ''}</div>${renderVerses({ b: 18, c: p.p, v: p.f, v2: p.t })}`).join('');
 }
 
-Views.agpeya = (id) => {
+Views.agpeya = (id, svcIdx) => {
   const cur = currentHour();
+  const book = window.AGPEYA_BOOK || null;
+
   if (!id) {
     const tr = store.get('tracker', {})[todayKey()] || {};
     const doneN = AGPEYA_HOURS.filter(h => tr[h.id]).length;
@@ -24,7 +26,7 @@ Views.agpeya = (id) => {
           <div class="mc-hero-top">
             <div>
               <div class="mc-hero-greet">🕯 الأجبية المقدسة</div>
-              <div class="mc-hero-church">«سبع مرات في النهار سبّحتك على أحكام عدلك» (مز ١١٩: ١٦٤)</div>
+              <div class="mc-hero-church">«سبع مرات في النهار سبّحتك على أحكام عدلك» (مز ١١٩: ١٦٤) — نص سبعيني أرثوذكسي</div>
             </div>
             <div class="mc-hero-day">${doneN} / ${AGPEYA_HOURS.length} اليوم</div>
           </div>
@@ -45,6 +47,7 @@ Views.agpeya = (id) => {
         </a>`).join('')}</div>`,
     };
   }
+
   if (id.startsWith('extra-')) {
     const ex = AGPEYA_EXTRA.find(x => 'extra-' + x.id === id);
     if (ex) {
@@ -59,80 +62,128 @@ Views.agpeya = (id) => {
       };
     }
   }
-  const h = AGPEYA_HOURS.find(x => x.id === id) || AGPEYA_HOURS[0];
-  const idx = AGPEYA_HOURS.indexOf(h);
+
+  const hMeta = AGPEYA_HOURS.find(x => x.id === id) || AGPEYA_HOURS[0];
+  const hBook = book ? (book.hours.find(x => x.id === hMeta.id) || book.hours[0]) : null;
+  const idx = AGPEYA_HOURS.indexOf(hMeta);
   const prev = AGPEYA_HOURS[idx - 1], next = AGPEYA_HOURS[idx + 1];
   const tr = store.get('tracker', {})[todayKey()] || {};
+  const readMode = store.get('agp_mode', 'book'); // 'book' (swipe left/right) | 'scroll'
 
-  let body = `
-    <div class="card"><div class="row"><span class="badge b-lord">${h.time}</span><b>${esc(h.mystery)}</b><span class="spacer"></span>
-      <span class="fs-ctl">
-        <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button>
-        <button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
-        <button class="btn ghost sm" data-action="print">🖨 طباعة</button>
-      </span></div></div>
-
-    <details class="section" open><summary>١. مقدمة الصلاة (أبانا الذي، صلاة الشكر، المزمور الخمسون)</summary><div class="body">
-      <p class="prayer"><b>${COMMON.opening}</b>\n\n<b>الصلاة الربانية:</b>\n${COMMON.lords}\n\n<b>صلاة الشكر:</b>\n${COMMON.thanks}</p>
-      <div class="psalm-title">المزمور الخمسون (بالكتاب المقدس: مزمور ٥١)</div>
-      ${renderVerses({ b: 18, c: 51 })}
-      ${h.hasMorningIntro ? `<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><p class="prayer"><b>تسبحة باكر:</b>\n${AGPEYA_COMMON.comeLetUsWorship}</p>${refBlock(h.pauline, 'فصل من رسالة معلمنا بولس الرسول إلى أهل أفسس (٤: ١-٥)')}` : ''}
-    </div></details>`;
-
-  if (h.watches) {
-    h.watches.forEach((w, i) => {
-      const pHtml = w.psalms.map(p => {
-        if (p.lxx) return renderLxxPsalms([p.lxx]);
-        return `<div class="psalm-title">${esc(p.title || ('مزمور ' + p.p))}</div>${renderVerses({ b: 18, c: p.p, v: p.f, v2: p.t })}`;
-      }).join('');
-      body += `<details class="section" ${i === 0 ? 'open' : ''}><summary>${i + 2}. ${esc(w.name)}</summary><div class="body">
-        ${pHtml}
-        ${refBlock(w.gospel, 'الإنجيل: ' + refLabel(w.gospel))}
-        <p class="prayer"><b>والمجد لله دائماً.</b></p>
-        <div class="psalm-title">القطعة</div>
-        <p class="prayer">${esc(w.piece)}</p>
-      </div></details>`;
-    });
-  } else {
-    body += `<details class="section"><summary>٢. مزامير الساعة (${h.psalmsLXX.length} مزموراً)</summary><div class="body">
-        ${renderLxxPsalms(h.psalmsLXX)}
-      </div></details>
-      <details class="section" open><summary>٣. الإنجيل المقدس: ${esc(refLabel(h.gospel))}</summary><div class="body">
-        ${renderVerses(h.gospel)}
-        <p class="prayer"><b>والمجد لله دائماً أبدياً آمين.</b></p>
-      </div></details>
-      <details class="section" open><summary>٤. القطع (${h.pieces.length})</summary><div class="body">
-        ${h.pieces.map(pc => `<div class="psalm-title">${esc(pc.title)}</div><p class="prayer">${esc(pc.text)}</p>`).join('')}
-      </div></details>`;
+  let pages = [];
+  let svcTabsHtml = '';
+  if (hMeta.id === 'midnight' && book && Array.isArray(book.midnight)) {
+    const sIdx = Math.max(0, Math.min(book.midnight.length - 1, Number(svcIdx) || 0));
+    pages = book.midnight[sIdx].pages || [];
+    svcTabsHtml = `<div class="tabs" style="margin-bottom:10px">${book.midnight.map((s, i) =>
+      `<a class="${i === sIdx ? 'on' : ''}" href="#/agpeya/midnight/${i}">${esc(s.name)}</a>`
+    ).join('')}</div>`;
+  } else if (hBook && Array.isArray(hBook.pages)) {
+    pages = hBook.pages;
   }
 
-  if (h.hasGloria) {
-    body += `<details class="section"><summary>٥. تسبحة الملائكة والتريصاجيون وقانون الإيمان</summary><div class="body">
-      <div class="psalm-title">تسبحة الملائكة (المجد لله في الأعالي)</div><p class="prayer">${AGPEYA_COMMON.gloriaInExcelsis}</p>
-      <div class="psalm-title">التريصاجيون (قدوس الله)</div><p class="prayer">${COMMON.trisagion}</p>
-      <div class="psalm-title">مقدمة قانون الإيمان</div><p class="prayer">${AGPEYA_COMMON.introCreed}</p>
-      <div class="psalm-title">قانون الإيمان الأرثوذكسي</div><p class="prayer">${COMMON.creed}</p>
-    </div></details>`;
-  }
+  const toolbarHtml = `<div class="card" style="margin-bottom:10px">
+    <div class="row" style="flex-wrap:wrap;gap:6px">
+      <span class="badge b-lord">${hMeta.time}</span>
+      <b>${esc(hMeta.mystery)}</b>
+      <span class="spacer"></span>
+      <button class="btn ${readMode === 'book' ? 'gold' : 'ghost'} sm" data-action="agp-mode" data-v="book">📖 تقليب يمين/شمال</button>
+      <button class="btn ${readMode === 'scroll' ? 'gold' : 'ghost'} sm" data-action="agp-mode" data-v="scroll">📜 تمرير</button>
+      <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button>
+      <button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
+      <button class="btn ghost sm" data-action="print">🖨</button>
+    </div>
+  </div>`;
 
-  body += `
-    <details class="section"><summary>كيرياليصون ٤١ مرة + قدوس قدوس قدوس</summary><div class="body">
-      <div class="counter"><div class="n" id="kyrie-n">0</div><div><div><b>يا رب ارحم (كيرياليصون)</b> — الهدف ٤١ مرة</div>
-      <div class="row" style="margin-top:6px"><button class="btn gold" data-action="kyrie">✝ يا رب ارحم</button><button class="btn ghost sm" data-action="kyrie-reset">إعادة</button></div></div></div>
-      <div class="psalm-title" style="margin-top:16px">قدوس قدوس قدوس</div>
-      <p class="prayer">${AGPEYA_COMMON.holyHolyHoly}</p>
-    </div></details>
-    <details class="section" open><summary>التحليل الخاص بالساعة</summary><div class="body"><p class="prayer">${esc(h.absolution)}</p></div></details>
-    <details class="section"><summary>طلبة تُتلى آخر كل ساعة (ارحمنا يا الله ثم ارحمنا)</summary><div class="body"><p class="prayer">${AGPEYA_COMMON.endOfEveryHour}\n\n${COMMON.lords}</p></div></details>
-    <div class="row" style="margin-top:16px">
-      ${next ? `<a class="btn ghost" href="#/agpeya/${next.id}">‹ ${next.name}</a>` : ''}
-      <button class="btn gold" data-action="prayed" data-id="${h.id}">${tr[h.id] ? '✅ مُسجَّلة اليوم' : '✅ أتممتُ هذه الصلاة'}</button>
-      ${prev ? `<a class="btn ghost" href="#/agpeya/${prev.id}">${prev.name} ›</a>` : ''}
-      <span class="spacer"></span><a class="btn ghost" href="#/agpeya">كل الساعات</a>
-    </div>`;
+  const footerHtml = `<div class="row" style="margin-top:16px;flex-wrap:wrap;gap:8px">
+    ${next ? `<a class="btn ghost" href="#/agpeya/${next.id}">‹ ${next.name}</a>` : ''}
+    <button class="btn gold" data-action="prayed" data-id="${hMeta.id}">${tr[hMeta.id] ? '✅ مُسجَّلة اليوم' : '✅ أتممتُ هذه الصلاة'}</button>
+    ${prev ? `<a class="btn ghost" href="#/agpeya/${prev.id}">${prev.name} ›</a>` : ''}
+    <span class="spacer"></span><a class="btn ghost" href="#/agpeya">كل الساعات</a>
+  </div>`;
 
-  return { title: 'الأجبية - ' + h.name, html: body };
+  const pagesHtml = pages.map((pg, i) => `<section class="card agp-page" data-pidx="${i}" style="margin:0 0 12px">
+    <div class="row" style="margin-bottom:8px;gap:6px">
+      <span class="badge b-saint">${i + 1} / ${pages.length}</span>
+      <h3 style="margin:0;font-size:17px">${esc(pg.title)}</h3>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" data-action="copytxt" data-target="#agp-t-${i}">📋</button>
+      <button class="btn ghost sm" data-action="speak" data-target="#agp-t-${i}">🔊</button>
+      <button class="btn ghost sm" data-action="stopspeak">⏹</button>
+    </div>
+    <p class="prayer big" id="agp-t-${i}" style="white-space:pre-line">${esc(pg.text)}</p>
+  </section>`).join('');
+
+  const jumpPills = `<div class="lit-jump-bar" style="margin-bottom:10px">${pages.map((pg, i) =>
+    `<button type="button" class="lit-jump-pill agp-jbtn" data-pidx="${i}">${i + 1}. ${esc(pg.title.slice(0, 26))}</button>`
+  ).join('')}</div>`;
+
+  const html = `${svcTabsHtml}${toolbarHtml}${jumpPills}
+    <div id="agp-book-wrap" data-mode="${readMode}">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;gap:8px" id="agp-nav-row">
+        <button type="button" class="btn gold sm" id="agp-prev">➡ الصفحة السابقة</button>
+        <span class="badge b-lord" id="agp-counter">صفحة ١ / ${pages.length}</span>
+        <button type="button" class="btn gold sm" id="agp-next">الصفحة التالية ⬅</button>
+      </div>
+      <div id="agp-pages">${pagesHtml}</div>
+    </div>
+    ${footerHtml}`;
+
+  return {
+    title: 'الأجبية - ' + hMeta.name,
+    html,
+    after: () => {
+      const wrap = $('#agp-book-wrap');
+      const secEls = Array.from($$('.agp-page'));
+      const jBtns = Array.from($$('.agp-jbtn'));
+      const prevBtn = $('#agp-prev');
+      const nextBtn = $('#agp-next');
+      const navRow = $('#agp-nav-row');
+      let curP = 0;
+
+      const showPage = (i, scrollTop) => {
+        if (!secEls.length) return;
+        curP = Math.max(0, Math.min(secEls.length - 1, i));
+        const isBook = store.get('agp_mode', 'book') === 'book';
+        if (navRow) navRow.style.display = isBook ? 'flex' : 'none';
+        secEls.forEach((el, idx) => { el.style.display = (!isBook || idx === curP) ? '' : 'none'; });
+        jBtns.forEach((b, idx) => b.classList.toggle('on', isBook && idx === curP));
+        const ctr = $('#agp-counter');
+        if (ctr) ctr.textContent = `صفحة ${curP + 1} / ${secEls.length}`;
+        if (prevBtn) prevBtn.disabled = curP === 0;
+        if (nextBtn) nextBtn.disabled = curP >= secEls.length - 1;
+        if (scrollTop && wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      if (prevBtn) prevBtn.addEventListener('click', () => showPage(curP - 1, true));
+      if (nextBtn) nextBtn.addEventListener('click', () => showPage(curP + 1, true));
+      jBtns.forEach(b => b.addEventListener('click', () => showPage(Number(b.dataset.pidx), true)));
+
+      // RTL swipe: swipe right -> prev page, swipe left -> next page
+      let sx = 0, sy = 0;
+      if (wrap) {
+        wrap.addEventListener('touchstart', (e) => {
+          if (!e.touches || !e.touches.length) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+        }, { passive: true });
+        wrap.addEventListener('touchend', (e) => {
+          if (store.get('agp_mode', 'book') !== 'book') return;
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx > 0) showPage(curP - 1, true);
+            else showPage(curP + 1, true);
+          }
+        }, { passive: true });
+      }
+      showPage(0, false);
+    },
+  };
 };
+
+Actions['agp-mode'] = (btn) => { store.set('agp_mode', btn.dataset.v); route(); };
 
 Actions.fs = (t) => { settings.fs = Math.max(14, Math.min(34, settings.fs + 2 * Number(t.dataset.d))); saveSettings(); };
 Actions.kyrie = () => { const el = $('#kyrie-n'); const n = (+el.textContent + 1); el.textContent = n; if (n === 41) toast('أكملتَ ٤١ مرة كيرياليصون 🙏'); };
