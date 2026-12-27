@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v32';
-const UPDATE_NOTE = 'الأجبية الكاملة: تقسيم القطع والإنجيل وكيرياليسون ٤١ وقدوس قدوس قدوس وأبانا الذي في صفحات مستقلة';
+const CACHE_NAME = 'church-full2338-webp-v33';
+const UPDATE_NOTE = 'تبسيط صفحة كيرياليسون ٤١ (العدّاد فوق الـ ٣ جُمل مباشرة)';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
