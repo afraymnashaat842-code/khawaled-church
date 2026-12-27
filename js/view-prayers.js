@@ -104,10 +104,10 @@ Views.agpeya = (id, svcIdx) => {
 
   let kyrieAdded = false;
   const pagesHtml = pages.map((pg, i) => {
-    const hasKyrie41 = /41\s*مرة|٤١\s*مرة/.test(pg.text || '');
+    const hasKyrie41 = /كيرياليسون|41\s*مرة|٤١\s*مرة/.test((pg.title || '') + ' ' + (pg.text || ''));
     const kyrieIdAttr = !kyrieAdded && hasKyrie41 ? ' id="kyrie-n"' : '';
     if (hasKyrie41) kyrieAdded = true;
-    const kyrieWidget = hasKyrie41 ? `<div class="counter" style="margin-top:14px">
+    const kyrieWidget = hasKyrie41 ? `<div class="counter" style="margin:0 0 14px">
       <div class="n kyrie-n"${kyrieIdAttr}>0</div>
       <div>
         <div><b>يا رب ارحم (كيرياليسون)</b> — الهدف ٤١ مرة</div>
@@ -126,8 +126,8 @@ Views.agpeya = (id, svcIdx) => {
         <button class="btn ghost sm" data-action="speak" data-target="#agp-t-${i}">🔊</button>
         <button class="btn ghost sm" data-action="stopspeak">⏹</button>
       </div>
-      <p class="prayer big" id="agp-t-${i}" style="white-space:pre-line">${esc(pg.text)}</p>
       ${kyrieWidget}
+      <p class="prayer big" id="agp-t-${i}" style="white-space:pre-line">${esc(pg.text)}</p>
     </section>`;
   }).join('');
 
