@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.workers.dev; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.workers.dev; media-src 'self' https: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:;">
   <title>كنيسة الملاك ميخائيل والأنبا شنودة</title>
   <meta property="og:title" content="كنيسة الملاك ميخائيل والأنبا شنودة">
   <meta property="og:site_name" content="كنيسة الملاك ميخائيل والأنبا شنودة">
@@ -4105,8 +4105,17 @@
         continue;
       }
 
-      // تحديث نص العناصر الأصلية المخفية بالآية المخصصة حتى لو قرأها «صمّم كارت» من الـ DOM
-      if (ch.children.length === 0) {
+      // تحديث نص العناصر الأصلية المخفية بالآية المخصصة (بما فيها div.verse الذي يحتوي على small)
+      if (ch.classList && ch.classList.contains('verse')) {
+        var sm = ch.querySelector('small');
+        if (sm) {
+          ch.textContent = verse.t;
+          sm.textContent = verse.r;
+          ch.appendChild(sm);
+        } else {
+          ch.textContent = verse.t;
+        }
+      } else if (ch.children.length === 0) {
         var origTxt = (ch.textContent || '').trim();
         if (origTxt.length > 22) {
           ch.textContent = verse.t;
@@ -4624,6 +4633,94 @@
     if (titleEl && 'MutationObserver' in window) {
       new MutationObserver(scheduleRefresh).observe(titleEl, { childList: true, characterData: true, subtree: true });
     }
+
+    // مزامنة «مصمّم كروت الآيات» مع آية اليوم الخاصة عند الضغط على «صمّم كارت» من كارت آية اليوم
+    function findCardRefInput(modal) {
+      var inps = modal.querySelectorAll('input');
+      for (var i = 0; i < inps.length; i++) {
+        var inp = inps[i];
+        if (!inp || inp.offsetParent === null) continue;
+        var tp = (inp.getAttribute('type') || 'text').toLowerCase();
+        if (tp === 'text' || tp === 'search') return inp;
+      }
+      return null;
+    }
+
+    function syncOpenedCardModal(verse) {
+      var attempts = 0;
+      var matchedOnce = false;
+      function tryFill() {
+        attempts++;
+        var targetModal = null;
+        var nodes = document.querySelectorAll('body > div, body > section, [role="dialog"], .cs-modal, .modal');
+        for (var i = nodes.length - 1; i >= 0; i--) {
+          var m = nodes[i];
+          if (!m || m.id === 'app' || m.offsetParent === null) continue;
+          var txt = m.textContent || '';
+          if (txt.indexOf('كروت الآيات') !== -1 || txt.indexOf('قوالب فنية') !== -1 || (m.querySelector('canvas') && m.querySelector('textarea'))) {
+            targetModal = m;
+            break;
+          }
+        }
+        if (!targetModal) {
+          var vEl = document.getElementById('view');
+          if (vEl && vEl.querySelector('canvas') && vEl.querySelector('textarea')) {
+            targetModal = vEl;
+          }
+        }
+        if (targetModal) {
+          var ta = targetModal.querySelector('textarea');
+          var refInp = findCardRefInput(targetModal);
+          if (ta && document.activeElement !== ta && ta.value !== verse.t) {
+            ta.value = verse.t;
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+            ta.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          if (refInp && document.activeElement !== refInp && refInp.value !== verse.r) {
+            refInp.value = verse.r;
+            refInp.dispatchEvent(new Event('input', { bubbles: true }));
+            refInp.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          if (ta && refInp) {
+            if (!matchedOnce) {
+              matchedOnce = true;
+              setTimeout(tryFill, 90);
+            }
+            return;
+          }
+        }
+        if (attempts < 12) {
+          setTimeout(tryFill, 60);
+        }
+      }
+      setTimeout(tryFill, 25);
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e && e.target;
+      if (!t || t.nodeType !== 1) return;
+      var btn = t.closest('button, a, [role="button"]');
+      if (!btn) return;
+      var votdCard = btn.closest('[data-bs-votd-card="1"]');
+      if (!votdCard) return;
+      var lbl = (btn.textContent || '').trim();
+      if (lbl.indexOf('كارت') === -1 && lbl.indexOf('صمّم') === -1 && lbl.indexOf('صمم') === -1) return;
+
+      var verse = getPersonalVerseForDate(getTodayKey());
+      // تحديث فوري للعنصر المخفي .verse قبل تنفيذ حدث creative-suite.js
+      var origVerseEl = votdCard.querySelector('.verse');
+      if (origVerseEl) {
+        var sm = origVerseEl.querySelector('small');
+        if (sm) {
+          origVerseEl.textContent = verse.t;
+          sm.textContent = verse.r;
+          origVerseEl.appendChild(sm);
+        } else {
+          origVerseEl.textContent = verse.t;
+        }
+      }
+      syncOpenedCardModal(verse);
+    }, true);
 
     window.addEventListener('hashchange', scheduleRefresh);
     document.addEventListener('scroll', checkBibleScrollProgress, true);

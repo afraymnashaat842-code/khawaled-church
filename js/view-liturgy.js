@@ -1,8 +1,9 @@
 /* ============================================================
    view-liturgy.js — الخولاجي والقداس الإلهي + التسبحة + البصخة
    تطوير عملي للصلاة داخل الكنيسة:
-   - وضع صلاة عملي (يخفي السريات والحشو) / النص الكامل
-   - تحكم كامل في القبطي المعرّب (معاً عمودين / تحت بعض / عربي / قبطي)
+   - وضع صلاة عملي (يخفي السريات والصلوات البديلة) / النص الكامل
+   - زر مستقل لإخفاء/إظهار الإرشادات الطقسية فوراً بدون فقدان موضع القراءة
+   - عرض متزامن سطر بسطر للعربي والقبطي المعرّب (عمودين / تحت بعض / عربي / قبطي)
    - تحكم في حجم ونوع الخط (عادي / عريض للقداس / خط نسخ)
    - فهرس قفز سريع لمراحل القداس + تلوين أدوار الكاهن والشماس والشعب
    ============================================================ */
@@ -89,6 +90,16 @@
       scroll-margin-top: 115px;
       border-right: 4px solid #e5c158;
     }
+    .lit-subhdr {
+      margin: 12px 0 6px;
+      padding: 4px 10px;
+      border-right: 3px solid var(--gold, #c59b27);
+      background: rgba(197,155,39,.10);
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink, inherit);
+    }
     .lit-bilingual {
       display: grid;
       grid-template-columns: 1fr;
@@ -99,12 +110,25 @@
       gap: 12px;
       align-items: start;
     }
+    .lit-pair {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin: 7px 0;
+    }
+    .lit-pair.cols-2 {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
     @media (max-width: 680px) {
-      .lit-bilingual.cols-2 {
+      .lit-bilingual.cols-2,
+      .lit-pair.cols-2 {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 8px;
+        gap: 7px;
       }
-      .lit-bilingual.cols-2 .lit-col-box {
+      .lit-bilingual.cols-2 .lit-col-box,
+      .lit-pair.cols-2 .lit-col-box {
         padding: 8px 9px;
       }
     }
@@ -122,7 +146,7 @@
       font-size: 11.5px;
       font-weight: 800;
       opacity: .78;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -132,9 +156,9 @@
       display: inline-block;
       font-size: 12px;
       font-weight: 800;
-      padding: 1px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      margin: 8px 0 3px;
+      margin: 10px 0 4px;
     }
     .lit-sp-priest { background: rgba(139,26,46,.16); color: #9c1b32; border: 1px solid rgba(139,26,46,.35); }
     .lit-sp-deacon { background: rgba(180,126,12,.18); color: #8c5a00; border: 1px solid rgba(180,126,12,.4); }
@@ -144,13 +168,17 @@
     [data-theme="dark"] .lit-sp-people { background: rgba(110,224,155,.2); color: #9cf2bc; }
     .lit-rubric {
       font-size: 0.86em;
-      opacity: .76;
+      opacity: .80;
       font-style: italic;
-      padding: 4px 8px;
+      padding: 5px 10px;
       border-right: 3px solid rgba(197,155,39,.65);
       background: rgba(197,155,39,.07);
       border-radius: 6px;
       margin: 6px 0;
+      line-height: 1.75;
+    }
+    .lit-hide-rubrics .lit-rubric {
+      display: none !important;
     }
     .lit-secret-badge {
       display: inline-block;
@@ -186,10 +214,18 @@
 function getLitPrefs() {
   return {
     mode: store.get('lit_mode', 'practical'),     // 'practical' | 'full'
+    rubrics: store.get('lit_rubrics', 'hide'),    // 'hide' | 'show'
     lang: store.get('lit_lang', 'both'),          // 'both' | 'ar' | 'coptic'
     cols: store.get('lit_cols', 'stack'),         // 'stack' | '2col'
     font: store.get('lit_font', 'normal'),        // 'normal' | 'bold' | 'naskh'
   };
+}
+
+function renderSpeakerBadge(role) {
+  const who = role === 'priest' ? 'الكاهن' : role === 'deacon' ? 'الشماس' : 'الشعب';
+  const cls = role === 'priest' ? 'lit-sp-priest' : role === 'deacon' ? 'lit-sp-deacon' : 'lit-sp-people';
+  const ico = role === 'priest' ? '✝' : role === 'deacon' ? '🕯' : '🙏';
+  return `<div><span class="lit-sp ${cls}">${ico} ${who}</span></div>`;
 }
 
 function formatPrayerLines(text, isCopticBox) {
@@ -202,9 +238,8 @@ function formatPrayerLines(text, isCopticBox) {
     if (spMatch) {
       const who = spMatch[1];
       const rest = spMatch[2].trim();
-      const cls = who === 'الكاهن' ? 'lit-sp-priest' : who === 'الشماس' ? 'lit-sp-deacon' : 'lit-sp-people';
-      const ico = who === 'الكاهن' ? '✝' : who === 'الشماس' ? '🕯' : '🙏';
-      html += `<div><span class="lit-sp ${cls}">${ico} ${who}</span></div>`;
+      const role = who === 'الكاهن' ? 'priest' : who === 'الشماس' ? 'deacon' : 'people';
+      html += renderSpeakerBadge(role);
       if (rest) html += `<div class="lit-line prayer">${esc(rest)}</div>`;
       continue;
     }
@@ -218,33 +253,87 @@ function formatPrayerLines(text, isCopticBox) {
   return html;
 }
 
+function renderBlocksBody(blocks, prefs) {
+  let html = '';
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (!Array.isArray(b) || !b.length) continue;
+    const kind = b[0];
+    if (kind === 'sp') {
+      html += renderSpeakerBadge(b[1]);
+    } else if (kind === 'h') {
+      html += `<div class="lit-subhdr">✦ ${esc(b[1])}</div>`;
+    } else if (kind === 'r') {
+      html += `<div class="lit-rubric">📌 ${esc(b[1])}</div>`;
+    } else if (kind === 'p') {
+      const ar = (b[1] || '').trim();
+      const co = (b[2] || '').trim();
+      const hasCo = Boolean(co);
+      const showAr = prefs.lang === 'both' || prefs.lang === 'ar' || !hasCo;
+      const showCo = hasCo && (prefs.lang === 'both' || prefs.lang === 'coptic');
+      const twoCol = showAr && showCo && prefs.cols === '2col';
+
+      if (showAr && showCo) {
+        html += `<div class="lit-pair ${twoCol ? 'cols-2' : ''}">
+          <div class="lit-col-box">
+            <div class="lit-col-lbl">📖 العربي</div>
+            <div class="lit-line prayer">${esc(ar)}</div>
+          </div>
+          <div class="lit-col-box lit-col-coptic">
+            <div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>
+            <div class="lit-line prayer">${esc(co)}</div>
+          </div>
+        </div>`;
+      } else if (showCo) {
+        html += `<div class="lit-pair"><div class="lit-col-box lit-col-coptic">
+          <div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>
+          <div class="lit-line prayer">${esc(co)}</div>
+        </div></div>`;
+      } else if (ar) {
+        html += `<div class="lit-pair"><div class="lit-col-box">
+          <div class="lit-line prayer">${esc(ar)}</div>
+        </div></div>`;
+      }
+    }
+  }
+  return html;
+}
+
 function renderRoleBlock(item, prefs, idxId) {
   const cls = item.role === 'priest' ? 'role-priest' : item.role === 'deacon' ? 'role-deacon' : 'role-people';
   const lbl = item.role === 'priest' ? 'الكاهن' : item.role === 'deacon' ? 'الشماس' : 'الشعب';
-  const hasCo = Boolean(item.coptic && item.coptic.trim());
-  const showAr = prefs.lang === 'both' || prefs.lang === 'ar' || !hasCo;
-  const showCo = hasCo && (prefs.lang === 'both' || prefs.lang === 'coptic');
-  const twoCol = showAr && showCo && prefs.cols === '2col';
+  const hasBlocks = Array.isArray(item.blocks) && item.blocks.length > 0;
+  const hasCo = hasBlocks
+    ? Boolean(item.hasCo || item.blocks.some(b => b[0] === 'p' && b[2] && b[2].trim()))
+    : Boolean(item.coptic && item.coptic.trim());
 
   let inner = '';
-  if (showAr && showCo) {
-    inner = `<div class="lit-bilingual ${twoCol ? 'cols-2' : ''}">
-      <div class="lit-col-box">
-        <div class="lit-col-lbl">📖 العربي</div>
-        ${formatPrayerLines(item.text, false)}
-      </div>
-      <div class="lit-col-box lit-col-coptic">
+  if (hasBlocks) {
+    inner = renderBlocksBody(item.blocks, prefs);
+  } else {
+    const showAr = prefs.lang === 'both' || prefs.lang === 'ar' || !hasCo;
+    const showCo = hasCo && (prefs.lang === 'both' || prefs.lang === 'coptic');
+    const twoCol = showAr && showCo && prefs.cols === '2col';
+
+    if (showAr && showCo) {
+      inner = `<div class="lit-bilingual ${twoCol ? 'cols-2' : ''}">
+        <div class="lit-col-box">
+          <div class="lit-col-lbl">📖 العربي</div>
+          ${formatPrayerLines(item.text, false)}
+        </div>
+        <div class="lit-col-box lit-col-coptic">
+          <div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>
+          ${formatPrayerLines(item.coptic, true)}
+        </div>
+      </div>`;
+    } else if (showCo) {
+      inner = `<div class="lit-col-box lit-col-coptic">
         <div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>
         ${formatPrayerLines(item.coptic, true)}
-      </div>
-    </div>`;
-  } else if (showCo) {
-    inner = `<div class="lit-col-box lit-col-coptic">
-      <div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>
-      ${formatPrayerLines(item.coptic, true)}
-    </div>`;
-  } else {
-    inner = `<div class="lit-col-box">${formatPrayerLines(item.text, false)}</div>`;
+      </div>`;
+    } else {
+      inner = `<div class="lit-col-box">${formatPrayerLines(item.text, false)}</div>`;
+    }
   }
 
   return `<details class="section lit-sec ${item.secret ? 'lit-is-secret' : ''}" id="${idxId}" open>
@@ -308,6 +397,10 @@ Views.liturgy = (tab) => {
           <button type="button" class="${prefs.mode === 'practical' ? 'on' : ''}" data-action="lit-set-mode" data-v="practical">🙏 صلاة عملية</button>
           <button type="button" class="${prefs.mode === 'full' ? 'on' : ''}" data-action="lit-set-mode" data-v="full">📖 كامل (بالسريات)</button>
         </div>` : ''}
+        <div class="lit-seg" title="إظهار أو إخفاء الإرشادات الطقسية">
+          <button type="button" class="${prefs.rubrics === 'hide' ? 'on' : ''}" data-action="lit-set-rubrics" data-v="hide">🚫 بدون إرشادات</button>
+          <button type="button" class="${prefs.rubrics === 'show' ? 'on' : ''}" data-action="lit-set-rubrics" data-v="show">📌 إرشادات طقسية</button>
+        </div>
         <div class="lit-seg" title="لغة العرض">
           <button type="button" class="${prefs.lang === 'both' ? 'on' : ''}" data-action="lit-set-lang" data-v="both">عربي + قبطي</button>
           <button type="button" class="${prefs.lang === 'ar' ? 'on' : ''}" data-action="lit-set-lang" data-v="ar">عربي فقط</button>
@@ -414,14 +507,15 @@ Views.liturgy = (tab) => {
       + `</table></div><h2 class="lit-stage-hdr">✝ قانون الإيمان الأرثوذكسي</h2><div class="card"><p class="prayer">${esc(COMMON.creed)}</p></div>`;
   } else {
     const basilSecs = (L && L.basil) ? L.basil : LITURGY_BASIL;
-    content = renderToolbar('القداس الباسيلي المقدس', 'مُنقّح ومُقسّم لـ ٦ مراحل من تقديم الحمل حتى التوزيع — مع القبطي المعرّب.', basilSecs, true)
+    content = renderToolbar('القداس الباسيلي المقدس', 'الخولاجي الكامل — مُقسّم لـ ٦ مراحل من تقديم الحمل حتى التوزيع مع القبطي المعرّب.', basilSecs, true)
       + renderStages(basilSecs);
   }
 
   const fontCls = prefs.font === 'bold' ? 'lit-font-bold' : prefs.font === 'naskh' ? 'lit-font-naskh' : '';
+  const rubricCls = prefs.rubrics === 'hide' ? 'lit-hide-rubrics' : '';
   return {
     title: 'الخولاجي والقداس الإلهي',
-    html: `<div class="${fontCls}"><div class="tabs">${tabs.map(([k, n]) => `<a class="${tab === k ? 'on' : ''}" href="#/liturgy/${k}">${n}</a>`).join('')}</div>${content}</div>`,
+    html: `<div id="lit-root" class="${fontCls} ${rubricCls}"><div class="tabs">${tabs.map(([k, n]) => `<a class="${tab === k ? 'on' : ''}" href="#/liturgy/${k}">${n}</a>`).join('')}</div>${content}</div>`,
     after: () => {
       const inp = $('#lit-q');
       if (inp) inp.addEventListener('input', (e) => {
@@ -437,6 +531,19 @@ Views.liturgy = (tab) => {
 };
 
 Actions['lit-set-mode'] = (btn) => { store.set('lit_mode', btn.dataset.v); route(); };
+Actions['lit-set-rubrics'] = (btn) => {
+  const v = btn.dataset.v === 'show' ? 'show' : 'hide';
+  store.set('lit_rubrics', v);
+  const root = document.getElementById('lit-root');
+  if (root) {
+    root.classList.toggle('lit-hide-rubrics', v === 'hide');
+    document.querySelectorAll('[data-action="lit-set-rubrics"]').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === v);
+    });
+  } else {
+    route();
+  }
+};
 Actions['lit-set-lang'] = (btn) => { store.set('lit_lang', btn.dataset.v); route(); };
 Actions['lit-set-cols'] = (btn) => { store.set('lit_cols', btn.dataset.v); route(); };
 Actions['lit-font'] = (btn) => { store.set('lit_font', btn.dataset.v); route(); };

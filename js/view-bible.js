@@ -265,6 +265,28 @@ Views.bible = (bs, cs, ds) => {
         </div>
       </div>
       <div class="card"><h2 style="margin-top:0">${BOOK_NAMES[b]} — الإصحاح ${c}</h2>
+        <div id="bible-audio-box" class="ba-box" aria-label="الاستماع الصوتي للإصحاح">
+          <div class="ba-top">
+            <div class="ba-title"><span>🎧 الاستماع بصوت بشري</span><span class="ba-pill">أونلاين فقط</span></div>
+            ${next ? `<label class="ba-autonext"><input type="checkbox" id="ba-autonext"> <span>التالي تلقائياً</span></label>` : ''}
+          </div>
+          <div class="ba-controls">
+            <button type="button" id="ba-play" class="ba-btn ba-btn-play">▶️ تشغيل القراءة الصوتية</button>
+            <span id="ba-extra-ctrls" style="display:none;gap:6px;align-items:center;flex-wrap:wrap">
+              <button type="button" id="ba-rw" class="ba-btn" title="ترجيع ١٠ ثواني">⏪ ١٠ث</button>
+              <button type="button" id="ba-fw" class="ba-btn" title="تقديم ١٠ ثواني">١٠ث ⏩</button>
+              <button type="button" id="ba-spd" class="ba-btn" title="سرعة القراءة">1x</button>
+            </span>
+            <button type="button" id="ba-fallback-tts" class="ba-btn" data-action="speak" data-target="#chap-body" style="display:none">🔊 قراءة آلية أوفلاين</button>
+          </div>
+          <div id="ba-prog-row" class="ba-progress-row" style="display:none">
+            <input type="range" id="ba-range" class="ba-range" min="0" max="1000" value="0" aria-label="شريط تقدم الصوت">
+            <span id="ba-time" class="ba-time">00:00 / 00:00</span>
+          </div>
+          <div class="ba-foot">
+            <span id="ba-status" class="ba-status">اضغط تشغيل للاستماع للإصحاح بصوت واضح (القراءة النصية تعمل أوفلاين دائماً).</span>
+          </div>
+        </div>
         <div id="chap-body">${renderVerses({ b, c })}</div>
         <p class="muted" style="font-size:13px;margin-top:12px">انقر على أي آية لتحديد «📍 وقفت عند هذه الآية» أو لحفظها ⭐ أو تلوينها 🎨 أو نسخها 📋.</p>
       </div>
@@ -275,6 +297,7 @@ Views.bible = (bs, cs, ds) => {
         ${next ? `<a class="btn" href="${next}">الإصحاح التالي ‹</a>` : ''}
       </div>`,
     after: () => {
+      initBibleAudioPlayer(b, c, next);
       $('#chsel').addEventListener('change', (e) => { location.hash = `#/bible/${b}/${e.target.value}`; });
       const latestPin = getReadingPinSafe();
       decoratePinnedVerse('#chap-body', latestPin, curHash);
@@ -768,3 +791,380 @@ Views.search = (q) => {
       <h2>الكتاب المقدس</h2><div class="card">${bible.map(r => `<div class="search-hit"><a href="#/bible/${r.b}/${r.c}"><b>${BOOK_NAMES[r.b]} ${r.c}:${r.v}</b></a><div class="prayer" style="font-size:var(--fs)">${highlight(r.t, q)}</div></div>`).join('') || '<p class="muted">لا نتائج في الكتاب المقدس.</p>'}</div>`,
   };
 };
+
+
+/* ============================================================
+   مشغّل الكتاب المقدس المسموع (أونلاين عبر Cloudflare Worker + Bible Brain API)
+   ============================================================ */
+const BIBLE_AUDIO_API = 'https://khawaled-ai.afraymnashaat842.workers.dev/bible-audio';
+const BIBLE_USFM_CODES = [
+  'GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA',
+  '1KI','2KI','1CH','2CH','EZR','NEH','EST','JOB','PSA','PRO',
+  'ECC','SNG','ISA','JER','LAM','EZK','DAN','HOS','JOL','AMO',
+  'OBA','JON','MIC','NAM','HAB','ZEP','HAG','ZEC','MAL',
+  'MAT','MRK','LUK','JHN','ACT','ROM','1CO','2CO','GAL','EPH',
+  'PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS',
+  '1PE','2PE','1JN','2JN','3JN','JUD','REV',
+];
+
+const bibleAudioMemCache = Object.create(null);
+let bibleAudioActive = null;
+let bibleAudioAutoNextFlag = false;
+
+function ensureBibleAudioStyles() {
+  if (document.getElementById('bible-audio-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'bible-audio-styles';
+  st.textContent = `
+    .ba-box {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(88, 18, 38, 0.08), rgba(198, 151, 44, 0.12));
+      border: 1.5px solid rgba(198, 151, 44, 0.55);
+      direction: rtl;
+    }
+    [data-theme="dark"] .ba-box {
+      background: linear-gradient(135deg, rgba(229, 193, 88, 0.10), rgba(122, 28, 55, 0.28));
+      border-color: rgba(229, 193, 88, 0.45);
+    }
+    .ba-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ba-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .ba-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(198, 151, 44, 0.22);
+      color: inherit;
+    }
+    .ba-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .ba-btn {
+      border: 1px solid rgba(198, 151, 44, 0.5);
+      background: rgba(255, 255, 255, 0.72);
+      color: #2b0711;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform .12s ease, opacity .15s ease;
+    }
+    [data-theme="dark"] .ba-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff6e0;
+    }
+    .ba-btn:active { transform: scale(.96); }
+    .ba-btn:disabled { opacity: .6; cursor: wait; }
+    .ba-btn-play {
+      background: #4a0f1f !important;
+      color: #ffe599 !important;
+      border-color: #e5c158 !important;
+      padding: 7px 15px;
+    }
+    .ba-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      direction: ltr;
+    }
+    .ba-range {
+      flex: 1;
+      accent-color: #c6972c;
+      cursor: pointer;
+      height: 6px;
+    }
+    .ba-time {
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      opacity: .82;
+      min-width: 82px;
+      text-align: center;
+    }
+    .ba-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .ba-status {
+      font-size: 12px;
+      line-height: 1.5;
+      opacity: .9;
+    }
+    .ba-autonext {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+  `;
+  document.head.appendChild(st);
+}
+
+function fmtAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function stopActiveBibleAudio() {
+  if (bibleAudioActive) {
+    try { bibleAudioActive.pause(); } catch (e) {}
+    try { bibleAudioActive.src = ''; } catch (e) {}
+    bibleAudioActive = null;
+  }
+}
+
+window.addEventListener('hashchange', stopActiveBibleAudio);
+
+function initBibleAudioPlayer(bookIdx, chapNum, nextHash) {
+  ensureBibleAudioStyles();
+  stopActiveBibleAudio();
+
+  const box = document.getElementById('bible-audio-box');
+  if (!box) return;
+  const usfm = BIBLE_USFM_CODES[bookIdx];
+  if (!usfm) return;
+
+  const SPEEDS = [1, 1.25, 1.5, 0.85];
+  let savedSpeed = 1;
+  let autoNext = false;
+  try {
+    const sp = parseFloat(localStorage.getItem('ba_speed') || '1');
+    if (SPEEDS.includes(sp)) savedSpeed = sp;
+    autoNext = localStorage.getItem('ba_autonext') === '1';
+  } catch (e) {}
+
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.setAttribute('playsinline', '');
+  audio.playbackRate = savedSpeed;
+  bibleAudioActive = audio;
+
+  const playBtn = box.querySelector('#ba-play');
+  const rwBtn = box.querySelector('#ba-rw');
+  const fwBtn = box.querySelector('#ba-fw');
+  const spdBtn = box.querySelector('#ba-spd');
+  const rangeEl = box.querySelector('#ba-range');
+  const timeEl = box.querySelector('#ba-time');
+  const statusEl = box.querySelector('#ba-status');
+  const progRow = box.querySelector('#ba-prog-row');
+  const extraCtrls = box.querySelector('#ba-extra-ctrls');
+  const autoChk = box.querySelector('#ba-autonext');
+  const fallbackBtn = box.querySelector('#ba-fallback-tts');
+
+  let loadedUrl = '';
+  let loading = false;
+  let seeking = false;
+
+  if (spdBtn) spdBtn.textContent = savedSpeed + 'x';
+  if (autoChk) autoChk.checked = autoNext;
+
+  function setStatus(msg, showFallback) {
+    if (statusEl) statusEl.textContent = msg;
+    if (fallbackBtn) fallbackBtn.style.display = showFallback ? '' : 'none';
+  }
+
+  function syncPlayBtn() {
+    if (!playBtn) return;
+    if (loading) {
+      playBtn.disabled = true;
+      playBtn.textContent = '⏳ جاري تحميل الصوت...';
+    } else if (!loadedUrl) {
+      playBtn.disabled = false;
+      playBtn.textContent = '▶️ تشغيل القراءة الصوتية';
+    } else if (audio.paused) {
+      playBtn.disabled = false;
+      playBtn.textContent = '▶️ تشغيل';
+    } else {
+      playBtn.disabled = false;
+      playBtn.textContent = '⏸ إيقاف مؤقت';
+    }
+  }
+
+  function showLoadedControls() {
+    if (progRow) progRow.style.display = 'flex';
+    if (extraCtrls) extraCtrls.style.display = 'inline-flex';
+  }
+
+  function fetchWithTimeoutLocal(url, ms) {
+    if (typeof AbortController === 'undefined') return fetch(url);
+    const ctrl = new AbortController();
+    const t = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ms || 9000);
+    return fetch(url, { cache: 'no-store', signal: ctrl.signal }).finally(() => clearTimeout(t));
+  }
+
+  async function loadAndPlay() {
+    if (loading) return;
+    if (loadedUrl) {
+      if (audio.paused) {
+        try {
+          await audio.play();
+          setStatus('🎧 جاري الاستماع...', false);
+        } catch (e) {
+          setStatus('اضغط ▶️ مرة أخرى لبدء التشغيل', false);
+        }
+      } else {
+        audio.pause();
+        setStatus('⏸ متوقف مؤقتاً', false);
+      }
+      syncPlayBtn();
+      return;
+    }
+
+    if (navigator.onLine === false) {
+      setStatus('🟡 الاستماع الصوتي يحتاج إنترنت — القراءة النصية شغالة أوفلاين ١٠٠٪', true);
+      return;
+    }
+
+    const cacheKey = usfm + ':' + chapNum;
+    loading = true;
+    syncPlayBtn();
+    setStatus('⏳ جاري جلب الصوت الواضح للإصحاح...', false);
+
+    try {
+      let data = bibleAudioMemCache[cacheKey];
+      if (!data) {
+        const apiUrl = `${BIBLE_AUDIO_API}?book=${encodeURIComponent(usfm)}&chapter=${encodeURIComponent(chapNum)}`;
+        const resp = await fetchWithTimeoutLocal(apiUrl, 9000);
+        data = await resp.json().catch(() => ({ ok: false }));
+        if (resp.ok && data && data.ok && data.url) {
+          bibleAudioMemCache[cacheKey] = data;
+        }
+      }
+
+      if (bibleAudioActive !== audio) return;
+
+      if (!data || !data.ok || !data.url) {
+        loading = false;
+        syncPlayBtn();
+        if (data && data.code === 'NO_KEY') {
+          setStatus('⚙️ خدمة الصوت تحتاج تفعيل مفتاح Bible Brain في الـ Worker أولاً — يمكنك استخدام القراءة الآلية مؤقتاً.', true);
+        } else if (data && data.code === 'NOT_FOUND') {
+          setStatus('⚠️ لم يُعثر على تسجيل صوتي لهذا الإصحاح حالياً — يمكنك استخدام القراءة الآلية.', true);
+        } else {
+          setStatus('⚠️ تعذر تحميل الصوت الآن — تأكد من الاتصال أو استخدم القراءة الآلية.', true);
+        }
+        return;
+      }
+
+      loadedUrl = data.url;
+      audio.src = loadedUrl;
+      audio.playbackRate = savedSpeed;
+      showLoadedControls();
+      loading = false;
+
+      try {
+        await audio.play();
+        const label = data.bibleName ? `🎧 ${data.bibleName}` : '🎧 جاري الاستماع...';
+        setStatus(label, false);
+      } catch (playErr) {
+        setStatus('✅ تم تجهيز الصوت — اضغط ▶️ لبدء التشغيل', false);
+      }
+      syncPlayBtn();
+    } catch (err) {
+      if (bibleAudioActive !== audio) return;
+      loading = false;
+      syncPlayBtn();
+      setStatus('🟡 تعذر الاتصال بخدمة الصوت الآن — القراءة النصية متاحة أوفلاين.', true);
+    }
+  }
+
+  audio.addEventListener('play', syncPlayBtn);
+  audio.addEventListener('pause', syncPlayBtn);
+  audio.addEventListener('loadedmetadata', () => {
+    if (timeEl) timeEl.textContent = `${fmtAudioTime(audio.currentTime)} / ${fmtAudioTime(audio.duration)}`;
+  });
+  audio.addEventListener('timeupdate', () => {
+    if (!seeking && rangeEl && isFinite(audio.duration) && audio.duration > 0) {
+      rangeEl.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+    }
+    if (timeEl) timeEl.textContent = `${fmtAudioTime(audio.currentTime)} / ${fmtAudioTime(audio.duration)}`;
+  });
+  audio.addEventListener('error', () => {
+    loadedUrl = '';
+    loading = false;
+    syncPlayBtn();
+    setStatus('⚠️ حدث خطأ أثناء تشغيل الملف الصوتي — جرّب مرة أخرى أو استخدم القراءة الآلية.', true);
+  });
+  audio.addEventListener('ended', () => {
+    syncPlayBtn();
+    setStatus('✅ انتهى الاستماع للإصحاح', false);
+    if (autoChk && autoChk.checked && nextHash) {
+      bibleAudioAutoNextFlag = true;
+      location.hash = nextHash;
+    }
+  });
+
+  if (playBtn) playBtn.addEventListener('click', loadAndPlay);
+  if (rwBtn) rwBtn.addEventListener('click', () => {
+    if (!loadedUrl) return;
+    audio.currentTime = Math.max(0, audio.currentTime - 10);
+  });
+  if (fwBtn) fwBtn.addEventListener('click', () => {
+    if (!loadedUrl) return;
+    audio.currentTime = Math.min(audio.duration || audio.currentTime + 10, audio.currentTime + 10);
+  });
+  if (spdBtn) spdBtn.addEventListener('click', () => {
+    const nextIdx = (SPEEDS.indexOf(savedSpeed) + 1) % SPEEDS.length;
+    savedSpeed = SPEEDS[nextIdx];
+    audio.playbackRate = savedSpeed;
+    spdBtn.textContent = savedSpeed + 'x';
+    try { localStorage.setItem('ba_speed', String(savedSpeed)); } catch (e) {}
+  });
+  if (rangeEl) {
+    rangeEl.addEventListener('input', () => {
+      seeking = true;
+      if (isFinite(audio.duration) && audio.duration > 0 && timeEl) {
+        const preview = (Number(rangeEl.value) / 1000) * audio.duration;
+        timeEl.textContent = `${fmtAudioTime(preview)} / ${fmtAudioTime(audio.duration)}`;
+      }
+    });
+    rangeEl.addEventListener('change', () => {
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = (Number(rangeEl.value) / 1000) * audio.duration;
+      }
+      seeking = false;
+    });
+  }
+  if (autoChk) {
+    autoChk.addEventListener('change', () => {
+      try { localStorage.setItem('ba_autonext', autoChk.checked ? '1' : '0'); } catch (e) {}
+    });
+  }
+
+  if (bibleAudioAutoNextFlag) {
+    bibleAudioAutoNextFlag = false;
+    setTimeout(loadAndPlay, 220);
+  }
+}

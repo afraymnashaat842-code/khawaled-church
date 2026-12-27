@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v27';
-const UPDATE_NOTE = 'نظام إشعارات التحديث التلقائي + واجهة الأقسام الجديدة';
+const CACHE_NAME = 'church-full2338-webp-v29';
+const UPDATE_NOTE = 'إضافة مشغّل الكتاب المقدس المسموع بصوت بشري (أونلاين)';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
