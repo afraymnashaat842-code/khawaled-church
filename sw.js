@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v35';
-const UPDATE_NOTE = 'تحديث الأجبية (فصل مقدمة المزامير في صفحة مستقلة وتعديل مقدمة الإنجيل)';
+const CACHE_NAME = 'church-full2338-webp-v36';
+const UPDATE_NOTE = 'إضافة نافذة قراءات اليوم السريعة (البولس والكاثوليكون والإبركسيس والسنكسار والإنجيل) داخل كل القداسات بالخولاجي';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
