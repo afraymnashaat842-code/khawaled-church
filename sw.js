@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v34';
-const UPDATE_NOTE = 'تفعيل إشعارات آية اليوم ومنبّه صلوات الأجبية السحابية (تعمل والتطبيق مغلق)';
+const CACHE_NAME = 'church-full2338-webp-v35';
+const UPDATE_NOTE = 'تحديث الأجبية (فصل مقدمة المزامير في صفحة مستقلة وتعديل مقدمة الإنجيل)';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
@@ -182,15 +182,17 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let payload = {};
+  let raw = {};
   try {
-    payload = event.data ? event.data.json() : {};
+    raw = event.data ? event.data.json() : {};
   } catch (e) {
-    payload = { body: event.data ? event.data.text() : '' };
+    raw = { body: event.data ? event.data.text() : '' };
   }
+  const payload = (raw && raw.notification && typeof raw.notification === 'object') ? raw.notification : raw;
   const title = payload.title || '✝ آيتك الخاصة اليوم';
   const body = payload.body || 'افتح التطبيق لقراءة آيتك اليوم والحفاظ على الاستريك';
-  const url = payload.url || './index.html?votd=1';
+  const url = payload.navigate || payload.url || (raw && raw.url) || './index.html?votd=1';
+  const tag = payload.tag || (raw && raw.tag) || ('votd-push-' + new Date().toISOString().slice(0, 10));
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
@@ -198,7 +200,8 @@ self.addEventListener('push', (event) => {
       badge: './icons/icon-192.png',
       dir: 'rtl',
       lang: 'ar',
-      tag: payload.tag || ('votd-push-' + new Date().toISOString().slice(0, 10)),
+      tag,
+      renotify: true,
       data: { url }
     })
   );
