@@ -459,6 +459,96 @@
       .lrm-body { padding: 11px 12px; }
       .lrm-title { font-size: 14.5px; }
     }
+    .lit-praylist-inline {
+      background: linear-gradient(135deg, rgba(27, 94, 54, .07), rgba(197, 155, 39, .14));
+      border: 1.5px dashed #1b5e36;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin: 10px 0 14px;
+      direction: rtl;
+    }
+    [data-theme="dark"] .lit-praylist-inline {
+      background: linear-gradient(135deg, rgba(98, 214, 148, .12), rgba(229, 193, 88, .10));
+      border-color: #67e69b;
+    }
+    .lit-frac-inline {
+      background: linear-gradient(135deg, rgba(88, 18, 38, .08), rgba(197, 155, 39, .16));
+      border: 1.5px solid #c59b27;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin: 10px 0 14px;
+      direction: rtl;
+    }
+    [data-theme="dark"] .lit-frac-inline {
+      background: linear-gradient(135deg, rgba(229, 193, 88, .13), rgba(110, 24, 48, .30));
+    }
+    .lrm-pray-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--mc-card, var(--card, #fff));
+      border: 1px solid var(--mc-line, rgba(128,128,128,.22));
+      margin-bottom: 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .lrm-pray-del {
+      border: 1px solid rgba(180,40,60,.35);
+      background: rgba(180,40,60,.1);
+      color: inherit;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lrm-pray-add {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .lrm-pray-add input, .lrm-pray-add select {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--mc-line, rgba(128,128,128,.35));
+      background: var(--mc-card, var(--card, #fff));
+      color: inherit;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .lrm-pray-add input { flex: 1; min-width: 150px; }
+    .lrm-litany-quote {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(197, 155, 39, .12);
+      border-right: 3px solid #c59b27;
+      font-size: 13px;
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+    .lrm-frac-rec {
+      border: 1.5px solid #e5c158 !important;
+      background: rgba(229, 193, 88, .12) !important;
+    }
+    .lrm-search-inp {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--mc-line, rgba(128,128,128,.35));
+      background: var(--mc-card, var(--card, #fff));
+      color: inherit;
+      font-family: inherit;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+    .wake-lock-btn.is-on {
+      background: #e5c158 !important;
+      color: #2b0711 !important;
+      border-color: #c59b27 !important;
+    }
   `;
   document.head.appendChild(st);
 })();
@@ -1068,6 +1158,602 @@ function openLiturgyReadingsModal(initialPart, contextTab) {
   renderModal();
 }
 
+
+/* ============================================================
+   محرك منع قفل الشاشة أثناء الصلاة (Wake Lock API)
+   يعمل في الخولاجي والأجبية والتسبحة والبصخة ويُغلق تلقائياً عند الخروج
+   ============================================================ */
+(function initChurchWakeLock() {
+  if (window.ChurchWakeLock) return;
+  let active = false;
+  let sentinel = null;
+
+  function syncButtons() {
+    document.querySelectorAll('.wake-lock-btn').forEach(btn => {
+      btn.classList.toggle('is-on', active);
+      btn.classList.toggle('gold', active);
+      btn.classList.toggle('ghost', !active);
+      btn.textContent = active ? '☀️ الشاشة مضيئة' : '☀️ إبقاء الشاشة';
+      btn.title = active ? 'اضغط لإلغاء إبقاء الشاشة مضيئة' : 'منع قفل الشاشة أثناء الصلاة';
+    });
+  }
+
+  async function requestLock() {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+      return false;
+    }
+    try {
+      sentinel = await navigator.wakeLock.request('screen');
+      sentinel.addEventListener('release', () => {
+        sentinel = null;
+        if (!active) syncButtons();
+      });
+      return true;
+    } catch (e) {
+      sentinel = null;
+      return false;
+    }
+  }
+
+  async function releaseLock(silent) {
+    active = false;
+    const s = sentinel;
+    sentinel = null;
+    if (s) {
+      try { await s.release(); } catch (e) {}
+    }
+    syncButtons();
+    if (!silent && typeof toast === 'function') {
+      toast('🌙 تم إلغاء إبقاء الشاشة مضيئة');
+    }
+  }
+
+  async function toggle() {
+    if (active) {
+      await releaseLock(false);
+      return false;
+    }
+    if (!('wakeLock' in navigator) || !navigator.wakeLock) {
+      if (typeof toast === 'function') toast('⚠️ متصفح هذا الجهاز لا يدعم منع قفل الشاشة تلقائياً');
+      return false;
+    }
+    const ok = await requestLock();
+    if (ok) {
+      active = true;
+      syncButtons();
+      if (typeof toast === 'function') toast('☀️ ستبقى الشاشة مضيئة طوال وقت الصلاة');
+      return true;
+    }
+    if (typeof toast === 'function') toast('⚠️ تعذر تفعيل إبقاء الشاشة الآن (تأكد من إيقاف وضع توفير البطارية)');
+    return false;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && active && !sentinel) {
+      requestLock().then(ok => {
+        if (!ok) { active = false; syncButtons(); }
+      });
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (!active) return;
+    const h = (location.hash || '').toLowerCase();
+    const keepOn = /^#\/(liturgy|agpeya|tasbeha|pascha|prayers)/.test(h);
+    if (!keepOn) releaseLock(true);
+  });
+
+  window.ChurchWakeLock = {
+    toggle,
+    release: releaseLock,
+    isActive: () => active,
+    syncButtons,
+    btnHtml: () => `<button type="button" class="btn ${active ? 'gold is-on' : 'ghost'} sm wake-lock-btn" data-action="toggle-wakelock" title="${active ? 'اضغط لإلغاء إبقاء الشاشة مضيئة' : 'منع قفل الشاشة أثناء الصلاة'}">${active ? '☀️ الشاشة مضيئة' : '☀️ إبقاء الشاشة'}</button>`,
+  };
+})();
+
+Actions['toggle-wakelock'] = () => {
+  if (window.ChurchWakeLock) window.ChurchWakeLock.toggle();
+};
+
+/* ============================================================
+   محرك قائمة الصلاة (المرضى والراقدين والطلبات الخاصة) داخل الخولاجي
+   مربوط بنفس بيانات ركن الاعتراف وقائمة الصلاة (conf_praylist)
+   ============================================================ */
+function litGetPrayList() {
+  const raw = (typeof store !== 'undefined' && store.get) ? store.get('conf_praylist', null) : null;
+  return {
+    sick: (raw && Array.isArray(raw.sick)) ? raw.sick : [],
+    departed: (raw && Array.isArray(raw.departed)) ? raw.departed : [],
+    special: (raw && Array.isArray(raw.special)) ? raw.special : [],
+  };
+}
+
+function litCountPrayList() {
+  const p = litGetPrayList();
+  return p.sick.length + p.departed.length + p.special.length;
+}
+
+function litSyncPrayListButtons() {
+  const cnt = litCountPrayList();
+  document.querySelectorAll('.lit-pl-trigger').forEach(btn => {
+    btn.textContent = cnt > 0 ? `🙏 قائمة صلاتي (${cnt})` : '🙏 قائمة صلاتي';
+  });
+}
+
+function litBuildInlinePrayListCard() {
+  const p = litGetPrayList();
+  const total = p.sick.length + p.departed.length + p.special.length;
+  const sub = total > 0
+    ? `لديك ${p.sick.length} مرضى · ${p.departed.length} راقدين · ${p.special.length} طلبات خاصة`
+    : 'أضف أسماء المرضى والراقدين لتذكرهم مباشرة أثناء الأواشي والترحيم';
+  return `<div class="lit-praylist-inline">
+    <div class="lit-ri-head">
+      <b>🙏 تذكار قائمة صلاتك في هذا الموضع</b>
+      <span class="muted" style="font-size:12px">${esc(sub)}</span>
+    </div>
+    <div class="lit-ri-btns">
+      <button type="button" class="lit-ri-btn ${p.sick.length ? 'is-primary' : ''}" data-action="lit-praylist" data-ptab="sick">🏥 المرضى (${p.sick.length})</button>
+      <button type="button" class="lit-ri-btn ${p.departed.length ? 'is-primary' : ''}" data-action="lit-praylist" data-ptab="departed">🕊️ الراقدين / الترحيم (${p.departed.length})</button>
+      <button type="button" class="lit-ri-btn" data-action="lit-praylist" data-ptab="special">🙏 طلبات خاصة (${p.special.length})</button>
+    </div>
+  </div>`;
+}
+
+function openLiturgyPrayerListModal(initialTab) {
+  closeLiturgyReadingsModal();
+
+  let activeTab = initialTab || 'all';
+  const savedPin = (typeof store !== 'undefined' && store.get) ? store.get('conf_pin', '') : '';
+
+  const bg = document.createElement('div');
+  bg.id = 'lit-readings-backdrop';
+  bg.setAttribute('role', 'dialog');
+  bg.setAttribute('aria-modal', 'true');
+  bg.setAttribute('aria-label', 'قائمة الصلاة — المرضى والراقدين');
+
+  const modal = document.createElement('div');
+  modal.id = 'lit-readings-modal';
+  bg.appendChild(modal);
+  document.body.appendChild(bg);
+  document.body.style.overflow = 'hidden';
+
+  const META = {
+    sick: {
+      label: '🏥 المرضى',
+      title: 'أوشية المرضى والمتضايقين',
+      prayer: '«اذكر يا رب مرضى شعبك، تعهدهم بالمراحم والرأفات، اشفهم... انزع عنهم وعنا كل مرض وكل سقم، وروح الأمراض اطرده.»',
+    },
+    departed: {
+      label: '🕊️ الراقدين',
+      title: 'أوشية الراقدين والترحيم',
+      prayer: '«تفضل يا رب نيّح نفوسهم جميعاً في أحضان آبائنا القديسين إبراهيم وإسحق ويعقوب، في موضع خضرة على ماء الراحة في فردوس النعيم.»',
+    },
+    special: {
+      label: '🙏 طلبات خاصة',
+      title: 'طلبات صلاة خاصة أمام المذبح',
+      prayer: '«اذكر يا رب كل من سألنا أن نذكره في صلواتنا وطلباتنا التي نصعدها إليك أيها الرب إلهنا.»',
+    },
+  };
+
+  const renderListBlock = (catKey, arr) => {
+    const m = META[catKey];
+    return `<div class="lrm-reading-card">
+      <h4>${m.label} — ${m.title} (${arr.length})</h4>
+      <div class="lrm-litany-quote">${m.prayer}</div>
+      ${arr.length
+        ? arr.map((nm, idx) => `<div class="lrm-pray-row">
+            <span>• ${esc(nm)}</span>
+            <button type="button" class="lrm-pray-del" data-pl-del="${catKey}" data-pl-i="${idx}" title="حذف الاسم">✕</button>
+          </div>`).join('')
+        : '<div class="muted" style="font-size:13px">لا توجد أسماء مضافة في هذا القسم بعد — يمكنك الإضافة من الخانة بالأعلى.</div>'}
+    </div>`;
+  };
+
+  const renderModal = () => {
+    if (savedPin && !window._litPrayUnlocked) {
+      modal.innerHTML = `
+        <div class="lrm-header">
+          <div class="lrm-top">
+            <div>
+              <div class="lrm-title">🔒 قائمة صلاتي (مقفولة برقم سري)</div>
+              <div class="lrm-sub">نفس الرقم السري الخاص بركن الاعتراف وقائمة الصلاة</div>
+            </div>
+            <button type="button" class="lrm-hbtn lrm-hbtn-close" id="lrm-close">✕ عودة للقداس</button>
+          </div>
+        </div>
+        <div class="lrm-body" style="text-align:center;padding:26px 18px">
+          <div style="font-size:40px;margin-bottom:8px">🔒</div>
+          <p class="muted" style="margin:0 0 12px">أدخل الرقم السري لإظهار أسماء المرضى والراقدين أثناء القداس:</p>
+          <input type="password" inputmode="numeric" maxlength="6" id="lrm-pin-inp" class="lrm-search-inp" placeholder="••••" style="max-width:200px;text-align:center;font-size:20px;letter-spacing:4px">
+          <div><button type="button" class="lrm-fbtn lrm-fbtn-gold" id="lrm-pin-ok" style="padding:8px 22px">🔓 فتح القائمة</button></div>
+        </div>`;
+      modal.querySelector('#lrm-close').addEventListener('click', closeLiturgyReadingsModal);
+      const tryUnlock = () => {
+        const val = (modal.querySelector('#lrm-pin-inp')?.value || '').trim();
+        if (val === savedPin) {
+          window._litPrayUnlocked = true;
+          renderModal();
+        } else if (typeof toast === 'function') {
+          toast('❌ الرقم السري غير صحيح');
+        }
+      };
+      modal.querySelector('#lrm-pin-ok').addEventListener('click', tryUnlock);
+      const inp = modal.querySelector('#lrm-pin-inp');
+      if (inp) {
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+        setTimeout(() => inp.focus(), 60);
+      }
+      return;
+    }
+
+    const plist = litGetPrayList();
+    const total = plist.sick.length + plist.departed.length + plist.special.length;
+    const tabs = [
+      { id: 'all', label: `📋 الكل (${total})` },
+      { id: 'sick', label: `🏥 المرضى (${plist.sick.length})` },
+      { id: 'departed', label: `🕊️ الراقدين (${plist.departed.length})` },
+      { id: 'special', label: `🙏 طلبات خاصة (${plist.special.length})` },
+    ];
+    const defaultCat = (activeTab === 'sick' || activeTab === 'departed' || activeTab === 'special') ? activeTab : 'sick';
+
+    let bodyHtml = '';
+    if (activeTab === 'all') {
+      bodyHtml = renderListBlock('sick', plist.sick)
+        + renderListBlock('departed', plist.departed)
+        + renderListBlock('special', plist.special);
+    } else {
+      bodyHtml = renderListBlock(activeTab, plist[activeTab] || []);
+    }
+
+    modal.innerHTML = `
+      <div class="lrm-header">
+        <div class="lrm-top">
+          <div style="flex:1;min-width:180px">
+            <div class="lrm-title">🙏 قائمة صلاتي أثناء القداس</div>
+            <div class="lrm-sub">محفوظة على جهازك فقط ومربوطة بركن الاعتراف وقائمة الصلاة</div>
+          </div>
+          <div class="lrm-top-ctls">
+            <button type="button" class="lrm-hbtn lrm-hbtn-close" id="lrm-close">✕ عودة للقداس</button>
+          </div>
+        </div>
+      </div>
+      <div class="lrm-tabs">
+        ${tabs.map(t => `<button type="button" class="lrm-tab ${t.id === activeTab ? 'on' : ''}" data-lrm-tab="${t.id}">${t.label}</button>`).join('')}
+      </div>
+      <div class="lrm-body">
+        <div class="lrm-pray-add">
+          <select id="lrm-pl-cat" aria-label="نوع القائمة">
+            <option value="sick" ${defaultCat === 'sick' ? 'selected' : ''}>🏥 مريض / متضايق</option>
+            <option value="departed" ${defaultCat === 'departed' ? 'selected' : ''}>🕊️ راقد (ترحيم)</option>
+            <option value="special" ${defaultCat === 'special' ? 'selected' : ''}>🙏 طلبة خاصة</option>
+          </select>
+          <input type="text" id="lrm-pl-name" placeholder="أضف اسماً أو طلبة سريعة هنا...">
+          <button type="button" class="lrm-fbtn lrm-fbtn-gold" id="lrm-pl-add">➕ إضافة</button>
+        </div>
+        ${bodyHtml}
+      </div>
+      <div class="lrm-footer">
+        <a class="lrm-fbtn lrm-open-chap" href="#/confession/praylist">🔒 فتح ركن الاعتراف</a>
+        <button type="button" class="lrm-fbtn lrm-fbtn-gold" id="lrm-done">✅ العودة للقداس</button>
+      </div>`;
+
+    modal.querySelector('#lrm-close').addEventListener('click', closeLiturgyReadingsModal);
+    modal.querySelector('#lrm-done').addEventListener('click', closeLiturgyReadingsModal);
+    modal.querySelectorAll('.lrm-open-chap').forEach(a => a.addEventListener('click', closeLiturgyReadingsModal));
+
+    modal.querySelectorAll('[data-lrm-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.getAttribute('data-lrm-tab');
+        renderModal();
+      });
+    });
+
+    const addItem = () => {
+      const cat = modal.querySelector('#lrm-pl-cat')?.value || 'sick';
+      const inp = modal.querySelector('#lrm-pl-name');
+      const name = (inp?.value || '').trim();
+      if (!name) {
+        if (typeof toast === 'function') toast('اكتب الاسم أو الطلبة أولاً');
+        return;
+      }
+      const pl = litGetPrayList();
+      pl[cat] = pl[cat] || [];
+      pl[cat].push(name);
+      if (typeof store !== 'undefined' && store.set) store.set('conf_praylist', pl);
+      litSyncPrayListButtons();
+      renderModal();
+      if (typeof toast === 'function') toast('✅ تمت الإضافة لقائمة صلاتك');
+    };
+
+    modal.querySelector('#lrm-pl-add').addEventListener('click', addItem);
+    const nameInp = modal.querySelector('#lrm-pl-name');
+    if (nameInp) nameInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addItem(); });
+
+    modal.querySelectorAll('[data-pl-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-pl-del');
+        const idx = Number(btn.getAttribute('data-pl-i'));
+        const pl = litGetPrayList();
+        if (pl[cat] && idx >= 0 && idx < pl[cat].length) {
+          pl[cat].splice(idx, 1);
+          if (typeof store !== 'undefined' && store.set) store.set('conf_praylist', pl);
+          litSyncPrayListButtons();
+          renderModal();
+        }
+      });
+    });
+  };
+
+  bg.addEventListener('click', (e) => { if (e.target === bg) closeLiturgyReadingsModal(); });
+  litModalKeyHandler = (e) => { if (e.key === 'Escape') closeLiturgyReadingsModal(); };
+  document.addEventListener('keydown', litModalKeyHandler);
+  litModalHashHandler = () => closeLiturgyReadingsModal();
+  window.addEventListener('hashchange', litModalHashHandler);
+
+  renderModal();
+}
+
+/* ============================================================
+   محرك نافذة «صلوات القسمة» السريعة فوق القداسات (الباسيلي • الغريغوري • الكيرلسي)
+   يقترح تلقائياً قسمة الموسم/العيد الحالي ويعود لنفس السطر قبل الاعتراف والتوزيع
+   ============================================================ */
+function litDetectFractionSeason() {
+  const now = new Date();
+  const hasCal = typeof CopticCal !== 'undefined' && typeof CopticCal.dayInfo === 'function';
+  const info = hasCal ? CopticCal.dayInfo(now) : null;
+  const m = info ? info.coptic.month : 1;
+  const d = info ? info.coptic.day : 1;
+  const feastsText = info && Array.isArray(info.feasts) ? info.feasts.map(f => f.name || '').join(' ') : '';
+  const fastName = (info && info.fast && info.fast.name) ? info.fast.name : '';
+  const notesText = info && Array.isArray(info.notes) ? info.notes.join(' ') : '';
+  const blob = `${feastsText} ${fastName} ${notesText}`;
+
+  let easterFixed = null;
+  if (hasCal && typeof CopticCal.yearEvents === 'function') {
+    try {
+      const evs = CopticCal.yearEvents(now.getFullYear()) || [];
+      const eObj = evs.find(x => x && x.type === 'lord-major' && String(x.name || '').indexOf('القيامة') !== -1);
+      if (eObj && typeof eObj.fixed === 'number') easterFixed = eObj.fixed;
+    } catch (e) {}
+  }
+  const todayFixed = (hasCal && typeof CopticCal.dateToFixed === 'function') ? CopticCal.dateToFixed(now) : null;
+  const diffEaster = (easterFixed !== null && todayFixed !== null) ? (todayFixed - easterFixed) : null;
+
+  const keywords = [];
+  let seasonLabel = 'الطقس السنوي';
+
+  if (/الميلاد/.test(blob) || (m === 4 && d >= 28) || (m === 5 && d <= 6)) {
+    seasonLabel = 'عيد الميلاد المجيد';
+    keywords.push('الميلاد', 'الختان');
+  } else if (/الغطاس|الظهور الإلهي/.test(blob) || (m === 5 && d >= 11 && d <= 13)) {
+    seasonLabel = 'عيد الغطاس المجيد';
+    keywords.push('الغطاس', 'الظهور');
+  } else if (diffEaster !== null && diffEaster >= -56 && diffEaster <= -8) {
+    seasonLabel = 'الصوم الكبير المقدس';
+    keywords.push('الصوم الكبير', 'الصوم', 'صوم');
+  } else if (/الشعانين/.test(blob) || diffEaster === -7) {
+    seasonLabel = 'أحد الشعانين';
+    keywords.push('الشعانين');
+  } else if (diffEaster !== null && diffEaster >= -6 && diffEaster <= -1) {
+    seasonLabel = 'أسبوع الآلام المقدس';
+    keywords.push('خميس العهد', 'البصخة', 'الآلام', 'سبت الفرح');
+  } else if (diffEaster !== null && diffEaster >= 0 && diffEaster <= 38) {
+    seasonLabel = 'عيد القيامة والخماسين';
+    keywords.push('القيامة', 'الخماسين');
+  } else if (diffEaster !== null && diffEaster >= 39 && diffEaster <= 48) {
+    seasonLabel = 'عيد الصعود المجيد';
+    keywords.push('الصعود', 'الخماسين', 'القيامة');
+  } else if (diffEaster === 49 || /العنصرة/.test(blob)) {
+    seasonLabel = 'عيد العنصرة (حلول الروح القدس)';
+    keywords.push('العنصرة', 'الروح القدس');
+  } else if (/صوم الرسل|عيد الرسل/.test(blob)) {
+    seasonLabel = 'صوم وعيد الرسل';
+    keywords.push('الرسل', 'سنوي');
+  } else if (/العذراء/.test(blob) || (m === 12 && d >= 1 && d <= 16)) {
+    seasonLabel = 'أعياد وصوم السيدة العذراء';
+    keywords.push('العذراء', 'مريم');
+  } else if (/الصليب/.test(blob) || (m === 1 && d >= 17 && d <= 19) || (m === 7 && d === 10)) {
+    seasonLabel = 'عيد الصليب المجيد';
+    keywords.push('الصليب');
+  } else if (m === 1 && d <= 16) {
+    seasonLabel = 'عيد النيروز';
+    keywords.push('النيروز', 'السنوي', 'سنوي');
+  } else if (m === 4) {
+    seasonLabel = 'شهر كيهك المبارك';
+    keywords.push('كيهك', 'الميلاد', 'التجسد');
+  } else if (/ميخائيل|الملائكة/.test(blob)) {
+    seasonLabel = 'تذكار الملائكة';
+    keywords.push('الملائكة', 'ميخائيل', 'السنوي');
+  } else if (/يونان/.test(blob)) {
+    seasonLabel = 'صوم يونان النبي';
+    keywords.push('يونان', 'الصوم');
+  } else {
+    keywords.push('سنوي', 'السنوي', 'للآب', 'للابن');
+  }
+
+  return { seasonLabel, keywords };
+}
+
+function litBuildInlineFractionCard() {
+  const det = litDetectFractionSeason();
+  return `<div class="lit-frac-inline">
+    <div class="lit-ri-head">
+      <b>📜 صلوات القسمة المقدسة (الموسم الحالي: ${esc(det.seasonLabel)})</b>
+      <span class="muted" style="font-size:12px">تُفتح فوق القداس وترجعك فوراً للاعتراف والتوزيع</span>
+    </div>
+    <div class="lit-ri-btns">
+      <button type="button" class="lit-ri-btn is-primary" data-action="lit-fractions">📜 اختر صلاة القسمة المناسبة</button>
+    </div>
+  </div>`;
+}
+
+function openLiturgyFractionsModal() {
+  closeLiturgyReadingsModal();
+
+  const L = window.LITURGY_BOOK || null;
+  const secs = (L && Array.isArray(L.fractions)) ? L.fractions : [];
+  if (!secs.length) {
+    if (typeof toast === 'function') toast('لا توجد صلوات قسمة محمّلة حالياً');
+    return;
+  }
+
+  const det = litDetectFractionSeason();
+  const prefs = getLitPrefs();
+  let activeSecIdx = -1; // -1 = الكل (مع المقترحة بالأعلى)
+  let searchQ = '';
+
+  const allItems = [];
+  secs.forEach((sec, si) => {
+    (sec.items || []).forEach((it, ii) => {
+      const hay = `${sec.section || ''} ${it.title || ''}`;
+      const isRec = det.keywords.some(kw => hay.indexOf(kw) !== -1);
+      allItems.push({ secIdx: si, secName: sec.section || '', itemIdx: ii, item: it, isRec });
+    });
+  });
+
+  const bg = document.createElement('div');
+  bg.id = 'lit-readings-backdrop';
+  bg.setAttribute('role', 'dialog');
+  bg.setAttribute('aria-modal', 'true');
+  bg.setAttribute('aria-label', 'صلوات القسمة المقدسة');
+
+  const modal = document.createElement('div');
+  modal.id = 'lit-readings-modal';
+  if (prefs.font === 'bold') modal.classList.add('lit-font-bold');
+  else if (prefs.font === 'naskh') modal.classList.add('lit-font-naskh');
+  if (prefs.rubrics === 'hide') modal.classList.add('lit-hide-rubrics');
+
+  bg.appendChild(modal);
+  document.body.appendChild(bg);
+  document.body.style.overflow = 'hidden';
+
+  const renderFractionItem = (entry, uid, openByDef) => {
+    const it = entry.item;
+    const hasBlocks = Array.isArray(it.blocks) && it.blocks.length > 0;
+    const hasCo = hasBlocks
+      ? Boolean(it.hasCo || it.blocks.some(b => b[0] === 'p' && b[2] && b[2].trim()))
+      : Boolean(it.coptic && it.coptic.trim());
+    let inner = '';
+    if (hasBlocks) {
+      inner = renderBlocksBody(it.blocks, prefs);
+    } else {
+      const showAr = prefs.lang === 'both' || prefs.lang === 'ar' || !hasCo;
+      const showCo = hasCo && (prefs.lang === 'both' || prefs.lang === 'coptic');
+      const twoCol = showAr && showCo && prefs.cols === '2col';
+      if (showAr && showCo) {
+        inner = `<div class="lit-bilingual ${twoCol ? 'cols-2' : ''}">
+          <div class="lit-col-box"><div class="lit-col-lbl">📖 العربي</div>${formatPrayerLines(it.text, false)}</div>
+          <div class="lit-col-box lit-col-coptic"><div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>${formatPrayerLines(it.coptic, true)}</div>
+        </div>`;
+      } else if (showCo) {
+        inner = `<div class="lit-col-box lit-col-coptic"><div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>${formatPrayerLines(it.coptic, true)}</div>`;
+      } else {
+        inner = `<div class="lit-col-box">${formatPrayerLines(it.text, false)}</div>`;
+      }
+    }
+    return `<details class="section ${entry.isRec ? 'lrm-frac-rec' : ''}" style="margin:0 0 10px" ${openByDef ? 'open' : ''}>
+      <summary>
+        ${entry.isRec ? '<span class="badge b-lord" style="margin-left:6px">✨ مقترحة اليوم</span>' : ''}
+        <b>${esc(it.title)}</b>
+        ${entry.secName ? `<small class="muted" style="margin-right:6px">(${esc(entry.secName)})</small>` : ''}
+      </summary>
+      <div class="body" id="${uid}">${inner}</div>
+    </details>`;
+  };
+
+  const renderBodyList = () => {
+    const q = (typeof normAr === 'function') ? normAr(searchQ) : searchQ.trim();
+    let pool = activeSecIdx === -1 ? allItems : allItems.filter(x => x.secIdx === activeSecIdx);
+    if (q) {
+      pool = pool.filter(x => {
+        const txt = `${x.secName} ${x.item.title || ''} ${x.item.text || ''}`;
+        const nTxt = (typeof normAr === 'function') ? normAr(txt) : txt;
+        return nTxt.includes(q);
+      });
+    }
+    // Put recommended fractions first when viewing all without search
+    const ordered = (activeSecIdx === -1 && !q)
+      ? [...pool.filter(x => x.isRec), ...pool.filter(x => !x.isRec)]
+      : pool;
+
+    if (!ordered.length) {
+      return '<div class="lrm-reading-card muted">لم يُعثر على صلاة قسمة مطابقة لبحثك.</div>';
+    }
+    return ordered.map((entry, idx) => renderFractionItem(entry, `lrm-fr-${idx}`, idx === 0)).join('');
+  };
+
+  const renderModal = () => {
+    modal.innerHTML = `
+      <div class="lrm-header">
+        <div class="lrm-top">
+          <div style="flex:1;min-width:180px">
+            <div class="lrm-title">📜 صلوات القسمة المقدسة</div>
+            <div class="lrm-sub">الموسم المكتشف اليوم: ${esc(det.seasonLabel)} • اضغط عودة للرجوع فوراً للاعتراف والتوزيع</div>
+          </div>
+          <div class="lrm-top-ctls">
+            <button type="button" class="lrm-hbtn" id="lrm-fm" title="تصغير الخط">أ-</button>
+            <button type="button" class="lrm-hbtn" id="lrm-fp" title="تكبير الخط">أ+</button>
+            <button type="button" class="lrm-hbtn lrm-hbtn-close" id="lrm-close">✕ عودة للقداس</button>
+          </div>
+        </div>
+      </div>
+      ${secs.length > 1 ? `<div class="lrm-tabs">
+        <button type="button" class="lrm-tab ${activeSecIdx === -1 ? 'on' : ''}" data-fr-sec="-1">✨ الكل (${allItems.length})</button>
+        ${secs.map((s, si) => `<button type="button" class="lrm-tab ${activeSecIdx === si ? 'on' : ''}" data-fr-sec="${si}">${esc(s.section)}</button>`).join('')}
+      </div>` : ''}
+      <div class="lrm-body">
+        <input type="search" id="lrm-fr-q" class="lrm-search-inp" value="${esc(searchQ)}" placeholder="🔍 ابحث باسم القسمة أو العيد أو الموسم (مثل: صوم، قيامة، عذراء، سنوي)...">
+        <div id="lrm-fr-list">${renderBodyList()}</div>
+      </div>
+      <div class="lrm-footer">
+        <a class="lrm-fbtn lrm-open-chap" href="#/liturgy/fractions">📑 صفحة كل القسم</a>
+        <button type="button" class="lrm-fbtn lrm-fbtn-gold" id="lrm-done">✅ العودة للقداس</button>
+      </div>`;
+
+    modal.querySelector('#lrm-close').addEventListener('click', closeLiturgyReadingsModal);
+    modal.querySelector('#lrm-done').addEventListener('click', closeLiturgyReadingsModal);
+    modal.querySelectorAll('.lrm-open-chap').forEach(a => a.addEventListener('click', closeLiturgyReadingsModal));
+
+    modal.querySelector('#lrm-fm').addEventListener('click', () => {
+      if (typeof settings !== 'undefined' && typeof saveSettings === 'function') {
+        settings.fs = Math.max(14, Math.min(34, settings.fs - 2));
+        saveSettings();
+      }
+    });
+    modal.querySelector('#lrm-fp').addEventListener('click', () => {
+      if (typeof settings !== 'undefined' && typeof saveSettings === 'function') {
+        settings.fs = Math.max(14, Math.min(34, settings.fs + 2));
+        saveSettings();
+      }
+    });
+
+    modal.querySelectorAll('[data-fr-sec]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSecIdx = Number(btn.getAttribute('data-fr-sec'));
+        renderModal();
+      });
+    });
+
+    const qInp = modal.querySelector('#lrm-fr-q');
+    if (qInp) {
+      qInp.addEventListener('input', () => {
+        searchQ = qInp.value;
+        const listEl = modal.querySelector('#lrm-fr-list');
+        if (listEl) listEl.innerHTML = renderBodyList();
+      });
+    }
+  };
+
+  bg.addEventListener('click', (e) => { if (e.target === bg) closeLiturgyReadingsModal(); });
+  litModalKeyHandler = (e) => { if (e.key === 'Escape') closeLiturgyReadingsModal(); };
+  document.addEventListener('keydown', litModalKeyHandler);
+  litModalHashHandler = () => closeLiturgyReadingsModal();
+  window.addEventListener('hashchange', litModalHashHandler);
+
+  renderModal();
+}
+
 /* ---------------- 1. الخولاجي والقداس الإلهي ---------------- */
 Views.liturgy = (tab) => {
   tab = tab || 'basil';
@@ -1098,6 +1784,9 @@ Views.liturgy = (tab) => {
           ${subText ? `<div class="muted" style="font-size:12.5px;margin-top:1px">${esc(subText)}</div>` : ''}
         </div>
         <button type="button" class="btn gold sm lit-rd-trigger" data-action="lit-readings" data-part="${tab === 'bokhour' ? 'bokhour' : 'p'}" data-ctx="${esc(tab)}">📖 قراءات اليوم</button>
+        ${(tab === 'basil' || tab === 'gregory' || tab === 'cyril') && L && L.fractions && L.fractions.length ? `<button type="button" class="btn ghost sm" data-action="lit-fractions">📜 القسمة</button>` : ''}
+        <button type="button" class="btn ghost sm lit-pl-trigger" data-action="lit-praylist" data-ptab="all">${litCountPrayList() > 0 ? `🙏 قائمة صلاتي (${litCountPrayList()})` : '🙏 قائمة صلاتي'}</button>
+        ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
         <button class="btn ghost sm" data-action="lit-toggle-all" data-open="1">📂 طيّ الكل</button>
         <button class="btn ghost sm" data-action="print">🖨</button>
       </div>
@@ -1129,16 +1818,30 @@ Views.liturgy = (tab) => {
   const renderStages = (secs, injectInlineAtReadings) => {
     let hiddenCount = 0;
     let inlineInserted = false;
+    let prayListInserted = false;
+    let fracInserted = false;
+    const allowFracInline = (tab === 'basil' || tab === 'gregory' || tab === 'cyril') && Boolean(L && L.fractions && L.fractions.length);
+    const allowPrayInline = (tab === 'basil' || tab === 'gregory' || tab === 'cyril' || tab === 'bokhour');
     const html = (secs || []).map((sec, si) => {
       const items = (sec.items || []).filter(it => {
         if (prefs.mode === 'practical' && it.secret) { hiddenCount++; return false; }
         return true;
       });
       if (!items.length) return '';
+      const secTitle = sec.section || '';
+      const secTitlesBlob = secTitle + ' ' + items.map(x => x.title || '').join(' ');
       let inlineCard = '';
-      if (injectInlineAtReadings && !inlineInserted && /موعوظين|قراءات|بولس|ابركسيس|إبركسيس|إنجيل|انجيل/.test(sec.section || '')) {
-        inlineCard = litBuildInlineReadingsCard(tab);
+      if (injectInlineAtReadings && !inlineInserted && /موعوظين|قراءات|بولس|ابركسيس|إبركسيس|إنجيل|انجيل/.test(secTitle)) {
+        inlineCard += litBuildInlineReadingsCard(tab);
         inlineInserted = true;
+      }
+      if (allowPrayInline && !prayListInserted && /أواشي|اواشي|الأواشي|المرضى|الراقدين|الترحيم|المجمع/.test(secTitlesBlob)) {
+        inlineCard += litBuildInlinePrayListCard();
+        prayListInserted = true;
+      }
+      if (allowFracInline && !fracInserted && /قسمة|القسمة|القسم/.test(secTitlesBlob)) {
+        inlineCard += litBuildInlineFractionCard();
+        fracInserted = true;
       }
       return `<h2 class="lit-stage-hdr" id="lit-stg-${si}">${esc(sec.section)}</h2>`
         + inlineCard
@@ -1221,7 +1924,7 @@ Views.liturgy = (tab) => {
       ['ارفعوا قلوبكم', 'آنو إيمون تاس كارذياس', 'هي عند الرب (إيخومين بروس تون كيريون)'],
       ['فلنشكر الرب', 'إفخارستيسومين تو كيريو', 'مستحق وعادل (أكسيون كيه ذيكيون)'],
     ];
-    content = `<div class="lit-sticky-bar"><div class="lit-ctl-row" style="justify-content:space-between"><b>🎵 مردات الشماس والشعب السريعة (عربي + قبطي معرّب)</b><div class="lit-ctl-row"><button type="button" class="btn gold sm lit-rd-trigger" data-action="lit-readings" data-part="p" data-ctx="responses">📖 قراءات اليوم</button>${buildFontControlHtml(prefs, 'lit')}</div></div></div>`
+    content = `<div class="lit-sticky-bar"><div class="lit-ctl-row" style="justify-content:space-between"><b>🎵 مردات الشماس والشعب السريعة (عربي + قبطي معرّب)</b><div class="lit-ctl-row"><button type="button" class="btn gold sm lit-rd-trigger" data-action="lit-readings" data-part="p" data-ctx="responses">📖 قراءات اليوم</button><button type="button" class="btn ghost sm lit-pl-trigger" data-action="lit-praylist" data-ptab="all">${litCountPrayList() > 0 ? `🙏 قائمة صلاتي (${litCountPrayList()})` : '🙏 قائمة صلاتي'}</button>${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}${buildFontControlHtml(prefs, 'lit')}</div></div></div>`
       + `<div class="card"><table class="list"><tr><th>الموضع</th><th>القبطي المعرّب</th><th>مرد الشعب</th></tr>`
       + resp.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="coptic-cell">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')
       + `</table></div><h2 class="lit-stage-hdr">✝ قانون الإيمان الأرثوذكسي</h2><div class="card"><p class="prayer">${esc(COMMON.creed)}</p></div>`;
@@ -1287,6 +1990,13 @@ Actions['lit-readings'] = (btn) => {
   const ctx = (btn && btn.dataset && btn.dataset.ctx) || 'basil';
   openLiturgyReadingsModal(part, ctx);
 };
+Actions['lit-praylist'] = (btn) => {
+  const ptab = (btn && btn.dataset && btn.dataset.ptab) || 'all';
+  openLiturgyPrayerListModal(ptab);
+};
+Actions['lit-fractions'] = () => {
+  openLiturgyFractionsModal();
+};
 
 /* ---------------- 2. التسبحة المقدسة (الإبصلمودية وكيهك + القبطي المعرّب + المدائح) ---------------- */
 Views.tasbeha = (tab) => {
@@ -1345,6 +2055,7 @@ Views.tasbeha = (tab) => {
           <b>🌟 التسبحة المقدسة ومدائح كيهك</b>
           <div class="muted" style="font-size:12.5px;margin-top:1px">الهوسات الأربعة، الثيئوطوكيات، الذكصولوجيات، ومدائح السيدة العذراء كاملة.</div>
         </div>
+        ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
         <button class="btn ghost sm" data-action="tasb-toggle-all" data-open="0">📂 فتح الكل</button>
         <button class="btn ghost sm" data-action="print">🖨</button>
       </div>
@@ -1493,6 +2204,7 @@ Views.pascha = (tab) => {
           </div>
           <div class="lit-ctl-row">
             <button class="btn gold sm" data-action="pascha-toggle-notes" data-open="0">💡 الشرح والتأملات</button>
+            ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
             ${buildFontControlHtml(prefs, 'lit')}
             <button class="btn ghost sm" data-action="print">🖨</button>
           </div>

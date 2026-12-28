@@ -54,6 +54,7 @@ Views.agpeya = (id, svcIdx) => {
       return {
         title: ex.title,
         html: `<div class="card" id="pray-box"><div class="row"><h2 style="margin:0">${esc(ex.title)}</h2><span class="spacer"></span>
+          ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
           <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button><button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
           <button class="btn ghost sm" data-action="speak" data-target="#pray-txt">🔊 استماع</button>
           <button class="btn ghost sm" data-action="stopspeak">⏹</button></div>
@@ -89,6 +90,7 @@ Views.agpeya = (id, svcIdx) => {
       <span class="spacer"></span>
       <button class="btn ${readMode === 'book' ? 'gold' : 'ghost'} sm" data-action="agp-mode" data-v="book">📖 تقليب يمين/شمال</button>
       <button class="btn ${readMode === 'scroll' ? 'gold' : 'ghost'} sm" data-action="agp-mode" data-v="scroll">📜 تمرير</button>
+      ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
       <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button>
       <button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
       <button class="btn ghost sm" data-action="print">🖨</button>

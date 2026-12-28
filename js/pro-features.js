@@ -801,6 +801,7 @@
     const val = (document.getElementById('conf-pin-enter')?.value || '').trim();
     if (val === store.get('conf_pin', '')) {
       confUnlocked = true;
+      window._litPrayUnlocked = true;
       route();
     } else {
       if (typeof toast === 'function') toast('❌ الرقم السري غير صحيح');
@@ -811,12 +812,14 @@
     if (val.length < 4) { if (typeof toast === 'function') toast('اكتب ٤ أرقام على الأقل'); return; }
     store.set('conf_pin', val);
     confUnlocked = true;
+    window._litPrayUnlocked = true;
     if (typeof toast === 'function') toast('🔒 تم تفعيل القفل بالرقم السري');
     route();
   };
   Actions['conf-rm-pin'] = () => {
     store.set('conf_pin', '');
     confUnlocked = false;
+    window._litPrayUnlocked = false;
     if (typeof toast === 'function') toast('🔓 تم إلغاء القفل');
     route();
   };

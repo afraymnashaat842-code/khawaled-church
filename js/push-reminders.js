@@ -1,369 +1,781 @@
-/* ============================================================
-   js/push-reminders.js — إشعارات Web Push السحابية الحقيقية
-   آية اليوم + منبّه مواعيد صلوات الأجبية (تعمل والتطبيق مغلق)
-   ============================================================ */
+/* ============================================================================
+   push-reminders.js — إشعارات سحابية (Web Push) لآية اليوم ومنبّه صلوات الأجبية
+   كنيسة الملاك ميخائيل والأنبا شنودة (khawaled-church)
+   متصل بنفس السيرفر السحابي: church-push (Cloudflare Worker + KV)
+   ============================================================================ */
 (function () {
   'use strict';
 
-  const WORKER_URL = 'https://church-push.afraymnashaat842.workers.dev';
-  const VAPID_PUBLIC_KEY = 'BB-uszCUFdw1zJwEgXqEI1C6xljM6ag6KgyNjLIvlqeAD_Zzcnio2rifpHGWMGLBuHLIZJC1mFNeTHwXGjQFoqs';
-  const SEED_KEY = 'church_votd_seed_v1';
-  const VOTD_NOTIF_KEY = 'church_votd_notif_v1';
-  const PRAYER_REM_KEY = 'church_agpeya_reminders_v1';
+  var WORKER_URL = 'https://church-push.afraymnashaat842.workers.dev';
+  var CHURCH_ID = 'khawaled-church';
+  var DEFAULT_VAPID_PUBLIC_KEY = 'BB-uszCUFdw1zJwEgXqEI1C6xljM6ag6KgyNjLIvlqeAD_Zzcnio2rifpHGWMGLBuHLIZJC1mFNeTHwXGjQFoqs';
 
-  const DEFAULT_PRAYERS = [
-    { id: 'prime',    name: 'صلاة باكر',       defaultTime: '06:00' },
-    { id: 'terce',    name: 'الساعة الثالثة',  defaultTime: '09:00' },
-    { id: 'sext',     name: 'الساعة السادسة',  defaultTime: '12:00' },
-    { id: 'none',     name: 'الساعة التاسعة',  defaultTime: '15:00' },
-    { id: 'vespers',  name: 'صلاة الغروب',     defaultTime: '17:00' },
-    { id: 'compline', name: 'صلاة النوم',      defaultTime: '21:00' },
-    { id: 'midnight', name: 'صلاة نصف الليل',  defaultTime: '00:00' },
+  var SEED_KEY = 'church_votd_seed_v1';
+  var VOTD_NOTIF_KEY = 'church_votd_notif_v1';
+  var AGPEYA_REM_KEY = 'church_agpeya_reminders_v1';
+  var LAST_ENDPOINT_KEY = 'church_push_last_endpoint_v1';
+  var LAST_SYNC_SIG_KEY = 'church_push_last_sync_sig_v1';
+  var LAST_VAPID_KEY = 'church_push_vapid_key_v1';
+
+  var HOURS_DEF = [
+    { id: 'prime',    name: 'صلاة باكر',       defTime: '06:00' },
+    { id: 'terce',    name: 'الساعة الثالثة',  defTime: '09:00' },
+    { id: 'sext',     name: 'الساعة السادسة',  defTime: '12:00' },
+    { id: 'none',     name: 'الساعة التاسعة',  defTime: '15:00' },
+    { id: 'vespers',  name: 'صلاة الغروب',     defTime: '17:00' },
+    { id: 'compline', name: 'صلاة النوم',      defTime: '21:00' },
+    { id: 'midnight', name: 'صلاة نصف الليل',  defTime: '23:30' }
   ];
 
-  function detectChurchId() {
-    const h = (location.href || '').toLowerCase();
-    const t = (document.title || '');
-    if (h.includes('stmark') || t.includes('الكويت') || t.includes('مارمرقس')) return 'stmark-kw';
-    return 'khawaled-church';
-  }
+  var cachedVapidKey = '';
+  var cardExpanded = false;
+  var statusText = '';
+  var statusKind = ''; // '' | 'ok' | 'warn'
+  var syncInFlight = false;
+  var syncQueuedOpts = null;
+  var refreshScheduled = false;
 
-  function showMsg(msg) {
+  function showToast(msg) {
     if (typeof window.toast === 'function') {
       try { window.toast(msg); return; } catch (e) {}
     }
-    const el = document.getElementById('toast');
+    var el = document.getElementById('toast');
     if (el) {
       el.textContent = msg;
       el.classList.add('show');
-      clearTimeout(el._prT);
-      el._prT = setTimeout(() => el.classList.remove('show'), 3200);
+      clearTimeout(el._cpTimer);
+      el._cpTimer = setTimeout(function () { el.classList.remove('show'); }, 3600);
     }
   }
 
-  function urlBase64ToUint8Array(base64String) {
-    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-    const raw = atob(base64);
-    const out = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-    return out;
+  function isInAppBrowser() {
+    var ua = navigator.userAgent || '';
+    var rx = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Snapchat|Line\/|MicroMessenger|Twitter|TikTok|Bytedance|;\s*wv\)/i;
+    return rx.test(ua);
   }
 
-  function isIosNotStandalone() {
-    const ua = navigator.userAgent || '';
-    const isIos = /iPhone|iPad|iPod/i.test(ua);
-    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-    return isIos && !standalone;
+  function isIos() {
+    var rx = /iPhone|iPad|iPod/i;
+    return rx.test(navigator.userAgent || '');
+  }
+
+  function isIosBrowserNotStandalone() {
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    return isIos() && !standalone;
+  }
+
+  function isAndroid() {
+    var rx = /Android/i;
+    return rx.test(navigator.userAgent || '');
+  }
+
+  function getInAppHelpMessage() {
+    return '📲 أنت فاتح الرابط من داخل تطبيق تواصل — اضغط على التلات نقط (⋮) فوق واختر «فتح في Chrome» أو المتصفح لتفعيل الإشعارات.';
+  }
+
+  function getDeniedHelpMessage() {
+    if (isIos()) {
+      return '⚠️ الإشعارات محظورة — افتح إعدادات الآيفون ← الإشعارات ← التطبيق وفعّل «السماح بالإشعارات».';
+    }
+    if (isAndroid()) {
+      return '⚠️ الإشعارات محظورة — اضغط علامة الإعدادات/القفل بجانب رابط الموقع ← الأذونات ← الإشعارات ← سماح (وتأكد من فتح إشعارات Chrome).';
+    }
+    return '⚠️ الإشعارات محظورة من المتصفح — اضغط علامة القفل بجانب الرابط واسمح بالإشعارات لهذا الموقع.';
+  }
+
+  function getUserSeed() {
+    try {
+      var s = localStorage.getItem(SEED_KEY);
+      if (s && /^\d+$/.test(s)) return parseInt(s, 10);
+    } catch (e) {}
+    var seed = 0;
+    try {
+      if (window.crypto && crypto.getRandomValues) {
+        var arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        seed = (arr[0] % 900000000) + 100000000;
+      }
+    } catch (e) {}
+    if (!seed) seed = Math.floor(Math.random() * 900000000) + 100000000;
+    try { localStorage.setItem(SEED_KEY, String(seed)); } catch (e) {}
+    return seed;
   }
 
   function loadVotdPrefs() {
     try {
-      const p = JSON.parse(localStorage.getItem(VOTD_NOTIF_KEY) || '{}');
+      var p = JSON.parse(localStorage.getItem(VOTD_NOTIF_KEY) || '{}');
       return {
-        enabled: Boolean(p.enabled),
-        time: (typeof p.time === 'string' && /^\d{2}:\d{2}$/.test(p.time)) ? p.time : '08:00',
+        enabled: Boolean(p && p.enabled),
+        time: (p && typeof p.time === 'string' && /^\d{2}:\d{2}$/.test(p.time)) ? p.time : '08:00'
       };
     } catch (e) {
       return { enabled: false, time: '08:00' };
     }
   }
 
-  function loadPrayerReminders() {
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(PRAYER_REM_KEY) || '{}') || {}; } catch (e) {}
-    const out = {};
-    for (const h of DEFAULT_PRAYERS) {
-      const cur = saved[h.id] || {};
+  function loadAgpeyaPrefs() {
+    var out = {};
+    var saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(AGPEYA_REM_KEY) || '{}') || {};
+    } catch (e) {
+      saved = {};
+    }
+    for (var i = 0; i < HOURS_DEF.length; i++) {
+      var h = HOURS_DEF[i];
+      var e = saved[h.id];
       out[h.id] = {
-        enabled: Boolean(cur.enabled),
-        time: (typeof cur.time === 'string' && /^\d{2}:\d{2}$/.test(cur.time)) ? cur.time : h.defaultTime,
+        enabled: Boolean(e && e.enabled),
+        time: (e && typeof e.time === 'string' && /^\d{2}:\d{2}$/.test(e.time)) ? e.time : h.defTime
       };
     }
     return out;
   }
 
-  function savePrayerReminders(map) {
-    try { localStorage.setItem(PRAYER_REM_KEY, JSON.stringify(map)); } catch (e) {}
+  function saveAgpeyaPrefs(prefs) {
+    try { localStorage.setItem(AGPEYA_REM_KEY, JSON.stringify(prefs)); } catch (e) {}
   }
 
-  function getUserSeed() {
-    try {
-      const s = localStorage.getItem(SEED_KEY);
-      if (s && /^\d+$/.test(s)) return Number(s);
-    } catch (e) {}
-    return 123456789;
-  }
-
-  function countEnabledPrayers(map) {
-    return Object.values(map || loadPrayerReminders()).filter(x => x && x.enabled).length;
-  }
-
-  let cachedSub = null;
-
-  async function ensurePushSubscription(askPermission) {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-      return { ok: false, reason: 'unsupported' };
+  function countEnabledAgpeya(prefs) {
+    var c = 0;
+    for (var i = 0; i < HOURS_DEF.length; i++) {
+      if (prefs[HOURS_DEF[i].id] && prefs[HOURS_DEF[i].id].enabled) c++;
     }
-    if (isIosNotStandalone()) {
-      return { ok: false, reason: 'ios-browser' };
+    return c;
+  }
+
+  function getTzMinutes() {
+    return -new Date().getTimezoneOffset();
+  }
+
+  function fmtTzLabel(mins) {
+    var sign = mins >= 0 ? '+' : '-';
+    var abs = Math.abs(mins);
+    var hh = Math.floor(abs / 60);
+    var mm = abs % 60;
+    return 'UTC' + sign + hh + (mm ? (':' + (mm < 10 ? '0' + mm : mm)) : '');
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    var s = String(base64String || '').replace(/-/g, '+').replace(/_/g, '/');
+    var pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
+    var raw = atob(s + pad);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function uint8ToB64u(buf) {
+    if (!buf) return '';
+    var bytes = new Uint8Array(buf);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fetchWithTimeout(url, opts, ms) {
+    opts = opts || {};
+    if (typeof AbortController === 'undefined') return fetch(url, opts);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 8000);
+    opts.signal = ctrl.signal;
+    return fetch(url, opts).finally(function () { clearTimeout(timer); });
+  }
+
+  function getVapidPublicKey() {
+    if (cachedVapidKey) return Promise.resolve(cachedVapidKey);
+    return fetchWithTimeout(WORKER_URL + '/vapid-public-key', { cache: 'no-store' }, 5000)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.ok && d.publicKey) {
+          cachedVapidKey = d.publicKey;
+          try { localStorage.setItem(LAST_VAPID_KEY, d.publicKey); } catch (e) {}
+          return cachedVapidKey;
+        }
+        throw new Error('no-key');
+      })
+      .catch(function () {
+        var stored = '';
+        try { stored = localStorage.getItem(LAST_VAPID_KEY) || ''; } catch (e) {}
+        cachedVapidKey = stored || DEFAULT_VAPID_PUBLIC_KEY;
+        return cachedVapidKey;
+      });
+  }
+
+  function isPushSupported() {
+    return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  }
+
+  function ensurePushSubscription(askPermission) {
+    if (isInAppBrowser()) {
+      if (askPermission) showToast(getInAppHelpMessage());
+      return Promise.resolve(null);
+    }
+    if (isIosBrowserNotStandalone()) {
+      if (askPermission) showToast('📲 على الآيفون: اضغط مشاركة ← إضافة للشاشة الرئيسية ثم افتح التطبيق وفعّل الإشعارات.');
+      return Promise.resolve(null);
+    }
+    if (!isPushSupported()) {
+      if (askPermission) showToast('⚠️ هذا المتصفح لا يدعم الإشعارات السحابية.');
+      return Promise.resolve(null);
     }
     if (Notification.permission === 'denied') {
-      return { ok: false, reason: 'denied' };
-    }
-    if (Notification.permission !== 'granted') {
-      if (!askPermission) return { ok: false, reason: 'no-permission' };
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') return { ok: false, reason: 'denied' };
+      if (askPermission) showToast(getDeniedHelpMessage());
+      return Promise.resolve(null);
     }
 
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    var permPromise = Notification.permission === 'granted'
+      ? Promise.resolve('granted')
+      : (askPermission ? Notification.requestPermission() : Promise.resolve('default'));
+
+    return permPromise.then(function (perm) {
+      if (perm !== 'granted') {
+        if (askPermission && perm === 'denied') showToast(getDeniedHelpMessage());
+        else if (askPermission) showToast('لم يتم منح إذن الإشعارات');
+        return null;
+      }
+      return Promise.all([navigator.serviceWorker.ready, getVapidPublicKey()]).then(function (res) {
+        var reg = res[0];
+        var pubKey = res[1];
+        if (!reg || !reg.pushManager || !pubKey) return null;
+
+        return reg.pushManager.getSubscription().then(function (existing) {
+          if (existing) {
+            var curKey = '';
+            try {
+              if (existing.options && existing.options.applicationServerKey) {
+                curKey = uint8ToB64u(existing.options.applicationServerKey);
+              }
+            } catch (e) {}
+            if (!curKey || curKey === pubKey) return existing;
+            return existing.unsubscribe().catch(function () {}).then(function () {
+              return reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(pubKey)
+              });
+            });
+          }
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(pubKey)
+          });
+        });
       });
-    }
-    cachedSub = sub;
-    return { ok: true, subscription: sub };
+    }).catch(function () {
+      return null;
+    });
   }
 
-  async function syncWithServer(opts) {
+  function buildSyncSignature(endpoint, votd, prayers, tz, seed) {
+    var activeHrs = [];
+    for (var i = 0; i < HOURS_DEF.length; i++) {
+      var id = HOURS_DEF[i].id;
+      var h = prayers[id];
+      if (h && h.enabled) activeHrs.push(id + '@' + h.time);
+    }
+    return [
+      CHURCH_ID,
+      endpoint || '',
+      tz,
+      seed,
+      votd.enabled ? ('v:' + votd.time) : 'v:off',
+      activeHrs.join(',')
+    ].join('|');
+  }
+
+  function setCardStatus(text, kind) {
+    statusText = text || '';
+    statusKind = kind || '';
+    var el = document.getElementById('agp-rem-status');
+    if (el) {
+      el.textContent = statusText;
+      el.className = 'agp-rem-status' + (statusKind ? (' is-' + statusKind) : '');
+    }
+  }
+
+  function doSyncToWorker(opts) {
     opts = opts || {};
-    const votd = opts.votd || loadVotdPrefs();
-    const prayers = opts.prayers || loadPrayerReminders();
-    const anyEnabled = votd.enabled || countEnabledPrayers(prayers) > 0;
+    var votd = opts.votdOverride || loadVotdPrefs();
+    var prayers = loadAgpeyaPrefs();
+    var hasAny = Boolean(votd.enabled || countEnabledAgpeya(prayers) > 0);
+    var tz = getTzMinutes();
+    var seed = getUserSeed();
 
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return { ok: false, reason: 'unsupported' };
-    if (navigator.onLine === false) return { ok: false, reason: 'offline' };
-
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      if (!anyEnabled) {
-        const existing = await reg.pushManager.getSubscription();
-        if (existing) {
-          await fetch(WORKER_URL + '/unsubscribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ endpoint: existing.endpoint }),
-          }).catch(() => {});
-          await existing.unsubscribe().catch(() => {});
-          cachedSub = null;
-        }
-        return { ok: true, removed: true };
-      }
-
-      const res = await ensurePushSubscription(Boolean(opts.askPermission));
-      if (!res.ok) return res;
-
-      const payload = {
-        subscription: res.subscription.toJSON(),
-        church: detectChurchId(),
-        seed: getUserSeed(),
-        tzMinutes: -new Date().getTimezoneOffset(),
-        votdEnabled: Boolean(votd.enabled),
-        votdTime: votd.time || '08:00',
-        prayerHours: prayers,
+    if (!hasAny) {
+      var lastEp = '';
+      try { lastEp = localStorage.getItem(LAST_ENDPOINT_KEY) || ''; } catch (e) {}
+      var clearLocal = function () {
+        try {
+          localStorage.removeItem(LAST_ENDPOINT_KEY);
+          localStorage.removeItem(LAST_SYNC_SIG_KEY);
+        } catch (e) {}
       };
 
-      const resp = await fetch(WORKER_URL + '/subscribe', {
+      var epPromise = lastEp
+        ? Promise.resolve(lastEp)
+        : (isPushSupported()
+          ? navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { return s ? s.endpoint : ''; }).catch(function () { return ''; })
+          : Promise.resolve(''));
+
+      return epPromise.then(function (ep) {
+        if (!ep || navigator.onLine === false) {
+          clearLocal();
+          return { ok: true, removed: true };
+        }
+        return fetchWithTimeout(WORKER_URL + '/unsubscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: ep })
+        }, 7000).then(function () {
+          clearLocal();
+          setCardStatus('تم إيقاف الإشعارات السحابية', '');
+          return { ok: true, removed: true };
+        }).catch(function () {
+          return { ok: false };
+        });
+      });
+    }
+
+    if (navigator.onLine === false) {
+      setCardStatus('⚠️ لا يوجد اتصال — ستتم المزامنة تلقائياً عند عودة الإنترنت', 'warn');
+      return Promise.resolve({ ok: false, offline: true });
+    }
+
+    return ensurePushSubscription(Boolean(opts.askPermission)).then(function (sub) {
+      if (!sub || !sub.endpoint) {
+        if (opts.askPermission) setCardStatus('⚠️ فعّل إذن الإشعارات لحفظ المواعيد على السيرفر', 'warn');
+        return { ok: false, reason: 'no-sub' };
+      }
+
+      var sig = buildSyncSignature(sub.endpoint, votd, prayers, tz, seed);
+      var prevSig = '';
+      try { prevSig = localStorage.getItem(LAST_SYNC_SIG_KEY) || ''; } catch (e) {}
+      if (!opts.force && prevSig === sig) {
+        setCardStatus('☁️ متصل بالسحابة (' + fmtTzLabel(tz) + ') — تصلك المواعيد حتى والتطبيق مغلق', 'ok');
+        return { ok: true, skipped: true };
+      }
+
+      var subJson = (typeof sub.toJSON === 'function') ? sub.toJSON() : {
+        endpoint: sub.endpoint,
+        keys: {
+          p256dh: uint8ToB64u(sub.getKey && sub.getKey('p256dh')),
+          auth: uint8ToB64u(sub.getKey && sub.getKey('auth'))
+        }
+      };
+
+      var payload = {
+        subscription: subJson,
+        church: CHURCH_ID,
+        seed: seed,
+        tzMinutes: tz,
+        votdEnabled: Boolean(votd.enabled),
+        votdTime: votd.time || '08:00',
+        prayerHours: prayers
+      };
+
+      return fetchWithTimeout(WORKER_URL + '/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(payload)
+      }, 9000).then(function (r) {
+        return r.json().then(function (d) { return { status: r.status, ok: r.ok, data: d }; });
+      }).then(function (res) {
+        if (res.ok && res.data && res.data.ok) {
+          try {
+            localStorage.setItem(LAST_ENDPOINT_KEY, sub.endpoint);
+            localStorage.setItem(LAST_SYNC_SIG_KEY, sig);
+          } catch (e) {}
+          setCardStatus('☁️ تم الحفظ والمزامنة (' + fmtTzLabel(tz) + ') — تصلك المواعيد والتطبيق مغلق', 'ok');
+          return res.data;
+        }
+        setCardStatus('⚠️ تعذر الحفظ على السيرفر (كود ' + res.status + ')', 'warn');
+        return { ok: false, status: res.status };
+      }).catch(function () {
+        setCardStatus('⚠️ تعذر الاتصال بالسيرفر الآن — حاول مرة أخرى', 'warn');
+        return { ok: false, network: true };
       });
-      if (!resp.ok) return { ok: false, reason: 'server-' + resp.status };
-      const data = await resp.json();
-      return { ok: Boolean(data && data.ok), data };
-    } catch (e) {
-      return { ok: false, reason: 'network' };
-    }
+    });
   }
 
-  async function sendTestPush(kind) {
-    if (isIosNotStandalone()) {
-      showMsg('📲 على الآيفون: أضف التطبيق للشاشة الرئيسية أولاً لتشغيل الإشعارات');
-      return false;
+  function syncToWorker(opts) {
+    if (syncInFlight) {
+      syncQueuedOpts = opts || {};
+      return Promise.resolve({ ok: true, queued: true });
     }
+    syncInFlight = true;
+    return doSyncToWorker(opts).finally(function () {
+      syncInFlight = false;
+      if (syncQueuedOpts) {
+        var next = syncQueuedOpts;
+        syncQueuedOpts = null;
+        syncToWorker(next);
+      }
+    });
+  }
+
+  function syncFromVotd(prefs) {
+    var clean = {
+      enabled: Boolean(prefs && prefs.enabled),
+      time: (prefs && typeof prefs.time === 'string' && /^\d{2}:\d{2}$/.test(prefs.time)) ? prefs.time : '08:00'
+    };
+    return syncToWorker({ askPermission: clean.enabled, votdOverride: clean, force: false });
+  }
+
+  function sendTestPush(kind) {
+    kind = kind === 'prayer' ? 'prayer' : 'votd';
     if (navigator.onLine === false) {
-      showMsg('⚠️ يلزم اتصال بالإنترنت لتجربة الإشعار السحابي');
-      return false;
+      if (kind === 'prayer') showToast('🟡 أنت غير متصل بالإنترنت — يتطلب اختبار السيرفر اتصالاً بالشبكة');
+      return Promise.resolve(false);
     }
-    const res = await ensurePushSubscription(true);
-    if (!res.ok) {
-      if (res.reason === 'denied') showMsg('⚠️ الإشعارات محظورة من إعدادات المتصفح');
-      else showMsg('⚠️ فعّل إذن الإشعارات أولاً');
-      return false;
-    }
-    try {
-      const resp = await fetch(WORKER_URL + '/test', {
+
+    return ensurePushSubscription(true).then(function (sub) {
+      if (!sub || !sub.endpoint) return false;
+
+      var subJson = (typeof sub.toJSON === 'function') ? sub.toJSON() : {
+        endpoint: sub.endpoint,
+        keys: {
+          p256dh: uint8ToB64u(sub.getKey && sub.getKey('p256dh')),
+          auth: uint8ToB64u(sub.getKey && sub.getKey('auth'))
+        }
+      };
+
+      return fetchWithTimeout(WORKER_URL + '/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          subscription: res.subscription.toJSON(),
+          subscription: subJson,
+          church: CHURCH_ID,
+          kind: kind,
           seed: getUserSeed(),
-          tzMinutes: -new Date().getTimezoneOffset(),
-          kind: kind || 'votd',
-        }),
+          tzMinutes: getTzMinutes()
+        })
+      }, 10000).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (r.ok && d && d.ok) {
+            if (kind === 'prayer') {
+              showToast('☁️ تم إرسال إشعار سحابي حقيقي لمنبّه الأجبية (كود ' + (d.status || 201) + ')');
+              setCardStatus('✅ نجح الإرسال السحابي التجريبي (' + (d.provider || 'push') + ' ' + (d.status || 201) + ')', 'ok');
+            } else {
+              showToast('☁️ تم إرسال إشعار آيتك اليوم من السيرفر بنجاح!');
+            }
+            return true;
+          }
+          var errCode = (d && d.status) || r.status;
+          if (kind === 'prayer') {
+            showToast('⚠️ تعذر الإرسال من السيرفر (كود ' + errCode + ')');
+            setCardStatus('⚠️ تعذر الإرسال التجريبي (كود ' + errCode + ')', 'warn');
+          }
+          return false;
+        });
+      }).catch(function () {
+        if (kind === 'prayer') {
+          showToast('⚠️ تأخر الاتصال بسيرفر الإشعارات — حاول مرة أخرى');
+          setCardStatus('⚠️ تأخر الاتصال بسيرفر الإشعارات', 'warn');
+        }
+        return false;
       });
-      const data = await resp.json().catch(() => ({}));
-      if (resp.ok && data.ok) {
-        showMsg('🔔 تم إرسال إشعار سحابي حقيقي لجهازك!');
-        return true;
+    });
+  }
+
+  /* =========================================================
+     واجهة «منبّه مواعيد صلوات الأجبية» داخل صفحة #/agpeya
+     ========================================================= */
+  function injectStyles() {
+    if (document.getElementById('agp-rem-style')) return;
+    var st = document.createElement('style');
+    st.id = 'agp-rem-style';
+    st.textContent = [
+      '#agp-reminder-card{margin:0 0 12px;border-radius:16px;background:var(--mc-card,#fff);color:var(--mc-ink,#24141a);border:1.5px solid var(--mc-gold,#c6972c);box-shadow:var(--mc-shadow,0 2px 12px rgba(42,16,24,.06));overflow:hidden;direction:rtl;font-family:inherit;box-sizing:border-box}',
+      '#agp-reminder-card *{box-sizing:border-box}',
+      '.agp-rem-hdr{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:transparent;border:0;color:inherit;font-family:inherit;cursor:pointer;text-align:right}',
+      '.agp-rem-hdr:hover{background:var(--mc-gold-soft,rgba(198,151,44,.12))}',
+      '.agp-rem-hl{display:flex;align-items:center;gap:10px;min-width:0}',
+      '.agp-rem-ic{width:38px;height:38px;border-radius:11px;background:var(--mc-gold-soft,rgba(198,151,44,.15));border:1px solid rgba(198,151,44,.4);display:inline-flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}',
+      '.agp-rem-ht b{display:block;font-size:14px;font-weight:800;line-height:1.25}',
+      '.agp-rem-ht small{display:block;font-size:11.5px;color:var(--mc-muted,#6e5a60);margin-top:2px;line-height:1.3}',
+      '.agp-rem-chev{font-size:13px;font-weight:800;opacity:.75;flex-shrink:0}',
+      '.agp-rem-body{padding:0 14px 14px;border-top:1px solid var(--mc-line,rgba(138,102,42,.16))}',
+      '.agp-rem-note{margin:10px 0;padding:8px 11px;border-radius:11px;background:rgba(229,193,88,.16);border:1px solid rgba(198,151,44,.5);font-size:12px;line-height:1.5;font-weight:700}',
+      '.agp-rem-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}',
+      '@media (max-width:600px){.agp-rem-list{grid-template-columns:1fr}}',
+      '.agp-rem-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--mc-line,rgba(138,102,42,.2));background:var(--mc-card-alt,#fdfbf6)}',
+      '.agp-rem-row.is-on{border-color:var(--mc-gold,#c6972c);background:var(--mc-gold-soft,rgba(198,151,44,.12))}',
+      '.agp-rem-lbl{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;min-width:0;flex:1}',
+      '.agp-rem-lbl input[type="checkbox"]{width:18px;height:18px;accent-color:#4a0f1f;cursor:pointer;flex-shrink:0}',
+      '.agp-rem-time{border:1.5px solid var(--mc-gold,#c6972c);border-radius:999px;padding:4px 9px;background:var(--mc-card,#fff);color:var(--mc-ink,#24141a);font-family:inherit;font-size:12px;font-weight:700;flex-shrink:0}',
+      '.agp-rem-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}',
+      '.agp-rem-btn-save{background:linear-gradient(135deg,#4a0f1f,#6e1830);color:#ffe8a3;border:1.5px solid #e5c158;border-radius:999px;padding:7px 14px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}',
+      '.agp-rem-btn-test{background:var(--mc-gold-soft,rgba(198,151,44,.15));color:var(--mc-ink,#24141a);border:1.5px solid var(--mc-gold,#c6972c);border-radius:999px;padding:7px 13px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}',
+      '.agp-rem-status{margin-top:9px;font-size:11.5px;color:var(--mc-muted,#6e5a60);line-height:1.45;font-weight:600}',
+      '.agp-rem-status.is-ok{color:#166135}',
+      '[data-theme="dark"] .agp-rem-status.is-ok{color:#8ce8b2}',
+      '.agp-rem-status.is-warn{color:#9a3412}',
+      '[data-theme="dark"] .agp-rem-status.is-warn{color:#fdba74}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function isAgpeyaMainRoute() {
+    var h = (location.hash || '').toLowerCase().replace(/\?.*$/, '');
+    return h === '#/agpeya' || h === '#/agpeya/' || h === '#agpeya';
+  }
+
+  function buildHintHtml() {
+    if (isInAppBrowser()) return '<div class="agp-rem-note">' + getInAppHelpMessage() + '</div>';
+    if (isIosBrowserNotStandalone()) return '<div class="agp-rem-note">📱 لمستخدمي الآيفون: اضغط زر المشاركة (Share) ← «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من الأيقونة لتفعيل إشعارات الأجبية.</div>';
+    if (('Notification' in window) && Notification.permission === 'denied') {
+      return '<div class="agp-rem-note">' + getDeniedHelpMessage() + '</div>';
+    }
+    return '';
+  }
+
+  function renderAgpeyaCard(force) {
+    var viewEl = document.getElementById('view');
+    if (!viewEl) return;
+    var existing = document.getElementById('agp-reminder-card');
+
+    if (!isAgpeyaMainRoute()) {
+      if (existing) existing.remove();
+      return;
+    }
+    var autoFocusRem = false;
+    if (window._openAgpeyaRemCard) {
+      window._openAgpeyaRemCard = false;
+      cardExpanded = true;
+      autoFocusRem = true;
+      force = true;
+    }
+
+    var prefs = loadAgpeyaPrefs();
+    var enabledCnt = countEnabledAgpeya(prefs);
+    var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    var sig = [
+      cardExpanded ? 1 : 0,
+      enabledCnt,
+      perm,
+      statusText,
+      statusKind,
+      HOURS_DEF.map(function (h) { return (prefs[h.id].enabled ? '1' : '0') + prefs[h.id].time; }).join(',')
+    ].join('|');
+
+    if (existing && !force && existing.getAttribute('data-agp-sig') === sig) return;
+
+    injectStyles();
+    if (!existing) {
+      existing = document.createElement('section');
+      existing.id = 'agp-reminder-card';
+      existing.setAttribute('aria-label', 'منبّه مواعيد صلوات الأجبية');
+      var hero = viewEl.querySelector('.mc-hero');
+      if (hero && hero.nextSibling) {
+        viewEl.insertBefore(existing, hero.nextSibling);
+      } else if (hero) {
+        viewEl.appendChild(existing);
+      } else {
+        viewEl.insertBefore(existing, viewEl.firstChild);
       }
-      showMsg('⚠️ تعذر الإرسال من السيرفر — تأكد من تفعيل Worker الإشعارات');
-      return false;
-    } catch (e) {
-      showMsg('⚠️ تعذر الاتصال بسيرفر الإشعارات');
-      return false;
+    }
+
+    existing.setAttribute('data-agp-sig', sig);
+    existing.textContent = '';
+
+    var hdr = document.createElement('button');
+    hdr.type = 'button';
+    hdr.className = 'agp-rem-hdr';
+    var subMsg = enabledCnt > 0
+      ? ('مفعّل: ' + enabledCnt + ' ' + (enabledCnt === 1 ? 'صلاة' : (enabledCnt === 2 ? 'صلاتان' : 'صلوات')) + ' • تصلك حتى والتطبيق مغلق (' + fmtTzLabel(getTzMinutes()) + ')')
+      : 'اضغط لضبط إشعارات يومية لمواعيد صلواتك';
+    hdr.innerHTML = '<div class="agp-rem-hl">'
+      + '<span class="agp-rem-ic">' + (enabledCnt > 0 ? '🔔' : '⏰') + '</span>'
+      + '<div class="agp-rem-ht"><b>منبّه مواعيد صلوات الأجبية</b><small>' + subMsg + '</small></div>'
+      + '</div>'
+      + '<span class="agp-rem-chev">' + (cardExpanded ? '▴' : '▾') + '</span>';
+    hdr.addEventListener('click', function () {
+      cardExpanded = !cardExpanded;
+      renderAgpeyaCard(true);
+    });
+    existing.appendChild(hdr);
+
+    if (!cardExpanded) return;
+
+    var body = document.createElement('div');
+    body.className = 'agp-rem-body';
+
+    var hintHtml = buildHintHtml();
+    if (hintHtml) {
+      var noteWrap = document.createElement('div');
+      noteWrap.innerHTML = hintHtml;
+      body.appendChild(noteWrap.firstChild);
+    }
+
+    var list = document.createElement('div');
+    list.className = 'agp-rem-list';
+
+    HOURS_DEF.forEach(function (h) {
+      var cur = prefs[h.id];
+      var row = document.createElement('div');
+      row.className = 'agp-rem-row' + (cur.enabled ? ' is-on' : '');
+
+      var lbl = document.createElement('label');
+      lbl.className = 'agp-rem-lbl';
+      var chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = Boolean(cur.enabled);
+      var span = document.createElement('span');
+      span.textContent = h.name;
+      lbl.appendChild(chk);
+      lbl.appendChild(span);
+
+      var tInp = document.createElement('input');
+      tInp.type = 'time';
+      tInp.className = 'agp-rem-time';
+      tInp.value = cur.time;
+      tInp.title = 'وقت التذكير لـ ' + h.name;
+
+      chk.addEventListener('change', function () {
+        var np = loadAgpeyaPrefs();
+        np[h.id].enabled = chk.checked;
+        np[h.id].time = tInp.value || h.defTime;
+        saveAgpeyaPrefs(np);
+        renderAgpeyaCard(true);
+        syncToWorker({ askPermission: chk.checked, force: true }).then(function (r) {
+          if (chk.checked && r && r.ok) showToast('🔔 تم تفعيل منبّه ' + h.name + ' الساعة ' + np[h.id].time);
+          else if (!chk.checked) showToast('تم إيقاف منبّه ' + h.name);
+        });
+      });
+
+      tInp.addEventListener('change', function () {
+        var np = loadAgpeyaPrefs();
+        np[h.id].time = tInp.value || h.defTime;
+        saveAgpeyaPrefs(np);
+        if (np[h.id].enabled) {
+          syncToWorker({ askPermission: false, force: true }).then(function (r) {
+            if (r && r.ok) showToast('⏰ تم تحديث موعد ' + h.name + ': ' + np[h.id].time);
+          });
+        }
+      });
+
+      row.appendChild(lbl);
+      row.appendChild(tInp);
+      list.appendChild(row);
+    });
+
+    body.appendChild(list);
+
+    var actions = document.createElement('div');
+    actions.className = 'agp-rem-actions';
+
+    var saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'agp-rem-btn-save';
+    saveBtn.textContent = '💾 حفظ ومزامنة المواعيد';
+    saveBtn.addEventListener('click', function () {
+      saveBtn.disabled = true;
+      saveBtn.textContent = '⏳ جاري المزامنة...';
+      syncToWorker({ askPermission: true, force: true }).then(function (r) {
+        if (r && r.ok) showToast('✅ تم حفظ ومزامنة مواعيد الأجبية بنجاح');
+      }).finally(function () {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '💾 حفظ ومزامنة المواعيد';
+      });
+    });
+
+    var testBtn = document.createElement('button');
+    testBtn.type = 'button';
+    testBtn.className = 'agp-rem-btn-test';
+    testBtn.textContent = '🔔 جرّب الإشعار الآن';
+    testBtn.addEventListener('click', function () {
+      testBtn.disabled = true;
+      testBtn.textContent = '⏳ جاري الإرسال...';
+      sendTestPush('prayer').finally(function () {
+        testBtn.disabled = false;
+        testBtn.textContent = '🔔 جرّب الإشعار الآن';
+      });
+    });
+
+    actions.appendChild(saveBtn);
+    actions.appendChild(testBtn);
+    body.appendChild(actions);
+
+    var statusEl = document.createElement('div');
+    statusEl.id = 'agp-rem-status';
+    statusEl.className = 'agp-rem-status' + (statusKind ? (' is-' + statusKind) : '');
+    statusEl.textContent = statusText || ('توقيت جهازك المكتشف: ' + fmtTzLabel(getTzMinutes()) + ' — الإشعارات تصلك عبر السيرفر حتى لو التطبيق مغلق.');
+    body.appendChild(statusEl);
+
+    existing.appendChild(body);
+    if (autoFocusRem && existing.scrollIntoView) {
+      setTimeout(function () { existing.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
     }
   }
 
-  /* ---------------- واجهة منبّه صلوات الأجبية داخل صفحة الأجبية الرئيسية ---------------- */
-  let panelOpen = false;
+  function scheduleRender() {
+    if (refreshScheduled) return;
+    refreshScheduled = true;
+    setTimeout(function () {
+      refreshScheduled = false;
+      renderAgpeyaCard(false);
+    }, 80);
+  }
 
-  function renderAgpeyaReminderCard() {
-    const hash = (location.hash || '').replace(/\?.*$/, '');
-    if (hash !== '#/agpeya' && hash !== '#/agpeya/') return;
-    const view = document.getElementById('view');
-    if (!view) return;
-    if (document.getElementById('agp-rem-card')) return;
+  function init() {
+    scheduleRender();
 
-    const prayers = loadPrayerReminders();
-    const activeCount = countEnabledPrayers(prayers);
-
-    const card = document.createElement('section');
-    card.id = 'agp-rem-card';
-    card.className = 'card';
-    card.style.cssText = 'margin:12px 0;border:1.5px solid var(--mc-gold, #d4af37);direction:rtl';
-
-    const draw = () => {
-      const cur = loadPrayerReminders();
-      const cnt = countEnabledPrayers(cur);
-      const iosNote = isIosNotStandalone()
-        ? '<div class="muted" style="font-size:12px;margin-top:8px">📲 لمستخدمي الآيفون: أضف التطبيق للشاشة الرئيسية (مشاركة ← إضافة للشاشة الرئيسية) ثم فعّل الإشعارات.</div>'
-        : '';
-
-      card.innerHTML = `
-        <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div>
-            <b>🔔 منبّه مواعيد صلوات الأجبية</b>
-            <div class="muted" style="font-size:12.5px;margin-top:2px">${cnt > 0 ? ('مفعّل لـ ' + cnt + ' صلوات — يصلك الإشعار حتى لو التطبيق مغلق') : 'اضبط مواعيد صلواتك ليصلك تنبيه في وقتها حتى لو التطبيق مغلق'}</div>
-          </div>
-          <button type="button" class="btn ${cnt > 0 ? 'gold' : 'ghost'} sm" id="agp-rem-toggle">${panelOpen ? '▴ إخفاء الإعدادات' : (cnt > 0 ? '⚙ تعديل المواعيد (' + cnt + ')' : '🔔 ضبط المنبّه')}</button>
-        </div>
-        ${panelOpen ? `
-          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--mc-line, rgba(212,175,55,.25))">
-            <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">
-              <button type="button" class="btn ghost sm" id="agp-rem-basic">🌅 باكر والنوم فقط</button>
-              <button type="button" class="btn ghost sm" id="agp-rem-all">✅ تفعيل السبع صلوات</button>
-              <button type="button" class="btn ghost sm" id="agp-rem-off">🔕 إيقاف الكل</button>
-            </div>
-            <div style="display:grid;gap:8px">
-              ${DEFAULT_PRAYERS.map(h => {
-                const st = cur[h.id];
-                return `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--mc-card-alt, rgba(212,175,55,.07));border:1px solid var(--mc-line, rgba(212,175,55,.2))">
-                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px">
-                    <input type="checkbox" class="agp-rem-chk" data-id="${h.id}" ${st.enabled ? 'checked' : ''} style="width:18px;height:18px">
-                    <span>🕯 ${h.name}</span>
-                  </label>
-                  <input type="time" class="agp-rem-time" data-id="${h.id}" value="${st.time}" style="padding:4px 8px;border-radius:8px;border:1px solid var(--mc-gold, #d4af37);font-family:inherit;font-size:13px;font-weight:700">
-                </div>`;
-              }).join('')}
-            </div>
-            <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
-              <button type="button" class="btn gold" id="agp-rem-save" style="flex:1">💾 حفظ وتفعيل الإشعارات</button>
-              <button type="button" class="btn ghost sm" id="agp-rem-test">🔔 جرّب الإشعار الآن</button>
-            </div>
-            ${iosNote}
-          </div>` : ''}
-      `;
-
-      const tog = card.querySelector('#agp-rem-toggle');
-      if (tog) tog.onclick = () => { panelOpen = !panelOpen; draw(); };
-
-      const applyPreset = (ids) => {
-        const next = loadPrayerReminders();
-        for (const h of DEFAULT_PRAYERS) next[h.id].enabled = ids.includes(h.id);
-        savePrayerReminders(next);
-        draw();
-      };
-      const bBasic = card.querySelector('#agp-rem-basic');
-      if (bBasic) bBasic.onclick = () => applyPreset(['prime', 'compline']);
-      const bAll = card.querySelector('#agp-rem-all');
-      if (bAll) bAll.onclick = () => applyPreset(DEFAULT_PRAYERS.map(h => h.id));
-      const bOff = card.querySelector('#agp-rem-off');
-      if (bOff) bOff.onclick = async () => {
-        applyPreset([]);
-        await syncWithServer({ prayers: loadPrayerReminders(), askPermission: false });
-        showMsg('🔕 تم إيقاف منبّه مواعيد الأجبية');
-      };
-
-      const bSave = card.querySelector('#agp-rem-save');
-      if (bSave) bSave.onclick = async () => {
-        const next = loadPrayerReminders();
-        card.querySelectorAll('.agp-rem-chk').forEach(c => {
-          if (next[c.dataset.id]) next[c.dataset.id].enabled = c.checked;
-        });
-        card.querySelectorAll('.agp-rem-time').forEach(inp => {
-          if (next[inp.dataset.id] && inp.value) next[inp.dataset.id].time = inp.value;
-        });
-        savePrayerReminders(next);
-        const enCnt = countEnabledPrayers(next);
-        bSave.disabled = true;
-        bSave.textContent = '⏳ جاري الحفظ...';
-        const res = await syncWithServer({ prayers: next, askPermission: enCnt > 0 });
-        bSave.disabled = false;
-        if (res.ok) {
-          showMsg(enCnt > 0 ? ('✅ تم حفظ وتفعيل منبّه ' + enCnt + ' صلوات بنجاح') : '🔕 تم إيقاف المنبّه');
-          panelOpen = false;
-          draw();
-        } else if (res.reason === 'ios-browser') {
-          showMsg('📲 على الآيفون: أضف التطبيق للشاشة الرئيسية أولاً لتشغيل الإشعارات');
-          draw();
-        } else if (res.reason === 'denied') {
-          showMsg('⚠️ الإشعارات محظورة من إعدادات المتصفح — اسمح بها للموقع أولاً');
-          draw();
-        } else {
-          showMsg('⚠️ تم حفظ المواعيد محلياً، وتعذر ربط السيرفر الآن (تأكد من الاتصال)');
-          draw();
+    var viewEl = document.getElementById('view');
+    if (viewEl && 'MutationObserver' in window) {
+      new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var t = mutations[i].target;
+          if (t && t.closest && t.closest('#agp-reminder-card')) continue;
+          scheduleRender();
+          break;
         }
-      };
+      }).observe(viewEl, { childList: true, subtree: true });
+    }
 
-      const bTest = card.querySelector('#agp-rem-test');
-      if (bTest) bTest.onclick = () => sendTestPush('prayer');
-    };
+    window.addEventListener('hashchange', scheduleRender);
 
-    draw();
-    const hero = view.querySelector('.mc-hero');
-    if (hero && hero.nextSibling) view.insertBefore(card, hero.nextSibling);
-    else view.insertBefore(card, view.firstChild);
+    // مزامنة صامتة تلقائية عند فتح التطبيق أو عودة الإنترنت إذا كان لدى المستخدم تذكيرات مفعلة وإذن ممنوح
+    setTimeout(function () {
+      if (!isPushSupported() || Notification.permission !== 'granted') return;
+      var votd = loadVotdPrefs();
+      var prayers = loadAgpeyaPrefs();
+      if (votd.enabled || countEnabledAgpeya(prayers) > 0) {
+        syncToWorker({ askPermission: false, force: false });
+      }
+    }, 2200);
+
+    window.addEventListener('online', function () {
+      if (!isPushSupported() || Notification.permission !== 'granted') return;
+      var votd = loadVotdPrefs();
+      var prayers = loadAgpeyaPrefs();
+      if (votd.enabled || countEnabledAgpeya(prayers) > 0) {
+        syncToWorker({ askPermission: false, force: false });
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        var d = ev && ev.data;
+        if (d && d.type === 'NAVIGATE_HASH' && typeof d.hash === 'string' && d.hash.charAt(0) === '#') {
+          location.hash = d.hash;
+        }
+      });
+    }
   }
 
   window.ChurchPush = {
-    sync: (opts) => syncWithServer(opts),
-    syncFromVotd: (prefs) => syncWithServer({ votd: prefs, askPermission: Boolean(prefs && prefs.enabled) }),
-    sendTestPush,
-    isSubscribed: () => Boolean(cachedSub) || (typeof Notification !== 'undefined' && Notification.permission === 'granted'),
+    syncFromVotd: syncFromVotd,
+    syncToWorker: syncToWorker,
+    sendTestPush: sendTestPush,
+    isInAppBrowser: isInAppBrowser,
+    isIosBrowserNotStandalone: isIosBrowserNotStandalone,
+    getInAppHelpMessage: getInAppHelpMessage,
+    getDeniedHelpMessage: getDeniedHelpMessage
   };
 
-  function scheduleInject() {
-    setTimeout(renderAgpeyaReminderCard, 60);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
-
-  window.addEventListener('hashchange', scheduleInject);
-  window.addEventListener('load', () => {
-    scheduleInject();
-    // Silent background re-sync on app open if user already enabled any reminder
-    const votd = loadVotdPrefs();
-    if (votd.enabled || countEnabledPrayers() > 0) {
-      setTimeout(() => syncWithServer({ askPermission: false }), 2500);
-    }
-    const viewEl = document.getElementById('view');
-    if (viewEl && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(() => {
-        if (!document.getElementById('agp-rem-card')) scheduleInject();
-      }).observe(viewEl, { childList: true });
-    }
-  });
 })();

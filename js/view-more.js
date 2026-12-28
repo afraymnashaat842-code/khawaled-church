@@ -203,31 +203,69 @@ Actions.rmnote = (t) => { const n = store.get('notes', []); n.splice(+t.dataset.
 Actions.delnote = (t) => { const n = store.get('notes', []); n[+t.dataset.i].done = !n[+t.dataset.i].done; store.set('notes', n); route(); };
 
 /* ---------------- 9. الإعدادات ---------------- */
-Views.settings = () => ({
-  title: 'الإعدادات',
-  html: `
-    <div class="card"><h3 style="margin-top:0">المظهر والخط</h3><div class="row">
-      ${[['light', '☀ فاتح'], ['sepia', '📜 ورقي مريح'], ['dark', '🌙 داكن']].map(([k, n]) => `<button class="btn ${settings.theme === k ? 'gold' : 'ghost'}" data-action="theme" data-v="${k}">${n}</button>`).join('')}</div>
-      <h3>حجم الخط: <span id="fsv">${settings.fs}</span>px</h3><input type="range" id="fsr" min="14" max="34" step="1" value="${settings.fs}" style="width:260px">
-      <label class="check" style="margin-top:10px"><input type="checkbox" id="tsh" ${settings.tashkeel ? 'checked' : ''}> إظهار التشكيل الكامل في آيات الكتاب المقدس</label></div>
-    <div class="card"><h3 style="margin-top:0">تذكير مواعيد صلوات الأجبية</h3>
-      <label class="check"><input type="checkbox" id="rem" ${settings.reminders ? 'checked' : ''}> أرسل لي إشعاراً عند موعد كل ساعة من الساعات السبع</label>
-      <p class="muted">باكر ٦ص، الثالثة ٩ص، السادسة ١٢م، التاسعة ٣م، الغروب ٥م، النوم ٩م، نصف الليل ١٢ص.</p></div>
-    <div class="card"><h3 style="margin-top:0">النسخ الاحتياطي لبياناتك</h3><div class="row">
-      <button class="btn ghost" data-action="export">⬇ تصدير نسخة احتياطية</button>
-      <label class="btn ghost" style="cursor:pointer">⬆ استيراد نسخة<input type="file" id="imp" accept=".json" hidden></label>
-      <button class="btn ghost" data-action="wipe">🗑 مسح كل البيانات</button></div></div>`,
-  after: () => {
-    $('#fsr').addEventListener('input', (e) => { settings.fs = +e.target.value; $('#fsv').textContent = settings.fs; saveSettings(); });
-    $('#tsh').addEventListener('change', (e) => { settings.tashkeel = e.target.checked; saveSettings(); toast(settings.tashkeel ? 'تم تفعيل التشكيل' : 'تم إخفاء التشكيل'); });
-    $('#rem').addEventListener('change', async (e) => {
-      settings.reminders = e.target.checked; saveSettings();
-      if (e.target.checked && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
-      toast(e.target.checked ? 'تم تفعيل التذكير' : 'تم إيقاف التذكير');
-    });
-    $('#imp').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)); toast('تم الاستيراد بنجاح'); setTimeout(() => location.reload(), 600); } catch (x) { toast('ملف غير صالح'); } }); });
-  },
-});
+function getUnifiedPushSummary() {
+  let votdOn = false, votdTime = '08:00', agpCount = 0;
+  try {
+    const v = JSON.parse(localStorage.getItem('church_votd_notif_v1') || '{}');
+    if (v && v.enabled) { votdOn = true; votdTime = v.time || '08:00'; }
+  } catch (e) {}
+  try {
+    const a = JSON.parse(localStorage.getItem('church_agpeya_reminders_v1') || '{}');
+    if (a && typeof a === 'object') {
+      agpCount = Object.values(a).filter(x => x && x.enabled).length;
+    }
+  } catch (e) {}
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  return { votdOn, votdTime, agpCount, perm };
+}
+
+Views.settings = () => {
+  const ps = getUnifiedPushSummary();
+  const permBadge = ps.perm === 'granted'
+    ? '<span class="badge b-feast">✅ إذن الإشعارات مفعّل</span>'
+    : ps.perm === 'denied'
+      ? '<span class="badge b-strict">⚠️ الإشعارات محظورة من المتصفح</span>'
+      : '<span class="badge b-other">🔔 لم يُطلب الإذن بعد</span>';
+
+  return {
+    title: 'الإعدادات',
+    html: `
+      <div class="card"><h3 style="margin-top:0">المظهر والخط</h3><div class="row">
+        ${[['light', '☀ فاتح'], ['sepia', '📜 ورقي مريح'], ['dark', '🌙 داكن']].map(([k, n]) => `<button class="btn ${settings.theme === k ? 'gold' : 'ghost'}" data-action="theme" data-v="${k}">${n}</button>`).join('')}</div>
+        <h3>حجم الخط: <span id="fsv">${settings.fs}</span>px</h3><input type="range" id="fsr" min="14" max="34" step="1" value="${settings.fs}" style="width:260px">
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="tsh" ${settings.tashkeel ? 'checked' : ''}> إظهار التشكيل الكامل في آيات الكتاب المقدس</label></div>
+      <div class="card"><h3 style="margin-top:0">🔔 الإشعارات السحابية (تعمل والتطبيق مغلق)</h3>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          ${permBadge}
+          <span class="badge b-other">🕯 منبّه الأجبية: ${ps.agpCount > 0 ? `${ps.agpCount} صلوات مفعّلة` : 'غير مفعّل'}</span>
+          <span class="badge b-other">✨ آية اليوم: ${ps.votdOn ? `مفعّلة (${ps.votdTime})` : 'غير مفعّلة'}</span>
+        </div>
+        <p class="muted" style="margin:6px 0 10px">تم توحيد جميع التذكيرات في نظام الإشعارات السحابي لتصلك مواعيد صلوات الأجبية وآية اليوم تلقائياً بتوقيت جهازك.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn gold" data-action="open-agpeya-rem">🕯 ضبط منبّه صلوات الأجبية</button>
+          <a class="btn ghost" href="#/home">✨ ضبط إشعار آية اليوم</a>
+        </div>
+      </div>
+      <div class="card"><h3 style="margin-top:0">النسخ الاحتياطي وتحديثات التطبيق</h3><div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn gold" data-action="check-app-update">🔄 فحص وجود تحديثات</button>
+        <button class="btn ghost" data-action="export">⬇ تصدير نسخة احتياطية</button>
+        <label class="btn ghost" style="cursor:pointer">⬆ استيراد نسخة<input type="file" id="imp" accept=".json" hidden></label>
+        <button class="btn ghost" data-action="wipe">🗑 مسح كل البيانات</button></div></div>`,
+    after: () => {
+      $('#fsr').addEventListener('input', (e) => { settings.fs = +e.target.value; $('#fsv').textContent = settings.fs; saveSettings(); });
+      $('#tsh').addEventListener('change', (e) => { settings.tashkeel = e.target.checked; saveSettings(); toast(settings.tashkeel ? 'تم تفعيل التشكيل' : 'تم إخفاء التشكيل'); });
+      $('#imp').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)); toast('تم الاستيراد بنجاح'); setTimeout(() => location.reload(), 600); } catch (x) { toast('ملف غير صالح'); } }); });
+    },
+  };
+};
+Actions['open-agpeya-rem'] = () => {
+  window._openAgpeyaRemCard = true;
+  location.hash = '#/agpeya';
+};
+Actions['check-app-update'] = () => {
+  if (typeof window.pwaCheckUpdateManual === 'function') window.pwaCheckUpdateManual();
+  else toast('ℹ️ فحص التحديثات يعمل على الرابط المباشر للتطبيق');
+};
 Actions.theme = (t) => { settings.theme = t.dataset.v; saveSettings(); route(); };
 Actions.export = () => {
   const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('cm_')) o[k] = localStorage.getItem(k); }
