@@ -3,11 +3,18 @@
    + اللغة القبطية + المسبحة الروحية + دليل الاعتراف + المتابعة + المفكرة + الإعدادات
    ============================================================ */
 
-/* ---------------- 1. شفيعا الكنيسة والقديسون ---------------- */
+/* ---------------- 1. سير القديسين والشهداء ---------------- */
 Views.saints = () => ({
-  title: 'شفيعا الكنيسة والقديسون',
+  title: 'سير القديسين والشهداء',
   html: `
-    <h2>★ شفيعا كنيستنا — بخوالد القارة</h2>
+    <h2>★ من شفعاء الكنيسة القبطية الأرثوذكسية</h2>
+    <div class="card patron-card" style="margin:0 0 16px">
+      <span class="badge b-lord">كاروز الديار المصرية وأول بطاركة الإسكندرية</span>
+      <h3 style="margin:8px 0 4px">القديس مارمرقس الرسول الإنجيلي 🦁</h3>
+      <div class="muted" style="font-size:13.5px;margin-bottom:8px">📅 الأعياد: ٣٠ برمودة (عيد استشهاده) • ٣٠ بابة (تذكار تكريس كنيسته وظهور رأسه المقدسة)</div>
+      <p class="prayer" style="font-size:var(--fs);margin:0">أحد السبعين رسولاً وكاتب الإنجيل الثاني، بشّر بالإيمان المسيحي في مصر وأسس كرسي الإسكندرية والمدرسة اللاهوتية بها، ورسم القديس إنيانوس أول أسقف للإسكندرية، وكتب القداس الإلهي الذي رتّبه لاحقاً البابا كيرلس عمود الدين، واستُشهد في الإسكندرية في ٣٠ برمودة سنة ٦٨م. بركة صلواته تكون معنا آمين.</p>
+    </div>
+    <h2>★ قديسون وشفعاء</h2>
     <div class="grid g2">${PATRONS.map(p => `<div class="card patron-card" style="margin:0">
       <span class="badge b-lord">${esc(p.title)}</span>
       <h3 style="margin:8px 0 4px">${esc(p.name)}</h3>
@@ -234,6 +241,13 @@ Views.settings = () => {
         ${[['light', '☀ فاتح'], ['sepia', '📜 ورقي مريح'], ['dark', '🌙 داكن']].map(([k, n]) => `<button class="btn ${settings.theme === k ? 'gold' : 'ghost'}" data-action="theme" data-v="${k}">${n}</button>`).join('')}</div>
         <h3>حجم الخط: <span id="fsv">${settings.fs}</span>px</h3><input type="range" id="fsr" min="14" max="34" step="1" value="${settings.fs}" style="width:260px">
         <label class="check" style="margin-top:10px"><input type="checkbox" id="tsh" ${settings.tashkeel ? 'checked' : ''}> إظهار التشكيل الكامل في آيات الكتاب المقدس</label></div>
+      <div class="card"><h3 style="margin-top:0">🎵 صوت الترحيب عند فتح التطبيق</h3>
+        <label class="check" style="margin:6px 0 10px"><input type="checkbox" id="rafiqi-intro-chk" ${(typeof window.rafiqiIntroAudio === 'object' ? window.rafiqiIntroAudio.isEnabled() : localStorage.getItem('rafiqi_intro_sound') !== 'off') ? 'checked' : ''}> تشغيل مقطع «يسوع رفيقي» عند فتح التطبيق</label>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn gold" data-action="test-intro-audio">▶️ تجربة الصوت</button>
+          <span class="muted" style="font-size:12.5px">يمكنك إيقافه في أي وقت أثناء وجودك داخل الكنيسة.</span>
+        </div>
+      </div>
       <div class="card"><h3 style="margin-top:0">🔔 الإشعارات السحابية (تعمل والتطبيق مغلق)</h3>
         <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
           ${permBadge}
@@ -254,9 +268,24 @@ Views.settings = () => {
     after: () => {
       $('#fsr').addEventListener('input', (e) => { settings.fs = +e.target.value; $('#fsv').textContent = settings.fs; saveSettings(); });
       $('#tsh').addEventListener('change', (e) => { settings.tashkeel = e.target.checked; saveSettings(); toast(settings.tashkeel ? 'تم تفعيل التشكيل' : 'تم إخفاء التشكيل'); });
+      const introChk = $('#rafiqi-intro-chk');
+      if (introChk) introChk.addEventListener('change', (e) => {
+        const on = !!e.target.checked;
+        if (window.rafiqiIntroAudio && typeof window.rafiqiIntroAudio.setEnabled === 'function') window.rafiqiIntroAudio.setEnabled(on);
+        else try { localStorage.setItem('rafiqi_intro_sound', on ? 'on' : 'off'); } catch (err) {}
+        toast(on ? '🎵 تم تفعيل صوت الترحيب عند الفتح' : '🔇 تم إيقاف صوت الترحيب عند الفتح');
+      });
       $('#imp').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)); toast('تم الاستيراد بنجاح'); setTimeout(() => location.reload(), 600); } catch (x) { toast('ملف غير صالح'); } }); });
     },
   };
+};
+Actions['test-intro-audio'] = () => {
+  if (window.rafiqiIntroAudio && typeof window.rafiqiIntroAudio.playTest === 'function') {
+    const playing = window.rafiqiIntroAudio.playTest();
+    toast(playing ? '🎵 جاري تشغيل: يسوع رفيقي' : '⏹ تم إيقاف الصوت');
+  } else {
+    try { new Audio('./assets/intro.mp3').play(); } catch (e) {}
+  }
 };
 Actions['open-agpeya-rem'] = () => {
   window._openAgpeyaRemCard = true;
@@ -269,26 +298,29 @@ Actions['check-app-update'] = () => {
 Actions.theme = (t) => { settings.theme = t.dataset.v; saveSettings(); route(); };
 Actions.export = () => {
   const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('cm_')) o[k] = localStorage.getItem(k); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'church-backup.json'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'rafiqi-backup.json'; a.click();
 };
 Actions.wipe = () => { if (confirm('هل تريد حذف كل بياناتك المحفوظة؟')) { Object.keys(localStorage).filter(k => k.startsWith('cm_')).forEach(k => localStorage.removeItem(k)); location.reload(); } };
 
-/* ---------------- 10. عن الكنيسة والتطبيق ---------------- */
+/* ---------------- 10. عن تطبيق رفيقي ---------------- */
 Views.about = () => ({
-  title: 'عن الكنيسة والتطبيق',
+  title: 'عن تطبيق رفيقي',
   html: `
-    <div class="card"><h2 style="margin-top:0">كنيسة رئيس الملائكة ميخائيل والأنبا شنودة رئيس المتوحدين ✝</h2>
-      <p><b>بخوالد — القارة</b></p>
-      <p>تطبيق مسيحي قبطي أرثوذكسي شامل يعمل بالكامل <b>بدون إنترنت</b> على الكمبيوتر (وقابل للتحويل إلى تطبيق موبايل بسهولة)، ويضم:</p>
+    <div class="card"><h2 style="margin-top:0">رفيقي — رفيقك القبطي اليومي ✝</h2>
+      <p><b>تطبيق قبطي أرثوذكسي شامل لكل مسيحي في كل مكان</b></p>
+      <p>يعمل بالكامل <b>بدون إنترنت</b> على الموبايل والكمبيوتر، صُمّم ليكون رفيقك اليومي داخل الكنيسة وفي خلوتك اليومية، ويضم:</p>
       <ul>
-        <li><b>الأجبية المقدسة الكاملة</b> (الساعات السبع + الستار + نصف الليل بـ ٣ خدمات + القطع والتحاليل + صلوات الاعتراف والتناول).</li>
-        <li><b>الخولاجي والقداس الإلهي</b> (رفع بخور عشية وباكر + القداس الباسيلي + الغريغوري والكيرلسي + المردات بالعربي والقبطي).</li>
-        <li><b>التسبحة المقدسة (الإبصلمودية وكيهك)</b> + ذكصولوجيات شفيعي الكنيسة (الملاك ميخائيل والأنبا شنودة).</li>
+        <li><b>الأجبية المقدسة الكاملة</b> (الساعات السبع + الستار + نصف الليل بـ ٣ خدمات + القطع والتحاليل + منبّه مواعيد الصلاة السحابي).</li>
+        <li><b>الخولاجي والقداس الإلهي</b> (رفع بخور عشية وباكر + القداس الباسيلي + الغريغوري والكيرلسي + نافذة قراءات اليوم السريعة + صلوات القسمة الموسمية + قائمة المرضى والراقدين + زر إبقاء الشاشة مضيئة).</li>
+        <li><b>التسبحة المقدسة (الإبصلمودية وكيهك)</b> والذكصولوجيات والألحان والمدائح الكنسية الكاملة.</li>
         <li><b>أسبوع الآلام (البصخة المقدسة)</b> مع عدّاد ثوك تى تى جوم والألحان والقراءات.</li>
-        <li><b>الكتاب المقدس كاملاً (٦٦ سفراً - ٣١,١٠٢ آية)</b> بالتشكيل الكامل، مع بحث فوري وتلوين وحفظ وقراءة صوتية وفهرس موضوعات والقطمارس وخطة الكتاب في سنة.</li>
-        <li><b>التقويم القبطي ومحوّل التاريخ</b> (ميلادي ⇄ قبطي) والأعياد الثابتة والمتحركة والأصوام والسنكسار لـ ١٣ شهراً قبطياً.</li>
-        <li><b>بستان الرهبان وأقوال الآباء</b>، العقيدة والأسرار السبعة، تعلّم اللغة القبطية، المسبحة والعدّاد الروحي، دليل التوبة والاعتراف، ومتابعة الصلاة والمفكرة.</li>
+        <li><b>الكتاب المقدس كاملاً (٦٦ سفراً + الأسفار القانونية الثانية)</b> بالتشكيل الكامل، مع التفسير الآبائي، استريك القراءة اليومية، القطمارس، وخطة الكتاب في سنة.</li>
+        <li><b>التقويم القبطي ومحوّل التاريخ</b> (ميلادي ⇄ قبطي) والأعياد والأصوام والسنكسار لـ ٣٦٦ يوماً.</li>
+        <li><b>بستان الرهبان وأقوال الآباء</b>، العقيدة والأسرار السبعة، تعلّم اللغة القبطية، المسبحة الروحية، ركن الاعتراف وقائمة الصلاة، مصمّم كروت الآيات، والمسابقة القبطية التفاعلية.</li>
       </ul>
+      <div style="margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(197,155,39,.12);border-right:3px solid var(--gold,#c59b27);font-size:13.5px">
+        <b>تطوير وبرمجة:</b> أفرايم نشأت • اذكرونا في صلواتكم ✝
+      </div>
     </div>
     <div class="card"><h3 style="margin-top:0">اختصارات لوحة المفاتيح</h3><p><b>Ctrl + K</b> للبحث الشامل · <b>Ctrl + D</b> لتبديل المظهر · <b>Space</b> للعدّ في المسبحة الروحية</p></div>`,
 });

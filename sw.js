@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'church-full2338-webp-v37';
-const UPDATE_NOTE = 'ربط قائمة المرضى والراقدين وصلوات القسمة السريعة بالخولاجي + زر إبقاء الشاشة مضيئة + توحيد الإعدادات وتخصيص المسابقة';
+const CACHE_NAME = 'rafiqi-offline-v8';
+const UPDATE_NOTE = 'تحديث رفيقي v8 — تغيير صوت الترحيب عند فتح التطبيق إلى مقطع «يسوع رفيقي»';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
@@ -13,6 +13,7 @@ const PRECACHE_URLS = [
   "./assets/icon.ico",
   "./assets/icon.png",
   "./assets/icon.svg",
+  "./assets/intro.mp3",
   "./css/hymns-osama.css",
   "./css/mobile-fix.css",
   "./css/pro-features.css",
@@ -132,24 +133,55 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    // تحديث فوري لصفحة index.html مع العودة السريعة للأوفلاين عند انقطاع الشبكة
+    // فتح فوري لصفحة index.html من الكاش مع تحديثها في الخلفية بدون تأخير الإقلاع
     if (isHtmlNav) {
       const indexUrl = new URL('./index.html', self.registration.scope).href;
-      try {
-        const net = await fetchWithTimeout(req, 3000);
+      const cachedPage = (await cache.match(indexUrl, { ignoreSearch: true })) || (await cache.match(self.registration.scope, { ignoreSearch: true }));
+      const bgRefresh = fetchWithTimeout(req, 4000).then(async (net) => {
         if (net && net.ok) {
           const clean = await cleanResponse(net.clone());
           await cache.put(indexUrl, clean.clone());
           await cache.put(self.registration.scope, clean);
-          return net;
         }
-      } catch (e) {}
-      const fb = (await cache.match(indexUrl, { ignoreSearch: true })) || (await cache.match(self.registration.scope, { ignoreSearch: true }));
-      if (fb) return fb;
+        return net;
+      }).catch(() => null);
+      if (cachedPage) {
+        event.waitUntil(bgRefresh);
+        return cachedPage;
+      }
+      const netFirst = await bgRefresh;
+      if (netFirst && netFirst.ok) return netFirst;
     }
 
     const cached = await cache.match(req, { ignoreSearch: true });
-    if (cached) return cached;
+    if (cached) {
+      const rangeHeader = req.headers.get('range');
+      if (rangeHeader) {
+        try {
+          const buf = await cached.clone().arrayBuffer();
+          const m = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
+          if (m) {
+            const total = buf.byteLength;
+            const start = m[1] ? parseInt(m[1], 10) : 0;
+            const end = m[2] ? Math.min(parseInt(m[2], 10), total - 1) : total - 1;
+            if (start <= end && start < total) {
+              const sliced = buf.slice(start, end + 1);
+              return new Response(sliced, {
+                status: 206,
+                statusText: 'Partial Content',
+                headers: {
+                  'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
+                  'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+                  'Accept-Ranges': 'bytes',
+                  'Content-Length': String(sliced.byteLength)
+                }
+              });
+            }
+          }
+        } catch (e) {}
+      }
+      return cached;
+    }
 
     try {
       const net = await fetch(req);

@@ -1,4 +1,4 @@
-/* creative-suite.js — حزمة المميزات التفاعلية لكنيسة الملاك ميخائيل والأنبا شنودة
+/* creative-suite.js — حزمة المميزات التفاعلية ومواعيد القداسات — كاتدرائية مارمرقس الرسول بالكويت
    ١) عدّاد الأعياد والأصوام القبطية + أجندة السنة
    ٢) الهوية الطقسية الحية (ألوان الكنيسة تلقائياً حسب الموسم)
    ٣) تفسير أي آية آبائياً ومواضع شبيهة وكارت بلمسة واحدة داخل الإنجيل
@@ -12,7 +12,7 @@
   var AI_ENDPOINT = 'https://khawaled-ai.afraymnashaat842.workers.dev';
   var THEME_PREF_KEY = 'cs_liturgical_theme_auto_v1';
   var PATRISTIC_CACHE_KEY = 'cs_patristic_cache_v1';
-  var CHURCH_BRAND = 'كنيسة الملاك ميخائيل والأنبا شنودة';
+  var CHURCH_BRAND = 'كاتدرائية مارمرقس الرسول بالكويت';
 
   var PROPHECIES = [{"cat": "nativity", "title": "نسل المرأة يسحق رأس الحية", "otRef": "تكوين ٣: ١٥", "otText": "وَأَضَعُ عَدَاوَةً بَيْنَكِ وَبَيْنَ الْمَرْأَةِ، وَبَيْنَ نَسْلِكِ وَنَسْلِهَا. هُوَ يَسْحَقُ رَأْسَكِ، وَأَنْتِ تَسْحَقِينَ عَقِبَهُ.", "ntRef": "غلاطية ٤: ٤", "ntText": "وَلكِنْ لَمَّا جَاءَ مِلْءُ الزَّمَانِ، أَرْسَلَ اللهُ ابْنَهُ مَوْلُوداً مِنِ امْرَأَةٍ، مَوْلُوداً تَحْتَ النَّامُوسِ.", "note": "أول بشارة بالخلاص في الكتاب المقدس (الإنجيل الأول): السيد المسيح المولود من العذراء مريم يسحق سلطان الشيطان بالصليب."}, {"cat": "nativity", "title": "العذراء تحبل وتلد عمانوئيل", "otRef": "إشعياء ٧: ١٤", "otText": "هَا الْعَذْرَاءُ تَحْبَلُ وَتَلِدُ ابْناً وَتَدْعُو اسْمَهُ عِمَّانُوئِيلَ.", "ntRef": "متى ١: ٢٢-٢٣", "ntText": "هُوَذَا الْعَذْرَاءُ تَحْبَلُ وَتَلِدُ ابْناً، وَيَدْعُونَ اسْمَهُ عِمَّانُوئِيلَ الَّذِي تَفْسِيرُهُ: اَللهُ مَعَنَا.", "note": "نبوة صريحة قبل الميلاد بسبعة قرون عن الميلاد البتولي المعجزي من والدة الإله القديسة مريم."}, {"cat": "nativity", "title": "الميلاد في بيت لحم أفراتة", "otRef": "ميخا ٥: ٢", "otText": "أَمَّا أَنْتِ يَا بَيْتَ لَحْمِ أَفْرَاتَةَ... فَمِنْكِ يَخْرُجُ لِي الَّذِي يَكُونُ مُتَسَلِّطاً عَلَى إِسْرَائِيلَ، وَمَخَارِجُهُ مُنْذُ الْقَدِيمِ مُنْذُ أَيَّامِ الأَزَلِ.", "ntRef": "متى ٢: ١، ٦", "ntText": "وَلَمَّا وُلِدَ يَسُوعُ فِي بَيْتِ لَحْمِ الْيَهُودِيَّةِ... لأَنَّ مِنْكِ يَخْرُجُ مُدَبِّرٌ يَرْعَى شَعْبِي إِسْرَائِيلَ.", "note": "حدّد ميخا النبي القرية الصغيرة بالاسم وأشار لأزلية المولود، وتمّت النبوة بتدبير الاكتتاب."}, {"cat": "nativity", "title": "نجم من يعقوب وهدايا الملوك", "otRef": "مزمور ٧٢: ١٠ / عدد ٢٤: ١٧", "otText": "يَبْرُزُ كَوْكَبٌ مِنْ يَعْقُوبَ... مُلُوكُ شَبَا وَسَبَا يُقَدِّمُونَ هَدِيَّةً.", "ntRef": "متى ٢: ٢، ١١", "ntText": "فَإِنَّنَا رَأَيْنَا نَجْمَهُ فِي الْمَشْرِقِ وَأَتَيْنَا لِنَسْجُدَ لَهُ... وَقَدَّمُوا لَهُ هَدَايَا: ذَهَباً وَلُبَاناً وَمُرّاً.", "note": "سجود المجوس يعلن أن المسيح هو ملك الملوك (الذهب)، ورئيس الكهنة (اللبان)، والذبيح المتألم لأجلنا (المر)."}, {"cat": "nativity", "title": "من مصر دعوت ابني", "otRef": "هوشع ١١: ١ / إشعياء ١٩: ١", "otText": "وَمِنْ مِصْرَ دَعَوْتُ ابْنِي... هُوَذَا الرَّبُّ رَاكِبٌ عَلَى سَحَابَةٍ سَرِيعَةٍ وَقَادِمٌ إِلَى مِصْرَ، فَتَرْتَجِفُ أَوْثَانُ مِصْرَ مِنْ وَجْهِهِ.", "ntRef": "متى ٢: ١٤-١٥", "ntText": "فَقَامَ وَأَخَذَ الصَّبِيَّ وَأُمَّهُ لَيْلاً وَانْصَرَفَ إِلَى مِصْرَ... لِكَيْ يَتِمَّ مَا قِيلَ مِنَ الرَّبِّ بِالنَّبِيِّ الْقَائِلِ: مِنْ مِصْرَ دَعَوْتُ ابْنِي.", "note": "بركة خاصة لأرض مصر التي استضافت العائلة المقدسة فتحطمت أوثانها وصار فيها مذبح للرب."}, {"cat": "ministry", "title": "إشراق النور العظيم في الجليل", "otRef": "إشعياء ٩: ١-٢", "otText": "اَلشَّعْبُ السَّالِكُ فِي الظُّلْمَةِ أَبْصَرَ نُوراً عَظِيماً. الْجَالِسُونَ فِي أَرْضِ ظِلاَلِ الْمَوْتِ أَشْرَقَ عَلَيْهِمْ نُورٌ.", "ntRef": "متى ٤: ١٣-١٦", "ntText": "وَإِذْ تَرَكَ النَّاصِرَةَ أَتَى فَسَكَنَ فِي كَفْرِنَاحُومَ... لِكَيْ يَتِمَّ مَا قِيلَ بِإِشَعْيَاءَ النَّبِيِّ.", "note": "بدأ السيد المسيح كرازته من الجليل (أرض زبولون ونفتالي) ليحمل النور الحقيقي لكل الأمم."}, {"cat": "ministry", "title": "تفتيح عيون العمي وشفاء المرضى", "otRef": "إشعياء ٣٥: ٥-٦", "otText": "حِينَئِذٍ تَتَفَتَّحُ عُيُونُ الْعُمْيِ، وَآذَانُ الصُّمِّ تَتَفَتَّحُ. حِينَئِذٍ يَقْفِزُ الأَعْرَجُ كَالأُيَّلِ وَيَتَرَنَّمُ لِسَانُ الأَخْرَسِ.", "ntRef": "متى ١١: ٤-٥", "ntText": "اَلْعُمْيُ يُبْصِرُونَ، وَالْعُرْجُ يَمْشُونَ، وَالْبُرْصُ يُطَهَّرُونَ، وَالصُّمُّ يَسْمَعُونَ، وَالْمَوْتَى يَقُومُونَ.", "note": "كانت معجزات الشفاء هي العلامة النبوية المؤكدة على مجيء المسيا المخلّص."}, {"cat": "ministry", "title": "الدخول لأورشليم ملكاً وديعاً", "otRef": "زكريا ٩: ٩", "otText": "اِبْتَهِجِي جِدّاً يَا ابْنَةَ صِهْيَوْنَ... هُوَذَا مَلِكُكِ يَأْتِي إِلَيْكِ هُوَ عَادِلٌ وَمَنْصُورٌ وَدِيعٌ، وَرَاكِبٌ عَلَى حِمَارٍ وَعَلَى جَحْشٍ ابْنِ أَتَانٍ.", "ntRef": "متى ٢١: ٤-٧", "ntText": "فَكَانَ هذَا كُلُّهُ لِكَيْ يَتِمَّ مَا قِيلَ بِالنَّبِيِّ... وَأَتَيَا بِالأَتَانِ وَالْجَحْشِ، وَوَضَعَا عَلَيْهِمَا ثِيَابَهُمَا فَجَلَسَ عَلَيْهِمَا.", "note": "أحد الشعانين: دخل المسيح ملكاً للسلام لا بسيف وحرب بل بوداعة واتضاع ليمْلك على القلوب."}, {"cat": "ministry", "title": "خيانة الصديق بثلاثين من الفضة", "otRef": "مزمور ٤١: ٩ / زكريا ١١: ١٢", "otText": "آكِلُ خُبْزِي رَفَعَ عَلَيَّ عَقِبَهُ... فَوَزَنُوا أُجْرَتِي ثَلاَثِينَ مِنَ الْفِضَّةِ.", "ntRef": "متى ٢٦: ١٤-١٥", "ntText": "مَاذَا تُرِيدُونَ أَنْ تُعْطُونِي وَأَنَا أُسَلِّمُهُ إِلَيْكُمْ؟ فَجَعَلُوا لَهُ ثَلاَثِينَ مِنَ الْفِضَّةِ.", "note": "سُلّم السيد المسيح بثمن عبد (ثلاثين من الفضة) كما تنبأ زكريا وداود النبيان، وأُلقي المال لحقل الفخاري."}, {"cat": "pascha", "title": "كشاة تُساق إلى الذبح", "otRef": "إشعياء ٥٣: ٥، ٧", "otText": "وَهُوَ مَجْرُوحٌ لأَجْلِ مَعَاصِينَا، مَسْحُوقٌ لأَجْلِ آثَامِنَا... كَشَاةٍ تُسَاقُ إِلَى الذَّبْحِ... فَلَمْ يَفْتَحْ فَاهُ.", "ntRef": "أعمال ٨: ٣٢-٣٥", "ntText": "مِثْلَ شَاةٍ سِيقَ إِلَى الذَّبْحِ... فَابْتَدَأَ فِيلُبُّسُ مِنْ هذَا الْكِتَابِ فَبَشَّرَهُ بِيَسُوعَ.", "note": "إصحاح إشعياء ٥٣ يُلقب بالإنجيل الخامس، لأنه يصف آلام السيد المسيح الفدائية ووداعته بدقة مذهلة."}, {"cat": "pascha", "title": "ثقب اليدين والرجلين على الصليب", "otRef": "مزمور ٢٢: ١٦", "otText": "ثَقَبُوا يَدَيَّ وَرِجْلَيَّ. أُحْصِي كُلَّ عِظَامِي.", "ntRef": "يوحنا ٢٠: ٢٥، ٢٧", "ntText": "هَاتِ إِصْبِعَكَ إِلَى هُنَا وَأَبْصِرْ يَدَيَّ، وَهَاتِ يَدَكَ وَضَعْهَا فِي جَنْبِي، وَلاَ تَكُنْ غَيْرَ مُؤْمِنٍ بَلْ مُؤْمِناً.", "note": "كتب داود هذه النبوة قبل اختراع عقوبة الصلب الرومانية بقرون، واصفاً جراحات المسامير بدقة."}, {"cat": "pascha", "title": "اقتسام الثياب وإلقاء القرعة", "otRef": "مزمور ٢٢: ١٨", "otText": "يَقْسِمُونَ ثِيَابِي بَيْنَهُمْ، وَعَلَى لِبَاسِي يَقْتَرِعُونَ.", "ntRef": "يوحنا ١٩: ٢٣-٢٤", "ntText": "لاَ نَشُقُّهُ، بَلْ نَقْتَرِعُ عَلَيْهِ لِمَنْ يَكُونُ. لِيَتِمَّ الْكِتَابُ الْقَائِلُ: اقْتَسَمُوا ثِيَابِي بَيْنَهُمْ وَعَلَى لِبَاسِي أَلْقَوْا قُرْعَةً.", "note": "القميص غير المخيط يرمز لوحدة الكنيسة التي لا ينبغي أن تنقسم، وقد تمّت النبوة حرفياً عند أقدام الصليب."}, {"cat": "pascha", "title": "سقيه خلاً ومرارة في عطشه", "otRef": "مزمور ٦٩: ٢١", "otText": "وَيَجْعَلُونَ فِي طَعَامِي عَلْقَماً، وَفِي عَطَشِي يَسْقُونَنِي خَلاًّ.", "ntRef": "يوحنا ١٩: ٢٨-٢٩", "ntText": "قَالَ يَسُوعُ: أَنَا عَطْشَانُ. وَكَانَ إِنَاءٌ مَوْضُوعاً مَمْلُوّاً خَلاًّ، فَمَلأُوا إِسْفِنْجَةً مِنَ الْخَلِّ... وَقَدَّمُوهَا إِلَى فَمِهِ.", "note": "عطش السيد المسيح على الصليب كان عطشاً لخلاص البشرية، واحتمل مرارة الخطية عنا."}, {"cat": "pascha", "title": "عظم لا يُكسر والطعن بالحربة", "otRef": "خروج ١٢: ٤٦ / زكريا ١٢: ١٠", "otText": "وَعَظْماً لاَ تَكْسِرُوا مِنْهُ... فَيَنْظُرُونَ إِلَيَّ، الَّذِي طَعَنُوهُ.", "ntRef": "يوحنا ١٩: ٣٣-٣٧", "ntText": "فَلَمْ يَكْسِرُوا سَاقَيْهِ، لكِنَّ وَاحِداً مِنَ الْعَسْكَرِ طَعَنَ جَنْبَهُ بِحَرْبَةٍ، وَلِلْوَقْتِ خَرَجَ دَمٌ وَمَاءٌ.", "note": "المسيح هو خروف الفصح الحقيقي الذي لم يُكسر له عظم، ومن جنبه المطعون خرج دم وماء (سرا المعمودية والإفخارستيا)."}, {"cat": "resurrection", "title": "القيامة والانتصار على الموت", "otRef": "مزمور ١٦: ١٠", "otText": "لأَنَّكَ لَنْ تَتْرُكَ نَفْسِي فِي الْهَاوِيَةِ. لَنْ تَدَعَ تَقِيَّكَ يَرَى فَسَاداً.", "ntRef": "أعمال ٢: ٣١-٣٢", "ntText": "تَكَلَّمَ عَنْ قِيَامَةِ الْمَسِيحِ: أَنَّهُ لَمْ تُتْرَكْ نَفْسُهُ فِي الْهَاوِيَةِ وَلاَ رَأَى جَسَدُهُ فَسَاداً. فَيَسُوعُ هذَا أَقَامَهُ اللهُ.", "note": "أعلن القديس بطرس يوم الخمسين أن داود لم يتكلم عن نفسه بل عن قيامة السيد المسيح المجيدة في اليوم الثالث."}, {"cat": "resurrection", "title": "الصعود المجيد إلى السماء", "otRef": "مزمور ٦٨: ١٨", "otText": "صَعِدْتَ إِلَى الْعَلاَءِ. سَبَيْتَ سَبْياً. قَبِلْتَ عَطَايَا بَيْنَ النَّاسِ.", "ntRef": "أفسس ٤: ٨", "ntText": "لِذلِكَ يَقُولُ: إِذْ صَعِدَ إِلَى الْعَلاَءِ سَبَى سَبْياً وَأَعْطَى النَّاسَ عَطَايَا.", "note": "بصعوده بعد أربعين يوماً من القيامة، فتح المسيح لنا طريق السماء وأرسل مواهب الروح القدس للكنيسة."}, {"cat": "resurrection", "title": "الكهنوت الأبدي على رتبة ملكي صادق", "otRef": "مزمور ١١٠: ٤", "otText": "أَقْسَمَ الرَّبُّ وَلَنْ يَنْدَمَ: أَنْتَ كَاهِنٌ إِلَى الأَبَدِ عَلَى رُتْبَةِ مَلْكِي صَادَقَ.", "ntRef": "عبرانيين ٥: ٦", "ntText": "أَنْتَ كَاهِنٌ إِلَى الأَبَدِ عَلَى رُتْبَةِ مَلْكِي صَادَقَ.", "note": "كما قدّم ملكي صادق خبزاً وخمراً، أسس السيد المسيح ذبيحة العهد الجديد غير الدموية في القداس الإلهي."}, {"cat": "resurrection", "title": "انسكاب الروح القدس يوم الخمسين", "otRef": "يوئيل ٢: ٢٨", "otText": "وَيَكُونُ بَعْدَ ذلِكَ أَنِّي أَسْكُبُ رُوحِي عَلَى كُلِّ بَشَرٍ.", "ntRef": "أعمال ٢: ٤، ١٦-١٧", "ntText": "وَامْتَلأَ الْجَمِيعُ مِنَ الرُّوحِ الْقُدُسِ... بَلْ هذَا مَا قِيلَ بِيُوئِيلَ النَّبِيِّ: أَسْكُبُ مِنْ رُوحِي عَلَى كُلِّ بَشَرٍ.", "note": "في عيد العنصرة حلّ الروح القدس على التلاميذ في العلية فكان يوم ميلاد الكنيسة الجامعة."}];
   var STATIONS = [{"id": 1, "name": "الفرما (بيلوزيوم)", "region": "شمال سيناء / بورسعيد", "x": 270, "y": 58, "story": "عبرت العائلة المقدسة صحراء سيناء من رفح والعريش حتى وصلت إلى الفرما، وهي أول مدينة مصرية استقبلت الطفل يسوع وأمه العذراء ويوسف النجار.", "blessing": "بداية مباركة أرض مصر بدخول السيد المسيح إليها هارباً من وجه هيرودس.", "verse": "«هُوَذَا الرَّبُّ رَاكِبٌ عَلَى سَحَابَةٍ سَرِيعَةٍ وَقَادِمٌ إِلَى مِصْرَ» (إشعياء ١٩: ١)"}, {"id": 2, "name": "تل بسطة (الزقازيق)", "region": "الشرقية", "x": 222, "y": 95, "story": "دخلت العائلة المقدسة مدينة بوبسطة (تل بسطة)، وأساء بعض أهلها استقبالهم لكن رجلاً طيباً يُدعى «قلوم» استضافهم في بيته بكل محبة.", "blessing": "تفجّر نبع ماء عذب بأمر الطفل يسوع، وتحطمت الأوثان الوثنية أمام حضوره.", "verse": "«فَتَرْتَجِفُ أَوْثَانُ مِصْرَ مِنْ وَجْهِهِ» (إشعياء ١٩: ١)"}, {"id": 3, "name": "مسطرد (المحمة)", "region": "القليوبية", "x": 198, "y": 118, "story": "مكثت العائلة في منطقة «المحمة» (مسطرد حالياً)، وسميت المحمة لأن العذراء مريم أحمّت فيها الطفل يسوع وغسلت ثيابه.", "blessing": "نبع بئر ماء مبارك لا يزال موجوداً بكنيسة السيدة العذراء بمسطرد حتى اليوم.", "verse": "«تَسْتَقُونَ مِيَاهاً بِفَرَحٍ مِنْ يَنَابِيعِ الْخَلاَصِ» (إشعياء ١٢: ٣)"}, {"id": 4, "name": "بلبيس", "region": "الشرقية", "x": 216, "y": 112, "story": "اتجهت العائلة شمالاً نحو بلبيس واستظلت تحت شجرة عُرفت تاريخياً باسم «شجرة العذراء مريم».", "blessing": "أقام الرب فيها ابناً وحيداً لأرملة كانت تبكي عليه، وتباركت المدينة بمرورهم.", "verse": "«طُوبَى لِلْحَزَانَى لأَنَّهُمْ يَتَعَزَّوْنَ» (متى ٥: ٤)"}, {"id": 5, "name": "سمنود", "region": "الغربية", "x": 192, "y": 76, "story": "استقبل أهل سمنود العائلة المقدسة بترحاب ومحبة عظيمة، وباركهم السيد المسيح وبارك نهرهم وأرضهم.", "blessing": "لا يزال بكنيسة الشهيد أبانوب بسمنود «الماجور الجرانيتي» الذي عجنت فيه العذراء الخبز، وبئر الماء المبارك.", "verse": "«مُبَارَكٌ شَعْبِي مِصْرُ» (إشعياء ١٩: ٢٥)"}, {"id": 6, "name": "سخا (بيخا إيسوس)", "region": "كفر الشيخ", "x": 168, "y": 64, "story": "وصلت العائلة إلى سخا التي سُميت بالقبطية «بيخا إيسوس» أي «كعب يسوع»، حين وضع الطفل قدمه على حجر فغاص أثرها فيه.", "blessing": "حجر أثر قدم السيد المسيح المحفوظ بكنيسة العذراء بسخا، مع نبع ماء عذب شربت منه العائلة.", "verse": "«سِرَاجٌ لِرِجْلِي كَلاَمُكَ وَنُورٌ لِسَبِيلِي» (مزمور ١١٩: ١٠٥)"}, {"id": 7, "name": "وادي النطرون (شيهيت)", "region": "البحيرة", "x": 124, "y": 98, "story": "عبرت العائلة المقدسة فرع رشيد غرباً إلى صحراء وادي النطرون، وبارك السيد المسيح والعذراء تلك البرية وتنبأ أنها ستصير مسكناً لألوف الرهبان.", "blessing": "صارت برية شهيت قلعة الرهبنة القبطية في العالم (أديرة الأنبا مقار والأنبا بيشوي والسريان والبراموس).", "verse": "«تَفْرَحُ الْبَرِّيَّةُ وَالأَرْضُ الْيَابِسَةُ وَيَبْتَهِجُ الْقَفْرُ وَيُزْهِرُ كَالنَّرْجِسِ» (إشعياء ٣٥: ١)"}, {"id": 8, "name": "المطرية وعين شمس", "region": "القاهرة", "x": 196, "y": 132, "story": "عادت العائلة نحو القاهرة واستراحت تحت شجرة الجميز العتيقة بالمطرية، واستظلت بها من حرارة الشمس.", "blessing": "نبتت أشجار البلسم العطرية حيث سقط ماء غسل ثياب الطفل يسوع، ومن زيتها يُصنع الميرون المقدس.", "verse": "«مِثْلُ شَجَرَةٍ مَغْرُوسَةٍ عِنْدَ مَجَارِي الْمِيَاهِ» (مزمور ١: ٣)"}, {"id": 9, "name": "مصر القديمة (أبي سرجة)", "region": "القاهرة", "x": 188, "y": 148, "story": "أقامت العائلة المقدسة في المغارة المباركة داخل حصن بابليون، وهي المغارة التي بُنيت فوقها كنيسة الشهيدين سرجيوس وواخس (أبي سرجة).", "blessing": "أقدس مزار مسيحي بالقاهرة القديمة؛ كانت ملاذاً آمناً للعائلة وتُقام فيها القداسات حتى اليوم.", "verse": "«اَلرَّبُّ مَلْجَأٌ وَقُوَّةٌ. عَوْناً فِي الضِّيقَاتِ وُجِدَ شَدِيداً» (مزمور ٤٦: ١)"}, {"id": 10, "name": "المعادي", "region": "القاهرة", "x": 188, "y": 166, "story": "نزلت العائلة إلى شاطئ النيل بالمعادي لتركب مركباً شراعياً متجهةً جنوباً نحو صعيد مصر، ولا يزال السلم الحجري الأثري قائماً.", "blessing": "في كنيسة العذراء بالمعادي طفا الكتاب المقدس على سطح النيل عام ١٩٧٦ مفتوحاً على آية «مبارك شعبي مصر».", "verse": "«إِذَا اجْتَزْتَ فِي الْمِيَاهِ فَأَنَا مَعَكَ» (إشعياء ٤٣: ٢)"}, {"id": 11, "name": "البهنسا وجبل الطير", "region": "المنيا", "x": 168, "y": 230, "story": "أبحرت العائلة إلى البهنسا ثم عبرت شرق النيل إلى جبل الطير بسمالوط وأقامت في المغارة الصخرية بأعلى الجبل.", "blessing": "معجزة «كف السيد المسيح»: حين كادت صخرة تسقط من الجبل، مدّ الطفل يسوع يده فثبّتها وانطبع أثر كفه عليها.", "verse": "«هُوَذَا عَلَى كَفَّيَّ نَقَشْتُكِ» (إشعياء ٤٩: ١٦)"}, {"id": 12, "name": "الأشمونين ومير", "region": "المنيا / أسيوط", "x": 172, "y": 274, "story": "مرّت العائلة بمدينة الأشمونين حيث سقطت الأصنام عند دخولها، ثم اتجهت إلى القوصية وقرية مير التي أكرم أهلها العائلة المقدسة.", "blessing": "بارك السيد المسيح قرية مير وأهلها لصنيع محبتهم واستضافتهم الكريمة.", "verse": "«مَنْ يَقْبَلُكُمْ يَقْبَلُنِي، وَمَنْ يَقْبَلُنِي يَقْبَلُ الَّذِي أَرْسَلَنِي» (متى ١٠: ٤٠)"}, {"id": 13, "name": "الدير المحرق (جبل قسقام)", "region": "أسيوط", "x": 178, "y": 312, "story": "أطول محطة أقامت بها العائلة المقدسة في مصر (٦ أشهر و١٠ أيام)، وفيه ظهر الملاك ليوسف النجار في حلم ليخبره بموت هيرودس والعودة.", "blessing": "المذبح الحجري بالكنيسة الأثرية هو الحجر الذي جلس عليه الطفل يسوع، ويُعد أول مذبح في العالم تحقق فيه قول إشعياء النبي.", "verse": "«فِي ذلِكَ الْيَوْمِ يَكُونُ مَذْبَحٌ لِلرَّبِّ فِي وَسَطِ أَرْضِ مِصْرَ» (إشعياء ١٩: ١٩)"}, {"id": 14, "name": "جبل درنكة (أسيوط)", "region": "أسيوط", "x": 192, "y": 348, "story": "آخر محطة وصلت إليها العائلة المقدسة جنوباً، حيث احتمت في المغارة العتيقة بالجبل الغربي لأسيوط، ومنها بدأت رحلة العودة إلى أرض فلسطين.", "blessing": "يحتفل الملايين سنوياً في دير درنكة خلال صوم السيدة العذراء (أغسطس) ببركة هذه المغارة المقدسة.", "verse": "«وَمِنْ مِصْرَ دَعَوْتُ ابْنِي» (متى ٢: ١٥)"}];
@@ -428,7 +428,33 @@
       '/* جدول الأجندة */',
       '.cs-cal-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(229,193,88,.25); margin-bottom: 8px; }',
       '.cs-cal-badge { background: var(--cs-gold); color: #240910; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }',
-      '.cs-patristic-text { font-size: 14.5px; line-height: 1.9; white-space: pre-wrap; }'
+      '.cs-patristic-text { font-size: 14.5px; line-height: 1.9; white-space: pre-wrap; }',
+      '/* === 5) بطاقة مواعيد القداسات ولوحة الأدمن === */',
+      '#cs-schedule-card { margin: 14px 0 16px; padding: 15px 17px; border-radius: 16px; background: linear-gradient(135deg, #2d0914 0%, #4a0f1f 100%); color: #fff8e7; border: 1.5px solid var(--cs-gold); box-shadow: 0 8px 22px rgba(0,0,0,.18); direction: rtl; font-family: inherit; box-sizing: border-box; }',
+      '#cs-schedule-card * { box-sizing: border-box; }',
+      '.cs-sc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }',
+      '.cs-sc-title { margin: 0; font-size: 15.5px; font-weight: 800; color: #ffe599; display: flex; align-items: center; gap: 6px; }',
+      '.cs-sc-sub { font-size: 11.5px; opacity: .82; margin-top: 2px; }',
+      '.cs-sc-admin-btn { background: rgba(255,255,255,.14); color: #ffe599; border: 1px solid rgba(255,224,125,.55); border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }',
+      '.cs-sc-banner { background: rgba(229,193,88,.18); border: 1px solid rgba(229,193,88,.65); border-radius: 11px; padding: 8px 11px; font-size: 12.5px; line-height: 1.6; color: #fff6db; margin-bottom: 10px; }',
+      '.cs-sc-today-lbl { font-size: 12px; font-weight: 800; color: #8ee0a9; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }',
+      '.cs-sc-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 11px; background: rgba(0,0,0,.24); border: 1px solid rgba(255,224,125,.25); margin-bottom: 7px; }',
+      '.cs-sc-row-title { font-size: 13.5px; font-weight: 800; color: #fff8e7; line-height: 1.35; }',
+      '.cs-sc-row-meta { font-size: 11.5px; color: rgba(255,248,231,.82); margin-top: 2px; }',
+      '.cs-sc-time-pill { background: var(--cs-gold); color: #240910; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }',
+      '.cs-sc-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }',
+      '.cs-sc-foot button { flex: 1 1 140px; }',
+      '.cs-admin-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }',
+      '@media (max-width: 560px) { .cs-admin-form { grid-template-columns: 1fr; } }',
+      '.cs-admin-field { display: flex; flex-direction: column; gap: 4px; }',
+      '.cs-admin-field.cs-full { grid-column: 1 / -1; }',
+      '.cs-admin-field label { font-size: 11.5px; font-weight: 700; color: #ffe599; }',
+      '.cs-admin-field input, .cs-admin-field select, .cs-admin-field textarea { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid rgba(229,193,88,.65); background: #fff8e7; color: #240910; font-family: inherit; font-size: 13px; font-weight: 700; }',
+      '.cs-admin-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,.06); border: 1px solid rgba(229,193,88,.28); margin-bottom: 7px; }',
+      '.cs-admin-acts { display: flex; gap: 5px; flex-shrink: 0; }',
+      '.cs-mini-btn { border: 1px solid rgba(229,193,88,.5); background: rgba(255,255,255,.12); color: #fff8e7; border-radius: 8px; padding: 5px 8px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }',
+      '.cs-mini-btn.cs-danger { background: #8c1d2c; border-color: #ff8a98; color: #fff; }',
+      '#cs-sidebar-sched-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 20px); margin: 6px 10px 4px; padding: 9px 12px; background: #e5c158; color: #240910; border: 0; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }',
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -595,81 +621,45 @@
     });
   }
 
-  var csExpanded = false;
-
-  // إتاحة نوافذ المميزات التفاعلية عالمياً لمربعات الصفحة الرئيسية
-  window.csOpenFeasts = function () { openFeastsCalendarModal(getLiturgicalStatus(new Date())); };
-  window.csOpenProphecies = function () { openPropheciesModal(getLiturgicalStatus(new Date()).prophecyCat); };
-  window.csOpenHolyFamily = function () { openHolyFamilyModal(); };
-  window.csOpenCopticName = function () { openCopticNameModal(); };
-
   function renderCountdownCard(viewEl, force) {
     if (!viewEl) return;
     var now = new Date();
     var status = getLiturgicalStatus(now);
     applyLiturgicalTheme(status);
     var autoOn = isLiturgicalThemeAuto();
-    var slot = document.getElementById('mc-pills-slot');
-    var host = (slot && viewEl.contains(slot)) ? slot : viewEl;
     var sig = [
       now.getFullYear(), now.getMonth(), now.getDate(),
-      status.theme, autoOn ? 1 : 0, csExpanded ? 1 : 0,
-      slot ? 'slot' : 'view',
+      status.theme, autoOn ? 1 : 0,
       status.nextMajor ? (status.nextMajor.id + ':' + status.nextMajor.daysLeft) : ''
     ].join('|');
 
     var card = document.getElementById('cs-countdown-card');
-    if (card && card.parentElement === host && !force && card.getAttribute('data-cs-sig') === sig) {
+    if (card && card.parentElement === viewEl && !force && card.getAttribute('data-cs-sig') === sig) {
       return;
     }
-    if (!card || card.parentElement !== host) {
+    if (!card || card.parentElement !== viewEl) {
       if (card) card.remove();
       card = document.createElement('section');
       card.id = 'cs-countdown-card';
       card.setAttribute('aria-label', 'عدّاد الأعياد والأصوام والمميزات التفاعلية');
-      if (host === slot) {
-        slot.appendChild(card);
+      var streakCard = document.getElementById('bs-streak-card');
+      if (streakCard && streakCard.parentElement === viewEl && streakCard.nextSibling) {
+        viewEl.insertBefore(card, streakCard.nextSibling);
+      } else if (streakCard && streakCard.parentElement === viewEl) {
+        viewEl.appendChild(card);
+      } else if (viewEl.firstElementChild && viewEl.firstElementChild.nextSibling) {
+        viewEl.insertBefore(card, viewEl.firstElementChild.nextSibling);
       } else {
-        var streakCard = document.getElementById('bs-streak-card');
-        if (streakCard && streakCard.parentElement === viewEl && streakCard.nextSibling) {
-          viewEl.insertBefore(card, streakCard.nextSibling);
-        } else if (streakCard && streakCard.parentElement === viewEl) {
-          viewEl.appendChild(card);
-        } else if (viewEl.firstElementChild && viewEl.firstElementChild.nextSibling) {
-          viewEl.insertBefore(card, viewEl.firstElementChild.nextSibling);
-        } else {
-          viewEl.insertBefore(card, viewEl.firstChild);
-        }
+        viewEl.insertBefore(card, viewEl.firstChild);
       }
     }
 
     card.setAttribute('data-cs-sig', sig);
-    card.className = csExpanded ? 'cs-expanded' : 'cs-compact';
     card.textContent = '';
-
-    if (host === slot && !csExpanded) {
-      var pillBtn = document.createElement('button');
-      pillBtn.type = 'button';
-      pillBtn.className = 'mc-smart-pill-btn';
-      var nm = status.nextMajor;
-      var dl = nm ? nm.daysLeft : 0;
-      var remTxt = !nm ? status.seasonName : (dl === 0 ? 'اليوم 🎉' : ('باقي ' + dl + ' يوم'));
-      pillBtn.innerHTML = '<div class="mc-sp-row">'
-        + '<span class="mc-sp-ic">' + (nm ? nm.icon : '📅') + '</span>'
-        + '<div class="mc-sp-txt"><b>' + remTxt + '</b><small>' + (nm ? nm.name : status.tone) + '</small></div>'
-        + '<span class="mc-sp-chev">▾</span>'
-        + '</div>';
-      pillBtn.addEventListener('click', function () {
-        csExpanded = true;
-        renderCountdownCard(document.getElementById('view'), true);
-      });
-      card.appendChild(pillBtn);
-      return;
-    }
-
     var inner = document.createElement('div');
     inner.className = 'cs-cd-inner';
 
+    // Top row: season + tone + live theme toggle
     var top = document.createElement('div');
     top.className = 'cs-cd-top';
 
@@ -692,9 +682,6 @@
     leftInfo.appendChild(sBadge);
     leftInfo.appendChild(tRow);
 
-    var rightBtns = document.createElement('div');
-    rightBtns.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap';
-
     var themeBtn = document.createElement('button');
     themeBtn.type = 'button';
     themeBtn.className = 'cs-theme-toggle';
@@ -706,24 +693,12 @@
       showToast(next ? '🎨 تم تفعيل الهوية الطقسية الحية حسب الموسم' : 'تم العودة للألوان الافتراضية');
       renderCountdownCard(document.getElementById('view'), true);
     });
-    rightBtns.appendChild(themeBtn);
-
-    if (host === slot) {
-      var minBtn = document.createElement('button');
-      minBtn.type = 'button';
-      minBtn.className = 'cs-theme-toggle';
-      minBtn.textContent = '▴ تصغير';
-      minBtn.addEventListener('click', function () {
-        csExpanded = false;
-        renderCountdownCard(document.getElementById('view'), true);
-      });
-      rightBtns.appendChild(minBtn);
-    }
 
     top.appendChild(leftInfo);
-    top.appendChild(rightBtns);
+    top.appendChild(themeBtn);
     inner.appendChild(top);
 
+    // Main countdown box
     if (status.nextMajor) {
       var main = document.createElement('div');
       main.className = 'cs-cd-main';
@@ -750,8 +725,7 @@
       num.textContent = status.nextMajor.daysLeft === 0 ? '🎉' : String(status.nextMajor.daysLeft);
       var unit = document.createElement('div');
       unit.className = 'cs-cd-unit';
-      var dl2 = status.nextMajor.daysLeft;
-      unit.textContent = dl2 === 0 ? 'اليوم!' : (dl2 === 1 ? 'يوم متبقٍ' : (dl2 === 2 ? 'يومان' : (dl2 <= 10 ? 'أيام متبقية' : 'يوماً متبقياً')));
+      var dl = status.nextMajor.daysLeft; unit.textContent = dl === 0 ? 'اليوم!' : (dl === 1 ? 'يوم متبقٍ' : (dl === 2 ? 'يومان' : (dl <= 10 ? 'أيام متبقية' : 'يوماً متبقياً')));
       counter.appendChild(num);
       counter.appendChild(unit);
 
@@ -760,6 +734,7 @@
       inner.appendChild(main);
     }
 
+    // Fast/Season Progress Bar
     if (status.fastProgress) {
       var fp = status.fastProgress;
       var pct = Math.min(100, Math.max(2, Math.round((fp.day / fp.total) * 100)));
@@ -786,14 +761,17 @@
       inner.appendChild(pWrap);
     }
 
+    // 4-button Creative Hub Launcher
     var hub = document.createElement('div');
     hub.className = 'cs-hub-grid';
+
     var hubItems = [
       { label: '📅 أجندة الأعياد', fn: function () { openFeastsCalendarModal(status); } },
       { label: '✨ خريطة النبوات', fn: function () { openPropheciesModal(status.prophecyCat); } },
       { label: '🗺️ العائلة المقدسة', fn: function () { openHolyFamilyModal(); } },
       { label: 'Ⲁ اسمك بالقبطي', fn: function () { openCopticNameModal(); } }
     ];
+
     hubItems.forEach(function (item) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -1202,7 +1180,7 @@
 
   function transliterateToCoptic(rawName) {
     var clean = String(rawName || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').trim();
-    if (!clean) return { coptic: 'Ⲙⲓⲭⲁⲏⲗ', pron: 'ميخائيل', meaning: 'من مثل الله؟ — اكتب اسمك في الأعلى' };
+    if (!clean) return { coptic: 'Ⲙⲁⲣⲕⲟⲥ', pron: 'ماركوس', meaning: 'كاروز الديار المصرية — اكتب اسمك في الأعلى' };
 
     var words = clean.split(/\s+/);
     var copticWords = [];
@@ -1400,7 +1378,7 @@
       }
     } else {
       // Coptic Name Wallpaper Mode
-      var copticStr = opts.coptic || 'Ⲙⲓⲭⲁⲏⲗ';
+      var copticStr = opts.coptic || 'Ⲙⲁⲣⲕⲟⲥ';
       var cSize = copticStr.length > 14 ? 86 : (copticStr.length > 9 ? 110 : 132);
       ctx.fillStyle = th.gold;
       ctx.font = 'bold ' + cSize + 'px "Segoe UI", "Noto Sans Coptic", "Antinoou", "Arial Unicode MS", sans-serif';
@@ -1419,7 +1397,7 @@
       // Arabic Name
       ctx.fillStyle = th.text;
       ctx.font = 'bold 76px "Segoe UI", Tahoma, sans-serif';
-      ctx.fillText(opts.arabicName || 'ميخائيل', w / 2, h * 0.58);
+      ctx.fillText(opts.arabicName || 'مرقس', w / 2, h * 0.58);
 
       // Meaning
       if (opts.meaning) {
@@ -1450,7 +1428,7 @@
     openModal('Ⲁ اسمك بالقبطي — مصمم خلفية الموبايل', function (body) {
       var curTheme = WALLPAPER_THEMES[0];
       var curVerse = WALLPAPER_VERSES[0];
-      var curName = 'إفرايم';
+      var curName = 'مرقس';
 
       var inputRow = document.createElement('div');
       inputRow.className = 'cs-coptic-input-row';
@@ -1552,7 +1530,7 @@
       var latestInfo = null;
 
       function updatePreview() {
-        curName = (inp.value || '').trim() || 'ميخائيل';
+        curName = (inp.value || '').trim() || 'مرقس';
         latestInfo = transliterateToCoptic(curName);
 
         resBox.textContent = '';
@@ -2205,6 +2183,773 @@
     vb.el.classList.add('cs-open');
   }
 
+
+  /* =========================================================================
+     8.5) مواعيد القداسات والخدمات + لوحة تحكم الأدمن (Cloudflare D1 + أوفلاين)
+     ========================================================================= */
+  var SCHED_CHURCH_ID = 'stmark-kw';
+  var SCHED_ENDPOINT = AI_ENDPOINT + '/schedules';
+  var SCHED_STORAGE_KEY = 'cs_church_schedules_' + SCHED_CHURCH_ID + '_v1';
+  var SCHED_ADMIN_PIN_KEY = 'cs_sched_admin_pin_' + SCHED_CHURCH_ID;
+  var DEFAULT_SCHEDULES = {"announcement": "أهلاً بكم في تطبيق كاتدرائية مارمرقس الرسول بالكويت — المواعيد محدثة ويمكن للآباء والخدام تعديلها مباشرة من لوحة الأدمن.", "updatedAt": 0, "items": [{"id": "sun-1", "day": "الأحد", "type": "liturgy", "title": "القداس الإلهي الأول", "time": "٤:٠٠ – ٦:٣٠ صباحاً", "place": "كاتدرائية مارمرقس — حولي", "note": ""}, {"id": "sun-2", "day": "الأحد", "type": "liturgy", "title": "القداس الإلهي الثاني", "time": "٧:٠٠ – ٩:٠٠ صباحاً", "place": "كاتدرائية مارمرقس — حولي", "note": ""}, {"id": "sun-3", "day": "الأحد", "type": "meeting", "title": "اجتماع دراسة الكتاب المقدس", "time": "٧:٠٠ – ٨:٣٠ مساءً", "place": "كاتدرائية مارمرقس — حولي", "note": "أسرة القديس يوحنا ذهبي الفم"}, {"id": "mon-1", "day": "الاثنين", "type": "liturgy", "title": "القداس الإلهي (في فترات الصوم)", "time": "١٢:٣٠ – ٣:٠٠ عصراً", "place": "كاتدرائية مارمرقس — حولي", "note": "خلال صوم الميلاد والصوم الكبير"}, {"id": "tue-1", "day": "الثلاثاء", "type": "liturgy", "title": "القداس الإلهي المسائي", "time": "٦:٠٠ – ٨:٣٠ مساءً", "place": "كاتدرائية مارمرقس — حولي", "note": ""}, {"id": "wed-1", "day": "الأربعاء", "type": "liturgy", "title": "القداس الإلهي", "time": "١٢:٣٠ – ٣:٠٠ عصراً", "place": "كاتدرائية مارمرقس — حولي", "note": "خلال صوم الميلاد والصوم الكبير"}, {"id": "wed-2", "day": "الأربعاء", "type": "liturgy", "title": "القداس الإلهي المسائي", "time": "٦:٣٠ – ٩:٠٠ مساءً", "place": "كنيسة العذراء والأنبا بيشوي — الأحمدي", "note": ""}, {"id": "thu-1", "day": "الخميس", "type": "liturgy", "title": "القداس الإلهي", "time": "١٢:٣٠ – ٣:٠٠ عصراً", "place": "كاتدرائية مارمرقس — حولي", "note": "خلال صوم الميلاد والصوم الكبير"}, {"id": "thu-2", "day": "الخميس", "type": "meeting", "title": "الاجتماع العام واجتماع الصلاة", "time": "٧:٠٠ – ٨:٣٠ مساءً", "place": "كاتدرائية مارمرقس — حولي", "note": ""}, {"id": "fri-1", "day": "الجمعة", "type": "liturgy", "title": "القداس الإلهي الأول", "time": "٥:٠٠ – ٧:٣٠ صباحاً", "place": "كاتدرائية مارمرقس — حولي", "note": ""}, {"id": "fri-2", "day": "الجمعة", "type": "liturgy", "title": "القداس الإلهي الثاني", "time": "٨:٠٠ – ١٠:٣٠ صباحاً", "place": "كاتدرائية مارمرقس — حولي", "note": ""}, {"id": "fri-3", "day": "الجمعة", "type": "meeting", "title": "اجتماعات الشباب وإعداد الخدام", "time": "٦:٣٠ – ١٠:٠٠ مساءً", "place": "كاتدرائية مارمرقس — حولي", "note": "شباب وشابات وإعداد خدام"}, {"id": "sat-1", "day": "السبت", "type": "liturgy", "title": "القداس الإلهي الأول", "time": "٥:٠٠ – ٧:٣٠ صباحاً", "place": "كاتدرائية مارمرقس — حولي", "note": ""}, {"id": "sat-2", "day": "السبت", "type": "liturgy", "title": "القداس الإلهي الثاني", "time": "٨:٠٠ – ١٠:٠٠ صباحاً", "place": "كاتدرائية مارمرقس — حولي", "note": ""}, {"id": "sat-3", "day": "السبت", "type": "liturgy", "title": "القداس الإلهي (الأحمدي)", "time": "٧:٣٠ – ١٠:٣٠ صباحاً", "place": "كنيسة العذراء والأنبا بيشوي — الأحمدي", "note": ""}, {"id": "sat-4", "day": "السبت", "type": "tasbeha", "title": "رفع بخور عشية وتسبحة نصف الليل", "time": "٦:٣٠ مساءً حتى منتصف الليل", "place": "كاتدرائية مارمرقس — حولي", "note": "تسبحة آحاد كيهك في شهر كيهك"}]};
+
+  var WEEK_DAYS_ORDER = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'مناسبة خاصة'];
+  var JS_DOW_TO_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var SCHED_TYPES = {
+    liturgy: { label: 'قداس إلهي', icon: '🍞' },
+    tasbeha: { label: 'تسبحة وعشية', icon: '🕯️' },
+    meeting: { label: 'اجتماع وخدمة', icon: '📖' },
+    special: { label: 'مناسبة خاصة', icon: '🌟' }
+  };
+
+  var schedSyncState = { synced: false, loading: false, lastFetchAt: 0 };
+
+  function cloneDefaultSchedules() {
+    return JSON.parse(JSON.stringify(DEFAULT_SCHEDULES));
+  }
+
+  function loadScheduleData() {
+    try {
+      var raw = localStorage.getItem(SCHED_STORAGE_KEY);
+      if (!raw) return cloneDefaultSchedules();
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.items)) return cloneDefaultSchedules();
+      return {
+        announcement: typeof parsed.announcement === 'string' ? parsed.announcement : '',
+        updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
+        items: parsed.items
+      };
+    } catch (e) {
+      return cloneDefaultSchedules();
+    }
+  }
+
+  function saveScheduleDataLocal(data) {
+    try {
+      localStorage.setItem(SCHED_STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function fetchSchedulesFromServer(force) {
+    if (navigator.onLine === false) return Promise.resolve(null);
+    if (schedSyncState.loading) return Promise.resolve(null);
+    if (!force && (Date.now() - schedSyncState.lastFetchAt) < 45000) return Promise.resolve(null);
+
+    schedSyncState.loading = true;
+    schedSyncState.lastFetchAt = Date.now();
+
+    return fetchWithTimeoutAI(
+      SCHED_ENDPOINT + '?church=' + encodeURIComponent(SCHED_CHURCH_ID) + '&t=' + Date.now(),
+      { cache: 'no-store' },
+      6500
+    )
+      .then(function (r) {
+        if (!r.ok) return null;
+        return r.json();
+      })
+      .then(function (data) {
+        if (data && Array.isArray(data.items) && data.items.length > 0) {
+          var local = loadScheduleData();
+          var serverTs = typeof data.updatedAt === 'number' ? data.updatedAt : Date.now();
+          if (serverTs >= (local.updatedAt || 0)) {
+            saveScheduleDataLocal({
+              announcement: typeof data.announcement === 'string' ? data.announcement : '',
+              updatedAt: serverTs,
+              items: data.items
+            });
+          }
+          schedSyncState.synced = true;
+          if (isHomePage()) renderScheduleHomeCard(document.getElementById('view'), true);
+          return data;
+        }
+        return null;
+      })
+      .catch(function () { return null; })
+      .finally(function () { schedSyncState.loading = false; });
+  }
+
+  function publishSchedulesToServer(pin, payload) {
+    if (navigator.onLine === false) {
+      return Promise.resolve({ mode: 'offline', ok: true });
+    }
+    return fetchWithTimeoutAI(SCHED_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        church: SCHED_CHURCH_ID,
+        pin: pin,
+        announcement: payload.announcement || '',
+        items: payload.items || []
+      })
+    }, 9000)
+      .then(function (r) {
+        if (r.status === 401) return { mode: 'unauthorized', ok: false };
+        if (r.status === 429) return { mode: 'ratelimit', ok: false };
+        if (r.status === 404 || r.status === 405) return { mode: 'local_fallback', ok: true };
+        if (!r.ok) return { mode: 'error', ok: false, status: r.status };
+        return r.json().then(function (d) { return { mode: 'cloud', ok: true, data: d }; });
+      })
+      .catch(function () {
+        return { mode: 'local_fallback', ok: true };
+      });
+  }
+
+  function formatScheduleShareText(data) {
+    var lines = ['⛪ مواعيد القداسات والخدمات — ' + CHURCH_BRAND];
+    if (data.announcement) lines.push('\n📢 ' + data.announcement);
+    WEEK_DAYS_ORDER.forEach(function (dayName) {
+      var dayItems = data.items.filter(function (it) { return it.day === dayName; });
+      if (!dayItems.length) return;
+      lines.push('\n📅 ' + dayName + ':');
+      dayItems.forEach(function (it) {
+        var meta = SCHED_TYPES[it.type] || SCHED_TYPES.liturgy;
+        lines.push('• ' + meta.icon + ' ' + it.title + ' (' + it.time + ')' + (it.place ? (' — ' + it.place) : '') + (it.note ? (' [' + it.note + ']') : ''));
+      });
+    });
+    return lines.join('\n');
+  }
+
+  function renderScheduleRowEl(it, showDay) {
+    var meta = SCHED_TYPES[it.type] || SCHED_TYPES.liturgy;
+    var row = document.createElement('div');
+    row.className = 'cs-sc-row';
+
+    var right = document.createElement('div');
+    right.style.minWidth = '0';
+    var t = document.createElement('div');
+    t.className = 'cs-sc-row-title';
+    t.textContent = meta.icon + ' ' + it.title + (showDay ? (' — ' + it.day) : '');
+
+    var m = document.createElement('div');
+    m.className = 'cs-sc-row-meta';
+    var mParts = [];
+    if (it.place) mParts.push('📍 ' + it.place);
+    if (it.note) mParts.push(it.note);
+    m.textContent = mParts.join(' • ');
+
+    right.appendChild(t);
+    if (mParts.length) right.appendChild(m);
+
+    var pill = document.createElement('span');
+    pill.className = 'cs-sc-time-pill';
+    pill.textContent = it.time || '';
+
+    row.appendChild(right);
+    row.appendChild(pill);
+    return row;
+  }
+
+  function openFullScheduleModal() {
+    var sidebar = document.getElementById('sidebar');
+    if (sidebar && window.innerWidth <= 768) {
+      sidebar.classList.remove('open');
+      if (document.body) document.body.classList.remove('sidebar-open');
+    }
+    var data = loadScheduleData();
+    var todayName = JS_DOW_TO_AR[new Date().getDay()];
+    var activeType = 'all';
+    var activeDay = 'all';
+
+    openModal('⛪ مواعيد القداسات والخدمات — ' + CHURCH_BRAND, function (body) {
+      if (data.announcement) {
+        var ban = document.createElement('div');
+        ban.className = 'cs-sc-banner';
+        ban.textContent = '📢 ' + data.announcement;
+        body.appendChild(ban);
+      }
+
+      var topActs = document.createElement('div');
+      topActs.style.cssText = 'display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px';
+
+      var adminBtn = document.createElement('button');
+      adminBtn.type = 'button';
+      adminBtn.className = 'cs-btn-primary';
+      adminBtn.textContent = '🔐 لوحة الأدمن (تعديل ورفع المواعيد)';
+      adminBtn.addEventListener('click', openScheduleAdminModal);
+
+      var shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'cs-btn-sec';
+      shareBtn.textContent = '📋 نسخ الجدول للواتساب';
+      shareBtn.addEventListener('click', function () {
+        var txt = formatScheduleShareText(loadScheduleData());
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { showToast('✅ تم نسخ جدول المواعيد للمشاركة'); }).catch(function () {});
+        }
+      });
+
+      var refreshBtn = document.createElement('button');
+      refreshBtn.type = 'button';
+      refreshBtn.className = 'cs-btn-sec';
+      refreshBtn.textContent = '🔄 تحديث';
+      refreshBtn.addEventListener('click', function () {
+        showToast('⏳ جاري التحقق من أحدث المواعيد...');
+        fetchSchedulesFromServer(true).then(function () {
+          data = loadScheduleData();
+          renderBody();
+          showToast('✅ تم التحديث');
+        });
+      });
+
+      topActs.appendChild(adminBtn);
+      topActs.appendChild(shareBtn);
+      topActs.appendChild(refreshBtn);
+      body.appendChild(topActs);
+
+      // Type filter tabs
+      var typeTabs = document.createElement('div');
+      typeTabs.className = 'cs-tabs';
+      [
+        { id: 'all', label: 'الكل' },
+        { id: 'liturgy', label: '🍞 القداسات' },
+        { id: 'tasbeha', label: '🕯️ التسبحة والعشيات' },
+        { id: 'meeting', label: '📖 الاجتماعات' },
+        { id: 'special', label: '🌟 المناسبات' }
+      ].forEach(function (tp) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cs-tab' + (tp.id === activeType ? ' cs-active' : '');
+        b.textContent = tp.label;
+        b.addEventListener('click', function () {
+          activeType = tp.id;
+          Array.prototype.forEach.call(typeTabs.children, function (c) { c.classList.remove('cs-active'); });
+          b.classList.add('cs-active');
+          renderBody();
+        });
+        typeTabs.appendChild(b);
+      });
+      body.appendChild(typeTabs);
+
+      // Day filter pills
+      var dayTabs = document.createElement('div');
+      dayTabs.className = 'cs-prop-list';
+      ['all'].concat(WEEK_DAYS_ORDER).forEach(function (d) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cs-prop-pill' + (d === activeDay ? ' cs-on' : '');
+        b.textContent = d === 'all' ? 'كل الأسبوع' : (d === todayName ? (d + ' (اليوم)') : d);
+        b.addEventListener('click', function () {
+          activeDay = d;
+          Array.prototype.forEach.call(dayTabs.children, function (c) { c.classList.remove('cs-on'); });
+          b.classList.add('cs-on');
+          renderBody();
+        });
+        dayTabs.appendChild(b);
+      });
+      body.appendChild(dayTabs);
+
+      var listWrap = document.createElement('div');
+      body.appendChild(listWrap);
+
+      function renderBody() {
+        listWrap.textContent = '';
+        var daysToShow = activeDay === 'all' ? WEEK_DAYS_ORDER : [activeDay];
+        var shownAny = false;
+
+        daysToShow.forEach(function (dayName) {
+          var rows = (data.items || []).filter(function (it) {
+            return it.day === dayName && (activeType === 'all' || it.type === activeType);
+          });
+          if (!rows.length) return;
+          shownAny = true;
+
+          var sec = document.createElement('div');
+          sec.className = 'cs-card-dark';
+          var h = document.createElement('div');
+          h.style.cssText = 'font-size:14px;font-weight:800;color:#ffe599;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center';
+          h.textContent = '📅 ' + dayName + (dayName === todayName ? ' — اليوم' : '');
+          sec.appendChild(h);
+
+          rows.forEach(function (it) {
+            sec.appendChild(renderScheduleRowEl(it, false));
+          });
+          listWrap.appendChild(sec);
+        });
+
+        if (!shownAny) {
+          var empty = document.createElement('div');
+          empty.className = 'cs-card-dark';
+          empty.style.textAlign = 'center';
+          empty.textContent = 'لا توجد مواعيد مسجلة لهذا التصنيف حالياً.';
+          listWrap.appendChild(empty);
+        }
+      }
+
+      renderBody();
+    });
+  }
+
+  function openScheduleAdminModal() {
+    var savedPin = '';
+    try { savedPin = sessionStorage.getItem(SCHED_ADMIN_PIN_KEY) || sessionStorage.getItem('ls_deacon_pin_' + SCHED_CHURCH_ID) || ''; } catch (e) {}
+
+    if (!savedPin) {
+      openModal('🔐 دخول الأدمن — إدارة مواعيد القداسات', function (body) {
+        var card = document.createElement('div');
+        card.className = 'cs-card-dark';
+        card.style.textAlign = 'center';
+
+        var p = document.createElement('p');
+        p.style.cssText = 'margin:0 0 12px;font-size:13.5px;line-height:1.7;color:#f7e2a0';
+        p.textContent = 'أدخل الرقم السري الخاص بإدارة الكنيسة (الأب الكاهن أو الخادم المسؤول) لرفع وتعديل مواعيد القداسات والتنبيهات:';
+
+        var inp = document.createElement('input');
+        inp.type = 'password';
+        inp.inputMode = 'numeric';
+        inp.className = 'cs-coptic-input';
+        inp.style.cssText = 'width:100%;max-width:240px;text-align:center;letter-spacing:4px;margin-bottom:12px';
+        inp.placeholder = '••••';
+        inp.autocomplete = 'off';
+
+        var btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap';
+
+        var okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'cs-btn-primary';
+        okBtn.textContent = '🔓 دخول للوحة الإدارة';
+
+        var backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'cs-btn-sec';
+        backBtn.textContent = 'عودة للجدول';
+        backBtn.addEventListener('click', openFullScheduleModal);
+
+        function tryLogin() {
+          var v = (inp.value || '').trim();
+          if (!v) { showToast('أدخل الرقم السري أولاً'); return; }
+          try { sessionStorage.setItem(SCHED_ADMIN_PIN_KEY, v); } catch (e) {}
+          openScheduleAdminDashboard(v);
+        }
+
+        okBtn.addEventListener('click', tryLogin);
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryLogin(); });
+
+        btnRow.appendChild(okBtn);
+        btnRow.appendChild(backBtn);
+        card.appendChild(p);
+        card.appendChild(inp);
+        card.appendChild(btnRow);
+        body.appendChild(card);
+        setTimeout(function () { inp.focus(); }, 60);
+      });
+      return;
+    }
+
+    openScheduleAdminDashboard(savedPin);
+  }
+
+  function openScheduleAdminDashboard(adminPin) {
+    var draft = loadScheduleData();
+    var editingId = null;
+
+    openModal('⚙️ لوحة إدارة مواعيد القداسات — ' + CHURCH_BRAND, function (body) {
+      // 1) Announcement editor
+      var annCard = document.createElement('div');
+      annCard.className = 'cs-card-dark';
+      var annLbl = document.createElement('label');
+      annLbl.style.cssText = 'display:block;font-size:12.5px;font-weight:800;color:#ffe599;margin-bottom:6px';
+      annLbl.textContent = '📢 تنبيه / إعلان هام يظهر في أعلى الصفحة الرئيسية (اختياري):';
+      var annInput = document.createElement('textarea');
+      annInput.rows = 2;
+      annInput.className = 'cs-coptic-input';
+      annInput.style.cssText = 'width:100%;font-size:13px';
+      annInput.placeholder = 'مثال: قداس عيد الميلاد المجيد الساعة ٧ مساءً بكاتدرائية مارمرقس بحولي...';
+      annInput.value = draft.announcement || '';
+      annInput.addEventListener('input', function () { draft.announcement = annInput.value.trim(); });
+      annCard.appendChild(annLbl);
+      annCard.appendChild(annInput);
+      body.appendChild(annCard);
+
+      // 2) Add / Edit form
+      var formCard = document.createElement('div');
+      formCard.className = 'cs-card-dark';
+      var formHeading = document.createElement('div');
+      formHeading.style.cssText = 'font-size:13.5px;font-weight:800;color:#ffe599;margin-bottom:8px';
+      formHeading.textContent = '➕ إضافة موعد قداس أو خدمة جديدة';
+      formCard.appendChild(formHeading);
+
+      var grid = document.createElement('div');
+      grid.className = 'cs-admin-form';
+
+      function makeField(labelTxt, inputEl, full) {
+        var wrap = document.createElement('div');
+        wrap.className = 'cs-admin-field' + (full ? ' cs-full' : '');
+        var l = document.createElement('label');
+        l.textContent = labelTxt;
+        wrap.appendChild(l);
+        wrap.appendChild(inputEl);
+        grid.appendChild(wrap);
+        return inputEl;
+      }
+
+      var daySel = document.createElement('select');
+      WEEK_DAYS_ORDER.forEach(function (d) {
+        var o = document.createElement('option');
+        o.value = d;
+        o.textContent = d;
+        daySel.appendChild(o);
+      });
+      makeField('اليوم', daySel, false);
+
+      var typeSel = document.createElement('select');
+      Object.keys(SCHED_TYPES).forEach(function (k) {
+        var o = document.createElement('option');
+        o.value = k;
+        o.textContent = SCHED_TYPES[k].icon + ' ' + SCHED_TYPES[k].label;
+        typeSel.appendChild(o);
+      });
+      makeField('النوع', typeSel, false);
+
+      var titleInp = document.createElement('input');
+      titleInp.type = 'text';
+      titleInp.placeholder = 'مثال: القداس الإلهي الأول';
+      makeField('اسم القداس أو الخدمة', titleInp, false);
+
+      var timeInp = document.createElement('input');
+      timeInp.type = 'text';
+      timeInp.placeholder = 'مثال: ٥:٠٠ – ٧:٣٠ صباحاً';
+      makeField('الموعد (من – إلى)', timeInp, false);
+
+      var placeInp = document.createElement('input');
+      placeInp.type = 'text';
+      placeInp.value = 'كاتدرائية مارمرقس — حولي';
+      placeInp.placeholder = 'المكان أو الكنيسة';
+      makeField('المكان', placeInp, false);
+
+      var noteInp = document.createElement('input');
+      noteInp.type = 'text';
+      noteInp.placeholder = 'ملاحظة اختيارية (صوم / اسم الكاهن)';
+      makeField('ملاحظة (اختياري)', noteInp, false);
+
+      formCard.appendChild(grid);
+
+      var formBtns = document.createElement('div');
+      formBtns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+
+      var addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'cs-btn-primary';
+      addBtn.textContent = '➕ إضافة للجدول';
+
+      var cancelEditBtn = document.createElement('button');
+      cancelEditBtn.type = 'button';
+      cancelEditBtn.className = 'cs-btn-sec';
+      cancelEditBtn.style.display = 'none';
+      cancelEditBtn.textContent = 'إلغاء التعديل';
+
+      function resetForm() {
+        editingId = null;
+        formHeading.textContent = '➕ إضافة موعد قداس أو خدمة جديدة';
+        addBtn.textContent = '➕ إضافة للجدول';
+        cancelEditBtn.style.display = 'none';
+        titleInp.value = '';
+        timeInp.value = '';
+        noteInp.value = '';
+      }
+
+      cancelEditBtn.addEventListener('click', resetForm);
+
+      addBtn.addEventListener('click', function () {
+        var t = (titleInp.value || '').trim();
+        var tm = (timeInp.value || '').trim();
+        if (!t || !tm) {
+          showToast('⚠️ اكتب اسم القداس/الخدمة والموعد أولاً');
+          return;
+        }
+        var entry = {
+          id: editingId || ('sc-' + Date.now() + '-' + Math.floor(Math.random() * 999)),
+          day: daySel.value,
+          type: typeSel.value,
+          title: t,
+          time: tm,
+          place: (placeInp.value || '').trim() || 'كاتدرائية مارمرقس — حولي',
+          note: (noteInp.value || '').trim()
+        };
+        if (editingId) {
+          for (var i = 0; i < draft.items.length; i++) {
+            if (draft.items[i].id === editingId) {
+              draft.items[i] = entry;
+              break;
+            }
+          }
+          showToast('✏️ تم تعديل الموعد في المسودة — اضغط «حفظ ونشر»');
+        } else {
+          draft.items.push(entry);
+          showToast('✅ تمت الإضافة للمسودة — اضغط «حفظ ونشر»');
+        }
+        resetForm();
+        renderAdminList();
+      });
+
+      formBtns.appendChild(addBtn);
+      formBtns.appendChild(cancelEditBtn);
+      formCard.appendChild(formBtns);
+      body.appendChild(formCard);
+
+      // 3) Publish Bar
+      var pubBar = document.createElement('div');
+      pubBar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px';
+
+      var pubBtn = document.createElement('button');
+      pubBtn.type = 'button';
+      pubBtn.className = 'cs-btn-primary';
+      pubBtn.style.cssText = 'flex:1 1 200px;background:#1b5e36;color:#fff;border:1.5px solid #8ee0a9';
+      pubBtn.textContent = '☁️ حفظ ونشر المواعيد لكل المصلين';
+
+      var resetDefBtn = document.createElement('button');
+      resetDefBtn.type = 'button';
+      resetDefBtn.className = 'cs-btn-sec';
+      resetDefBtn.textContent = '↺ استعادة الافتراضي';
+      resetDefBtn.addEventListener('click', function () {
+        draft = cloneDefaultSchedules();
+        annInput.value = draft.announcement;
+        renderAdminList();
+        showToast('تمت استعادة الجدول الافتراضي — اضغط «حفظ ونشر» لتثبيته');
+      });
+
+      var logoutBtn = document.createElement('button');
+      logoutBtn.type = 'button';
+      logoutBtn.className = 'cs-btn-sec';
+      logoutBtn.textContent = '🔒 خروج الأدمن';
+      logoutBtn.addEventListener('click', function () {
+        try { sessionStorage.removeItem(SCHED_ADMIN_PIN_KEY); } catch (e) {}
+        showToast('تم تسجيل الخروج من لوحة الأدمن');
+        openFullScheduleModal();
+      });
+
+      pubBtn.addEventListener('click', function () {
+        draft.announcement = (annInput.value || '').trim();
+        draft.updatedAt = Date.now();
+        pubBtn.disabled = true;
+        pubBtn.textContent = '⏳ جاري النشر...';
+
+        publishSchedulesToServer(adminPin, draft).then(function (res) {
+          pubBtn.disabled = false;
+          pubBtn.textContent = '☁️ حفظ ونشر المواعيد لكل المصلين';
+
+          if (res.mode === 'unauthorized') {
+            try { sessionStorage.removeItem(SCHED_ADMIN_PIN_KEY); } catch (e) {}
+            showToast('❌ الرقم السري غير صحيح — أعد إدخاله');
+            openScheduleAdminModal();
+            return;
+          }
+          if (res.mode === 'ratelimit') {
+            showToast('⛔ محاولات خاطئة كثيرة اليوم، يرجى المحاولة لاحقاً');
+            return;
+          }
+          if (!res.ok) {
+            showToast('⚠️ تعذر النشر حالياً — حاول مرة أخرى');
+            return;
+          }
+
+          saveScheduleDataLocal(draft);
+          if (isHomePage()) renderScheduleHomeCard(document.getElementById('view'), true);
+
+          if (res.mode === 'cloud') {
+            schedSyncState.synced = true;
+            showToast('✅ تم رفع ونشر المواعيد لجميع المصلين بنجاح!');
+          } else {
+            showToast('✅ تم حفظ المواعيد محلياً! (وللنشر للجميع أضف مسار /schedules على Cloudflare)');
+          }
+        });
+      });
+
+      pubBar.appendChild(pubBtn);
+      pubBar.appendChild(resetDefBtn);
+      pubBar.appendChild(logoutBtn);
+      body.appendChild(pubBar);
+
+      // 4) Current items list
+      var listHeader = document.createElement('div');
+      listHeader.style.cssText = 'font-size:13px;font-weight:800;color:#ffe599;margin-bottom:7px';
+      body.appendChild(listHeader);
+
+      var listWrap = document.createElement('div');
+      body.appendChild(listWrap);
+
+      function renderAdminList() {
+        listHeader.textContent = '📋 المواعيد المسجلة حالياً (' + draft.items.length + '):';
+        listWrap.textContent = '';
+
+        WEEK_DAYS_ORDER.forEach(function (dayName) {
+          draft.items.forEach(function (it) {
+            if (it.day !== dayName) return;
+            var meta = SCHED_TYPES[it.type] || SCHED_TYPES.liturgy;
+            var row = document.createElement('div');
+            row.className = 'cs-admin-item';
+
+            var info = document.createElement('div');
+            info.style.minWidth = '0';
+            var t = document.createElement('div');
+            t.style.cssText = 'font-size:13px;font-weight:800;color:#fff8e7';
+            t.textContent = '[' + it.day + '] ' + meta.icon + ' ' + it.title + ' — ' + it.time;
+            var sub = document.createElement('div');
+            sub.style.cssText = 'font-size:11.5px;opacity:.8';
+            sub.textContent = (it.place || '') + (it.note ? (' • ' + it.note) : '');
+            info.appendChild(t);
+            if (sub.textContent) info.appendChild(sub);
+
+            var acts = document.createElement('div');
+            acts.className = 'cs-admin-acts';
+
+            var editB = document.createElement('button');
+            editB.type = 'button';
+            editB.className = 'cs-mini-btn';
+            editB.textContent = '✏️';
+            editB.title = 'تعديل';
+            editB.addEventListener('click', function () {
+              editingId = it.id;
+              daySel.value = it.day;
+              typeSel.value = it.type || 'liturgy';
+              titleInp.value = it.title || '';
+              timeInp.value = it.time || '';
+              placeInp.value = it.place || '';
+              noteInp.value = it.note || '';
+              formHeading.textContent = '✏️ تعديل الموعد المحدد';
+              addBtn.textContent = '✓ حفظ التعديل في المسودة';
+              cancelEditBtn.style.display = '';
+              formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            var delB = document.createElement('button');
+            delB.type = 'button';
+            delB.className = 'cs-mini-btn cs-danger';
+            delB.textContent = '🗑️';
+            delB.title = 'حذف';
+            delB.addEventListener('click', function () {
+              draft.items = draft.items.filter(function (x) { return x.id !== it.id; });
+              renderAdminList();
+              showToast('تم الحذف من المسودة — اضغط «حفظ ونشر» لتأكيد التغيير');
+            });
+
+            acts.appendChild(editB);
+            acts.appendChild(delB);
+            row.appendChild(info);
+            row.appendChild(acts);
+            listWrap.appendChild(row);
+          });
+        });
+      }
+
+      renderAdminList();
+    });
+  }
+
+  function renderScheduleHomeCard(viewEl, force) {
+    if (!viewEl) return;
+    var data = loadScheduleData();
+    var todayName = JS_DOW_TO_AR[new Date().getDay()];
+    var sig = [
+      todayName,
+      data.updatedAt || 0,
+      (data.items || []).length,
+      (data.announcement || '').length,
+      schedSyncState.synced ? 1 : 0
+    ].join('|');
+
+    var card = document.getElementById('cs-schedule-card');
+    if (card && card.parentElement === viewEl && !force && card.getAttribute('data-cs-sig') === sig) {
+      return;
+    }
+
+    var todayItems = (data.items || []).filter(function (it) { return it.day === todayName; });
+    var specialItems = (data.items || []).filter(function (it) { return it.day === 'مناسبة خاصة'; });
+
+    if (!card || card.parentElement !== viewEl) {
+      if (card) card.remove();
+      card = document.createElement('section');
+      card.id = 'cs-schedule-card';
+      card.setAttribute('aria-label', 'مواعيد القداسات والخدمات');
+      var cdCard = document.getElementById('cs-countdown-card');
+      var streakCard = document.getElementById('bs-streak-card');
+      if (cdCard && cdCard.parentElement === viewEl && cdCard.nextSibling) {
+        viewEl.insertBefore(card, cdCard.nextSibling);
+      } else if (cdCard && cdCard.parentElement === viewEl) {
+        viewEl.appendChild(card);
+      } else if (streakCard && streakCard.parentElement === viewEl && streakCard.nextSibling) {
+        viewEl.insertBefore(card, streakCard.nextSibling);
+      } else {
+        viewEl.insertBefore(card, viewEl.firstChild);
+      }
+    }
+
+    card.setAttribute('data-cs-sig', sig);
+    card.textContent = '';
+
+    var head = document.createElement('div');
+    head.className = 'cs-sc-head';
+
+    var left = document.createElement('div');
+    var h3 = document.createElement('h3');
+    h3.className = 'cs-sc-title';
+    h3.textContent = '⛪ مواعيد القداسات والخدمات';
+    var sub = document.createElement('div');
+    sub.className = 'cs-sc-sub';
+    sub.textContent = CHURCH_BRAND + (schedSyncState.synced ? ' • ☁️ محدّث' : '');
+    left.appendChild(h3);
+    left.appendChild(sub);
+
+    var adminBtn = document.createElement('button');
+    adminBtn.type = 'button';
+    adminBtn.className = 'cs-sc-admin-btn';
+    adminBtn.textContent = '⚙️ إدارة (أدمن)';
+    adminBtn.addEventListener('click', openScheduleAdminModal);
+
+    head.appendChild(left);
+    head.appendChild(adminBtn);
+    card.appendChild(head);
+
+    if (data.announcement) {
+      var ban = document.createElement('div');
+      ban.className = 'cs-sc-banner';
+      ban.textContent = '📢 ' + data.announcement;
+      card.appendChild(ban);
+    }
+
+    var todayLbl = document.createElement('div');
+    todayLbl.className = 'cs-sc-today-lbl';
+    var tlLeft = document.createElement('span');
+    tlLeft.textContent = '📅 مواعيد اليوم (' + todayName + ')';
+    var tlRight = document.createElement('span');
+    tlRight.style.opacity = '.8';
+    tlRight.textContent = todayItems.length ? (todayItems.length + ' مواعيد') : 'اضغط لعرض جدول الأسبوع';
+    todayLbl.appendChild(tlLeft);
+    todayLbl.appendChild(tlRight);
+    card.appendChild(todayLbl);
+
+    var previewList = todayItems.concat(specialItems).slice(0, 4);
+    if (previewList.length) {
+      previewList.forEach(function (it) {
+        card.appendChild(renderScheduleRowEl(it, it.day === 'مناسبة خاصة'));
+      });
+    } else {
+      var noToday = document.createElement('div');
+      noToday.className = 'cs-sc-row';
+      noToday.textContent = 'لا توجد مواعيد مسجلة ليوم ' + todayName + ' — تصفح جدول الأسبوع الكامل بالأسفل.';
+      card.appendChild(noToday);
+    }
+
+    var foot = document.createElement('div');
+    foot.className = 'cs-sc-foot';
+
+    var fullBtn = document.createElement('button');
+    fullBtn.type = 'button';
+    fullBtn.className = 'cs-btn-primary';
+    fullBtn.textContent = '📅 جدول الأسبوع بالكامل';
+    fullBtn.addEventListener('click', openFullScheduleModal);
+
+    var editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'cs-btn-sec';
+    editBtn.textContent = '🔐 رفع / تعديل المواعيد';
+    editBtn.addEventListener('click', openScheduleAdminModal);
+
+    foot.appendChild(fullBtn);
+    foot.appendChild(editBtn);
+    card.appendChild(foot);
+  }
+
   /* =========================================================================
      9) زر سريع في القائمة الجانبية لفتح كل المميزات التفاعلية من أي صفحة
      ========================================================================= */
@@ -2217,6 +2962,7 @@
     var status = getLiturgicalStatus(new Date());
     openModal('✨ المميزات التفاعلية للكنيسة', function (body) {
       var list = [
+        { icon: '⛪', title: 'مواعيد القداسات والخدمات (مع لوحة الأدمن)', desc: 'مواعيد قداسات واجتماعات الكنيسة بالكويت مع إمكانية الرفع والتعديل للأدمن.', fn: openFullScheduleModal },
         { icon: '📅', title: 'عدّاد وأجندة الأعياد والأصوام', desc: 'الأعياد والأصوام القبطية، اللحن اليومي، ودرجة الصوم.', fn: function () { openFeastsCalendarModal(status); } },
         { icon: '✨', title: 'خريطة النبوات المضيئة', desc: 'أقواس نور تفاعلية تربط نبوات العهد القديم بتحقيقها في العهد الجديد.', fn: function () { openPropheciesModal(status.prophecyCat); } },
         { icon: '🗺️', title: 'مسار العائلة المقدسة في مصر', desc: 'خريطة تفاعلية ورحلة متحركة عبر ١٤ محطة من الفرما حتى درنكة.', fn: function () { openHolyFamilyModal(); } },
@@ -2241,18 +2987,30 @@
 
   function ensureSidebarButton() {
     var sidebar = document.getElementById('sidebar');
-    if (!sidebar || document.getElementById('cs-sidebar-hub-btn')) return;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'cs-sidebar-hub-btn';
-    btn.textContent = '✨ المميزات التفاعلية والنبوات';
-    btn.addEventListener('click', openCreativeHubPicker);
-
+    if (!sidebar) return;
     var deaconBtn = document.getElementById('ls-sidebar-deacon-btn');
     var foot = sidebar.querySelector('.side-foot');
-    if (deaconBtn) sidebar.insertBefore(btn, deaconBtn);
-    else if (foot) sidebar.insertBefore(btn, foot);
-    else sidebar.appendChild(btn);
+    var anchor = deaconBtn || foot || null;
+
+    if (!document.getElementById('cs-sidebar-sched-btn')) {
+      var sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.id = 'cs-sidebar-sched-btn';
+      sBtn.textContent = '⛪ مواعيد القداسات وإدارتها';
+      sBtn.addEventListener('click', openFullScheduleModal);
+      if (anchor) sidebar.insertBefore(sBtn, anchor);
+      else sidebar.appendChild(sBtn);
+    }
+
+    if (!document.getElementById('cs-sidebar-hub-btn')) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'cs-sidebar-hub-btn';
+      btn.textContent = '✨ المميزات التفاعلية والنبوات';
+      btn.addEventListener('click', openCreativeHubPicker);
+      if (anchor) sidebar.insertBefore(btn, anchor);
+      else sidebar.appendChild(btn);
+    }
   }
 
   /* =========================================================================
@@ -2267,10 +3025,13 @@
 
     if (isHomePage()) {
       renderCountdownCard(viewEl);
+      renderScheduleHomeCard(viewEl);
       hideVerseBar();
     } else {
       var cd = document.getElementById('cs-countdown-card');
       if (cd) cd.remove();
+      var sc = document.getElementById('cs-schedule-card');
+      if (sc) sc.remove();
       ensureBibleHint(viewEl);
     }
   }
@@ -2286,14 +3047,15 @@
     applyLiturgicalTheme(getLiturgicalStatus(new Date()));
     ensureSidebarButton();
     scheduleRefresh();
+    fetchSchedulesFromServer(false);
 
-    var OWN_IDS = { 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'mc-pills-slot': 1, 'mc-bottom-nav': 1 };
+    var OWN_IDS = { 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'bs-streak-card': 1, 'bs-bible-done-wrap': 1 };
     function isInjectedNode(n) {
       return Boolean(n && n.nodeType === 1 && (OWN_IDS[n.id] || (n.classList && n.classList.contains('bs-votd-wrap'))));
     }
     function isInjectedMutation(m) {
       var t = m.target;
-      if (t && t.closest && t.closest('#cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #mc-pills-slot, #mc-bottom-nav')) {
+      if (t && t.closest && t.closest('#cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap')) {
         return true;
       }
       if (m.type === 'childList') {

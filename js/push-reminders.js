@@ -1,13 +1,13 @@
 /* ============================================================================
    push-reminders.js — إشعارات سحابية (Web Push) لآية اليوم ومنبّه صلوات الأجبية
-   كنيسة الملاك ميخائيل والأنبا شنودة (khawaled-church)
+   تطبيق رفيقي — رفيقك القبطي اليومي (rafiqi-app)
    متصل بنفس السيرفر السحابي: church-push (Cloudflare Worker + KV)
    ============================================================================ */
 (function () {
   'use strict';
 
   var WORKER_URL = 'https://church-push.afraymnashaat842.workers.dev';
-  var CHURCH_ID = 'khawaled-church';
+  var CHURCH_ID = 'rafiqi-app';
   var DEFAULT_VAPID_PUBLIC_KEY = 'BB-uszCUFdw1zJwEgXqEI1C6xljM6ag6KgyNjLIvlqeAD_Zzcnio2rifpHGWMGLBuHLIZJC1mFNeTHwXGjQFoqs';
 
   var SEED_KEY = 'church_votd_seed_v1';
