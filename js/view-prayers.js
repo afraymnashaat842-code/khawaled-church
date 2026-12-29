@@ -12,6 +12,118 @@ function renderLxxPsalms(list) {
   return parts.map(p => `<div class="psalm-title">مزمور ${p.lxx}${p.p !== p.lxx ? ` <small class="muted">(بالكتاب المقدس: مزمور ${p.p})</small>` : ''}${p.f ? ` (${p.f}-${p.t})` : ''}</div>${renderVerses({ b: 18, c: p.p, v: p.f, v2: p.t })}`).join('');
 }
 
+
+/* تقسيم صلوات مقدمة باكر («هلم نسجد» و«أسألكم أنا الأسير في الرب» و«واحد هو الآب القدوس») كل صلاة في صفحة مستقلة */
+function agpNormMatch(s) {
+  return String(s || '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function agpSplitPrimeIntroPages(rawPages, hourId, hourName) {
+  if (!Array.isArray(rawPages) || !rawPages.length) return rawPages || [];
+  const isPrime = hourId === 'prime' || hourId === 'baker' || /باكر/.test(String(hourName || ''));
+  if (!isPrime) return rawPages;
+
+  const MARKERS = [
+    {
+      key: 'halomma',
+      title: 'هلم نسجد ونسأل المسيح إلهنا',
+      re: /^(?:(?:تسبحه\s+باكر|بدء\s+صلاه\s+باكر|هلم\s+نسجد)\s*[:\-–—]?\s*)?(?:(?:هلم|هلما|تعالوا)\s+نسجد|فلنسجد)(?:\s|$|[،,:؛.!])/,
+      hdrRe: /^(?:تسبحه\s+باكر|هلم\s+نسجد)\s*[:\-–—]?$/,
+    },
+    {
+      key: 'aseer',
+      title: 'أسألكم أنا الأسير في الرب (أفسس ٤: ١-٥)',
+      re: /(?:اسالكم|اطلب\s+اليكم|فاطلب\s+اليكم)\s+انا\s+الاسير\s+في\s+الرب/,
+      hdrRe: /^(?:(?:فصل\s+)?من\s+رساله\s+معلمنا\s+بولس.*افسس|(?:رساله\s+)?افسس\s*[\d٤]|الاسير\s+في\s+الرب).*$/,
+    },
+    {
+      key: 'wahed',
+      title: 'واحد هو الآب القدوس',
+      re: /^واحد\s+هو\s+الاب\s+القدوس/,
+      hdrRe: /^(?:واحد\s+هو\s+الاب\s+القدوس|تسبحه\s+الثالوث)\s*[:\-–—]?$/,
+    },
+    {
+      key: 'creed',
+      title: 'بدء قانون الإيمان',
+      re: /^(?:نعظمك\s+يا\s+ام\s+النور|بالحقيقه\s+نومن\s+باله\s+واحد)/,
+      hdrRe: /^(?:بدء\s+قانون\s+الايمان|قانون\s+الايمان(?:\s+الارثوذكسي)?)\s*[:\-–—]?$/,
+    },
+  ];
+
+  const out = [];
+  for (let pi = 0; pi < rawPages.length; pi++) {
+    const pg = rawPages[pi];
+    if (!pg || typeof pg.text !== 'string') {
+      out.push(pg);
+      continue;
+    }
+
+    const lines = pg.text.split(/\r?\n/);
+    const cuts = []; // { lineIdx, key, title }
+    const seenKeys = new Set();
+
+    for (let li = 0; li < lines.length; li++) {
+      const nLine = agpNormMatch(lines[li]);
+      if (!nLine) continue;
+
+      for (let mi = 0; mi < MARKERS.length; mi++) {
+        const mk = MARKERS[mi];
+        if (seenKeys.has(mk.key)) continue;
+
+        if (mk.re.test(nLine)) {
+          // لو السطر الذي قبله مباشرة هو عنوان قصير تابع لنفس الصلاة نضمّه لبداية الصفحة الجديدة
+          let startIdx = li;
+          let prev = li - 1;
+          while (prev >= 0 && !agpNormMatch(lines[prev])) prev--;
+          if (prev >= 0 && mk.hdrRe && mk.hdrRe.test(agpNormMatch(lines[prev]))) {
+            const lastCut = cuts.length ? cuts[cuts.length - 1].lineIdx : -1;
+            if (prev > lastCut) startIdx = prev;
+          }
+          cuts.push({ lineIdx: startIdx, key: mk.key, title: mk.title });
+          seenKeys.add(mk.key);
+          break;
+        }
+      }
+    }
+
+    // نطبّق التقسيم فقط لو وُجد أكثر من قسم في نفس الصفحة، أو وُجد أحد الثلاثة بعد نص سابق في نفس الصفحة
+    const hasLeadingText = cuts.length > 0 && lines.slice(0, cuts[0].lineIdx).some(l => agpNormMatch(l).length > 0);
+    if (cuts.length === 0 || (cuts.length === 1 && !hasLeadingText)) {
+      out.push(pg);
+      continue;
+    }
+
+    if (hasLeadingText) {
+      const leadText = lines.slice(0, cuts[0].lineIdx).join('\n').trim();
+      if (leadText) {
+        out.push({ ...pg, text: leadText });
+      }
+    }
+
+    for (let ci = 0; ci < cuts.length; ci++) {
+      const start = cuts[ci].lineIdx;
+      const end = (ci + 1 < cuts.length) ? cuts[ci + 1].lineIdx : lines.length;
+      const chunkText = lines.slice(start, end).join('\n').trim();
+      if (chunkText) {
+        out.push({
+          ...pg,
+          title: cuts[ci].title,
+          text: chunkText,
+        });
+      }
+    }
+  }
+  return out;
+}
+
 Views.agpeya = (id, svcIdx) => {
   const cur = currentHour();
   const book = window.AGPEYA_BOOK || null;
@@ -80,7 +192,7 @@ Views.agpeya = (id, svcIdx) => {
       `<a class="${i === sIdx ? 'on' : ''}" href="#/agpeya/midnight/${i}">${esc(s.name)}</a>`
     ).join('')}</div>`;
   } else if (hBook && Array.isArray(hBook.pages)) {
-    pages = hBook.pages;
+    pages = agpSplitPrimeIntroPages(hBook.pages, hMeta.id, hMeta.name);
   }
 
   const toolbarHtml = `<div class="card" style="margin-bottom:10px">
@@ -145,6 +257,11 @@ Views.agpeya = (id, svcIdx) => {
         <button type="button" class="btn gold sm" id="agp-next">الصفحة التالية ⬅</button>
       </div>
       <div id="agp-pages">${pagesHtml}</div>
+      <div class="row" style="justify-content:space-between;margin-top:10px;gap:8px" id="agp-nav-row-btm">
+        <button type="button" class="btn ghost sm" id="agp-prev-btm">➡ الصفحة السابقة</button>
+        <span class="badge b-lord" id="agp-counter-btm">صفحة ١ / ${pages.length}</span>
+        <button type="button" class="btn gold sm" id="agp-next-btm">الصفحة التالية ⬅</button>
+      </div>
     </div>
     ${footerHtml}`;
 
@@ -157,7 +274,10 @@ Views.agpeya = (id, svcIdx) => {
       const jBtns = Array.from($$('.agp-jbtn'));
       const prevBtn = $('#agp-prev');
       const nextBtn = $('#agp-next');
+      const prevBtnBtm = $('#agp-prev-btm');
+      const nextBtnBtm = $('#agp-next-btm');
       const navRow = $('#agp-nav-row');
+      const navRowBtm = $('#agp-nav-row-btm');
       let curP = 0;
 
       const showPage = (i, scrollTop) => {
@@ -165,17 +285,25 @@ Views.agpeya = (id, svcIdx) => {
         curP = Math.max(0, Math.min(secEls.length - 1, i));
         const isBook = store.get('agp_mode', 'book') === 'book';
         if (navRow) navRow.style.display = isBook ? 'flex' : 'none';
+        if (navRowBtm) navRowBtm.style.display = isBook ? 'flex' : 'none';
         secEls.forEach((el, idx) => { el.style.display = (!isBook || idx === curP) ? '' : 'none'; });
         jBtns.forEach((b, idx) => b.classList.toggle('on', isBook && idx === curP));
+        const ctrText = `صفحة ${curP + 1} / ${secEls.length}`;
         const ctr = $('#agp-counter');
-        if (ctr) ctr.textContent = `صفحة ${curP + 1} / ${secEls.length}`;
+        const ctrBtm = $('#agp-counter-btm');
+        if (ctr) ctr.textContent = ctrText;
+        if (ctrBtm) ctrBtm.textContent = ctrText;
         if (prevBtn) prevBtn.disabled = curP === 0;
         if (nextBtn) nextBtn.disabled = curP >= secEls.length - 1;
+        if (prevBtnBtm) prevBtnBtm.disabled = curP === 0;
+        if (nextBtnBtm) nextBtnBtm.disabled = curP >= secEls.length - 1;
         if (scrollTop && wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
 
       if (prevBtn) prevBtn.addEventListener('click', () => showPage(curP - 1, true));
       if (nextBtn) nextBtn.addEventListener('click', () => showPage(curP + 1, true));
+      if (prevBtnBtm) prevBtnBtm.addEventListener('click', () => showPage(curP - 1, true));
+      if (nextBtnBtm) nextBtnBtm.addEventListener('click', () => showPage(curP + 1, true));
       jBtns.forEach(b => b.addEventListener('click', () => showPage(Number(b.dataset.pidx), true)));
 
       // Arabic RTL book swipe: swipe right (dx > 0) -> next page, swipe left (dx < 0) -> previous page

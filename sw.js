@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'rafiqi-offline-v8';
-const UPDATE_NOTE = 'تحديث رفيقي v8 — تغيير صوت الترحيب عند فتح التطبيق إلى مقطع «يسوع رفيقي»';
+const CACHE_NAME = 'rafiqi-offline-v9';
+const UPDATE_NOTE = 'تحديث رفيقي v9 — إضافة مقدمات القطمارس الطقسية الكاملة، وتقسيم صلوات باكر بالأجبية، ووضع تقليب الصفحات يمين وشمال في الخولاجي';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",

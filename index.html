@@ -3735,5 +3735,175 @@
 })();
 </script>
 <!-- MODERN_COPTIC_BOTTOM_NAV_END -->
+
+<!-- KATAMEROS_LITURGICAL_INTROS_START -->
+<script>
+(function () {
+  'use strict';
+
+  function normArLite(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه');
+  }
+
+  function extractRefFromCard(card, headingText) {
+    var ref = null;
+    var link = card.querySelector('a[href^="#/bible/"]');
+    if (link) {
+      var m = (link.getAttribute('href') || '').match(/^#\/bible\/(\d+)\/(\d+)/);
+      if (m) ref = { b: Number(m[1]), c: Number(m[2]) };
+    }
+    var mRange = String(headingText || '').match(/([\d٠-٩]+)\s*[:：]\s*([\d٠-٩]+)(?:\s*[-–—،,]\s*([\d٠-٩]+))?/);
+    if (mRange) {
+      ref = ref || {};
+      if (!ref.c) ref.c = mRange[1];
+      ref.v = mRange[2];
+      if (mRange[3]) ref.v2 = mRange[3];
+    }
+    return ref;
+  }
+
+  function detectReadingKind(headingText) {
+    var n = normArLite(headingText);
+    if (/مزمور/.test(n)) return 'psalm';
+    if (/انجيل|بشاره/.test(n)) return 'gospel';
+    if (/بولس/.test(n)) return 'pauline';
+    if (/كاثوليكون/.test(n)) return 'catholic';
+    if (/ابركسيس/.test(n)) return 'acts';
+    return '';
+  }
+
+  function insertIntroAndClosing(card, kind, headingText, CI) {
+    if (!card || card.dataset.litIntroDone === '1') return;
+    var ref = extractRefFromCard(card, headingText);
+    var introTxt = '';
+    if (kind === 'psalm') introTxt = CI.psalmIntro(ref, headingText);
+    else if (kind === 'gospel') introTxt = CI.gospelIntro(ref, headingText);
+    else if (kind === 'pauline') introTxt = CI.paulineIntro(ref, headingText);
+    else if (kind === 'catholic') introTxt = CI.catholicIntro(ref, headingText);
+    else if (kind === 'acts') introTxt = CI.actsIntro(ref, headingText);
+    if (!introTxt) return;
+
+    var container = (card.tagName === 'DETAILS') ? (card.querySelector('.body') || card) : card;
+    var firstVerse = container.querySelector('.verses, .verse, .prayer, p');
+
+    var introDiv = document.createElement('div');
+    introDiv.className = 'lit-kat-intro';
+    introDiv.textContent = introTxt;
+
+    if (firstVerse && firstVerse.parentNode === container) {
+      container.insertBefore(introDiv, firstVerse);
+    } else if (card.tagName === 'DETAILS') {
+      container.insertBefore(introDiv, container.firstChild);
+    } else {
+      var hdrEl = card.querySelector('h2, h3, h4, .row');
+      if (hdrEl && hdrEl.parentNode === container && hdrEl.nextSibling) {
+        container.insertBefore(introDiv, hdrEl.nextSibling);
+      } else {
+        container.appendChild(introDiv);
+      }
+    }
+
+    if (CI.CLOSINGS[kind]) {
+      var alreadyHas = kind === 'psalm' && /هللويا/.test(container.textContent || '');
+      if (!alreadyHas) {
+        var closeDiv = document.createElement('div');
+        closeDiv.className = 'lit-kat-closing';
+        closeDiv.textContent = CI.CLOSINGS[kind];
+        container.appendChild(closeDiv);
+      }
+    }
+
+    card.dataset.litIntroDone = '1';
+    card.dataset.litKind = kind;
+    if (kind === 'gospel') {
+      card.dataset.litEv = CI.detectEvangelist(ref, headingText) || '';
+    }
+  }
+
+  function enhanceKatamerosView() {
+    var h = (location.hash || '').toLowerCase();
+    if (!h.startsWith('#/katameros')) return;
+    var CI = window.CopticLitIntros;
+    var view = document.getElementById('view');
+    if (!CI || !view) return;
+
+    var candidates = Array.from(view.querySelectorAll('.card, details.section, .ref-block'));
+    var readingCards = [];
+
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      // تجاهل الكروت الحاوية التي تضم كروتاً فرعية بداخلها
+      if (el.querySelector('.card, details.section, .ref-block')) continue;
+      var hdr = el.querySelector('summary, h3, h4, h2, .ref-title, b');
+      if (!hdr) continue;
+      var hdrTxt = (hdr.textContent || '').trim();
+      if (!hdrTxt || hdrTxt.length > 220) continue;
+      var kind = detectReadingKind(hdrTxt);
+      if (!kind) continue;
+
+      insertIntroAndClosing(el, kind, hdrTxt, CI);
+      readingCards.push({ el: el, kind: kind, hdrTxt: hdrTxt });
+    }
+
+    // إضافة إعلان «قفوا بخوف أمام الله وانصتوا لسماع الإنجيل المقدس...» قبل كل مزمور وإنجيل
+    for (var j = 0; j < readingCards.length; j++) {
+      var item = readingCards[j];
+      if (item.kind !== 'gospel') continue;
+      if (item.el.dataset.litBannerDone === '1') continue;
+
+      var ev = item.el.dataset.litEv || '';
+      var anchorEl = item.el;
+      if (j > 0 && readingCards[j - 1].kind === 'psalm' && readingCards[j - 1].el.parentNode === item.el.parentNode) {
+        anchorEl = readingCards[j - 1].el;
+      }
+
+      if (anchorEl.previousElementSibling && anchorEl.previousElementSibling.classList && anchorEl.previousElementSibling.classList.contains('lit-kat-banner')) {
+        item.el.dataset.litBannerDone = '1';
+        continue;
+      }
+
+      var banner = document.createElement('div');
+      banner.className = 'lit-kat-banner';
+      banner.textContent = CI.gospelStandBanner(ev);
+      if (anchorEl.parentNode) {
+        anchorEl.parentNode.insertBefore(banner, anchorEl);
+      }
+      item.el.dataset.litBannerDone = '1';
+    }
+  }
+
+  var timer = null;
+  function scheduleEnhance() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(enhanceKatamerosView, 60);
+  }
+
+  function boot() {
+    window.addEventListener('hashchange', scheduleEnhance);
+    var view = document.getElementById('view');
+    if (view && typeof MutationObserver !== 'undefined') {
+      var mo = new MutationObserver(function () {
+        if ((location.hash || '').toLowerCase().startsWith('#/katameros')) {
+          scheduleEnhance();
+        }
+      });
+      mo.observe(view, { childList: true, subtree: true });
+    }
+    scheduleEnhance();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- KATAMEROS_LITURGICAL_INTROS_END -->
+
 </body>
 </html>

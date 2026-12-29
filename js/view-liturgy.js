@@ -544,6 +544,202 @@
       font-size: 13.5px;
       margin-bottom: 10px;
     }
+
+    .lit-jump-pill.on {
+      background: #4a0f1f;
+      color: #f7e2a0;
+      border-color: #e5c158;
+    }
+    /* === مقدمات القطمارس الطقسية (على طراز القطمارس القبطي) === */
+    .lit-kat-banner {
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.02em;
+      line-height: 1.85;
+      color: #9c1b32;
+      background: rgba(139, 26, 46, .07);
+      border: 1.5px solid rgba(197, 155, 39, .45);
+      border-radius: 13px;
+      padding: 11px 14px;
+      margin: 6px 0 12px;
+    }
+    [data-theme="dark"] .lit-kat-banner {
+      color: #f08a8a;
+      background: rgba(240, 138, 138, .09);
+      border-color: rgba(240, 138, 138, .32);
+    }
+    .lit-kat-sec-title {
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.12em;
+      color: #9e6b00;
+      margin: 4px 0 6px;
+    }
+    [data-theme="dark"] .lit-kat-sec-title {
+      color: #f0b857;
+    }
+    .lit-kat-intro {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.96em;
+      line-height: 1.85;
+      color: #9c1b32;
+      margin: 4px 0 10px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(139, 26, 46, .05);
+    }
+    [data-theme="dark"] .lit-kat-intro {
+      color: #ee8686;
+      background: rgba(238, 134, 134, .07);
+    }
+    .lit-kat-closing {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.94em;
+      line-height: 1.7;
+      color: #9e6b00;
+      margin: 10px 0 2px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(197, 155, 39, .42);
+    }
+    [data-theme="dark"] .lit-kat-closing {
+      color: #f0c26c;
+    }
+    /* === وضع الصفحات والتقليب يمين/شمال في الخولاجي === */
+    .lit-book-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--card, #fff);
+      border: 1px solid var(--line, rgba(128,128,128,.24));
+    }
+    .lit-page-select {
+      flex: 1 1 170px;
+      min-width: 140px;
+      max-width: 100%;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(197,155,39,.55);
+      background: var(--card, #fff);
+      color: inherit;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lit-progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(197, 155, 39, .18);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .lit-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6e1830, #e5c158);
+      border-radius: 999px;
+      transition: width .22s ease;
+    }
+    .lit-page-card {
+      background: var(--card, #fff);
+      border: 1.5px solid var(--line, rgba(128,128,128,.24));
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.06);
+      animation: litFadeIn .18s ease;
+    }
+    @keyframes litFadeIn {
+      from { opacity: .45; transform: translateY(3px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .lit-page-stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 11px;
+      margin: -4px -4px 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4a0f1f, #6e1830);
+      color: #f7e2a0;
+      font-size: 13px;
+      font-weight: 800;
+      border-right: 4px solid #e5c158;
+    }
+    .lit-page-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--line, rgba(128,128,128,.25));
+    }
+    .lit-page-hdr h3 {
+      margin: 0;
+      font-size: 17px;
+      flex: 1 1 180px;
+      line-height: 1.45;
+    }
+    .lit-book-btm {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .lit-book-btm .btn {
+      flex: 1 1 140px;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 12px;
+      font-weight: 800;
+    }
+    .lit-swipe-hint {
+      text-align: center;
+      font-size: 12px;
+      opacity: .72;
+      margin-top: 7px;
+    }
+    .lit-search-results {
+      background: var(--card, #fff);
+      border: 1.5px solid var(--gold, #c59b27);
+      border-radius: 12px;
+      padding: 8px;
+      margin: -6px 0 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      display: none;
+    }
+    .lit-sr-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: right;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .lit-sr-item:hover {
+      background: rgba(197, 155, 39, .15);
+    }
+
     .wake-lock-btn.is-on {
       background: #e5c158 !important;
       color: #2b0711 !important;
@@ -555,6 +751,7 @@
 
 function getLitPrefs() {
   return {
+    view: store.get('lit_view', 'book'),          // 'book' (صفحات تقليب) | 'scroll' (عرض الكل)
     mode: store.get('lit_mode', 'practical'),     // 'practical' | 'full'
     rubrics: store.get('lit_rubrics', 'hide'),    // 'hide' | 'show'
     lang: store.get('lit_lang', 'both'),          // 'both' | 'ar' | 'coptic'
@@ -838,24 +1035,219 @@ function litBuildInlineReadingsCard(tab) {
   </div>`;
 }
 
-function litRenderRefsHtml(refs, titlePrefix) {
+
+/* ============================================================
+   المقدمات والختامات الطقسية للقطمارس (العشية • باكر • البولس • الكاثوليكون • الإبركسيس • القداس)
+   ============================================================ */
+window.CopticLitIntros = (function () {
+  const EVANGELISTS = {
+    39: 'متى',
+    40: 'مرقس',
+    41: 'لوقا',
+    42: 'يوحنا',
+  };
+
+  const PAULINE_NAMES = {
+    44: 'إلى أهل رومية',
+    45: 'الأولى إلى أهل كورنثوس',
+    46: 'الثانية إلى أهل كورنثوس',
+    47: 'إلى أهل غلاطية',
+    48: 'إلى أهل أفسس',
+    49: 'إلى أهل فيلبي',
+    50: 'إلى أهل كولوسي',
+    51: 'الأولى إلى أهل تسالونيكي',
+    52: 'الثانية إلى أهل تسالونيكي',
+    53: 'الأولى إلى تلميذه تيموثاوس',
+    54: 'الثانية إلى تلميذه تيموثاوس',
+    55: 'إلى تلميذه تيطس',
+    56: 'إلى فليمون',
+    57: 'إلى العبرانيين',
+  };
+
+  const CATHOLIC_NAMES = {
+    58: 'يعقوب الرسول',
+    59: 'بطرس الرسول الأولى',
+    60: 'بطرس الرسول الثانية',
+    61: 'يوحنا الرسول الأولى',
+    62: 'يوحنا الرسول الثانية',
+    63: 'يوحنا الرسول الثالثة',
+    64: 'يهوذا الرسول',
+  };
+
+  function norm(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه');
+  }
+
+  function detectEvangelist(ref, labelText) {
+    if (ref && EVANGELISTS[ref.b]) return EVANGELISTS[ref.b];
+    const n = norm(labelText);
+    if (/متي/.test(n)) return 'متى';
+    if (/مرقس/.test(n)) return 'مرقس';
+    if (/لوقا/.test(n)) return 'لوقا';
+    if (/يوحنا/.test(n) && !/الاولي|الثانيه|الثالثه|١|٢|٣|1|2|3|رساله/.test(n)) return 'يوحنا';
+    return '';
+  }
+
+  function detectPauline(ref, labelText) {
+    if (ref && PAULINE_NAMES[ref.b]) return PAULINE_NAMES[ref.b];
+    const n = norm(labelText);
+    if (/روميه/.test(n)) return PAULINE_NAMES[44];
+    if (/كورنثوس.*(?:2|٢|ثاني)/.test(n) || /(?:2|٢)\s*كورنثوس/.test(n)) return PAULINE_NAMES[46];
+    if (/كورنثوس/.test(n)) return PAULINE_NAMES[45];
+    if (/غلاطيه/.test(n)) return PAULINE_NAMES[47];
+    if (/افسس/.test(n)) return PAULINE_NAMES[48];
+    if (/فيلبي/.test(n)) return PAULINE_NAMES[49];
+    if (/كولوسي/.test(n)) return PAULINE_NAMES[50];
+    if (/تسالونيكي.*(?:2|٢|ثاني)/.test(n) || /(?:2|٢)\s*تسالونيكي/.test(n)) return PAULINE_NAMES[52];
+    if (/تسالونيكي/.test(n)) return PAULINE_NAMES[51];
+    if (/تيموثاوس.*(?:2|٢|ثاني)/.test(n) || /(?:2|٢)\s*تيموثاوس/.test(n)) return PAULINE_NAMES[54];
+    if (/تيموثاوس/.test(n)) return PAULINE_NAMES[53];
+    if (/تيطس/.test(n)) return PAULINE_NAMES[55];
+    if (/فليمون/.test(n)) return PAULINE_NAMES[56];
+    if (/عبراني/.test(n)) return PAULINE_NAMES[57];
+    return '';
+  }
+
+  function detectCatholic(ref, labelText) {
+    if (ref && CATHOLIC_NAMES[ref.b]) return CATHOLIC_NAMES[ref.b];
+    const n = norm(labelText);
+    if (/يعقوب/.test(n)) return CATHOLIC_NAMES[58];
+    if (/بطرس.*(?:2|٢|ثاني)/.test(n) || /(?:2|٢)\s*بطرس/.test(n)) return CATHOLIC_NAMES[60];
+    if (/بطرس/.test(n)) return CATHOLIC_NAMES[59];
+    if (/يوحنا.*(?:3|٣|ثالث)/.test(n) || /(?:3|٣)\s*يوحنا/.test(n)) return CATHOLIC_NAMES[63];
+    if (/يوحنا.*(?:2|٢|ثاني)/.test(n) || /(?:2|٢)\s*يوحنا/.test(n)) return CATHOLIC_NAMES[62];
+    if (/يوحنا/.test(n)) return CATHOLIC_NAMES[61];
+    if (/يهوذا/.test(n)) return CATHOLIC_NAMES[64];
+    return '';
+  }
+
+  function formatRefNums(ref, labelText) {
+    if (ref && ref.c) {
+      if (ref.v && ref.v2 && ref.v !== ref.v2) return `( ${ref.c} : ${ref.v} - ${ref.v2} )`;
+      if (ref.v) return `( ${ref.c} : ${ref.v} )`;
+      return `( ${ref.c} )`;
+    }
+    const m = String(labelText || '').match(/([\d٠-٩]+)\s*[:：]\s*([\d٠-٩]+(?:\s*[-–—،,]\s*[\d٠-٩]+)?)/);
+    if (m) return `( ${m[1]} : ${m[2]} )`;
+    return '';
+  }
+
+  function gospelStandBanner(evangelist) {
+    const evPart = evangelist
+      ? `فصلٌ من بشارةِ معلمنا مار ${evangelist} البشيرِ والتلميذِ الطاهرِ بركاتُه على جميعِنا آمين.`
+      : 'فصلٌ من البشارةِ المقدسةِ بركاتُها على جميعِنا آمين.';
+    return `قفوا بخوفٍ أمامَ اللهِ وانصتوا لسماعِ الإنجيلِ المقدس. ${evPart}`;
+  }
+
+  function psalmIntro(ref, labelText) {
+    const nums = formatRefNums(ref, labelText);
+    return `من مزاميرِ أبينا داودَ النبيِّ والملكِ بركتُه علينا آمين${nums ? ' ' + nums : ''}`;
+  }
+
+  function gospelIntro(ref, labelText) {
+    const nums = formatRefNums(ref, labelText);
+    return `مباركٌ الآتي باسمِ الربِّ إلهِ القوات، ربُّنا وإلهُنا ومخلّصُنا وملكُنا كلُّنا يسوعُ المسيحُ ابنُ اللهِ الحيِّ الذي له المجدُ الدائمُ إلى الأبدِ آمين${nums ? ' ' + nums : ''}`;
+  }
+
+  function paulineIntro(ref, labelText) {
+    const ep = detectPauline(ref, labelText);
+    const nums = formatRefNums(ref, labelText);
+    return `بولسُ عبدُ ربنا يسوعَ المسيحِ المدعو رسولاً، المفرزُ لبشرى الله — فصلٌ من رسالةِ معلمنا بولسَ الرسولِ${ep ? ' ' + ep : ''} بركتُه على جميعِنا آمين${nums ? ' ' + nums : ''}`;
+  }
+
+  function catholicIntro(ref, labelText) {
+    const ca = detectCatholic(ref, labelText);
+    const nums = formatRefNums(ref, labelText);
+    return `الكاثوليكون — فصلٌ من رسالةِ معلمنا ${ca || 'الرسول'} بركتُه على جميعِنا آمين${nums ? ' ' + nums : ''}`;
+  }
+
+  function actsIntro(ref, labelText) {
+    const nums = formatRefNums(ref, labelText);
+    return `الإبركسيس — فصلٌ من أعمالِ آبائنا الرسلِ الأطهارِ المشمولين بنعمةِ الروحِ القدسِ بركتُهم المقدسةُ فلتكن معنا آمين${nums ? ' ' + nums : ''}`;
+  }
+
+  const CLOSINGS = {
+    psalm: 'هللويا.',
+    gospel: 'والمجدُ للهِ دائماً أبدياً آمين.',
+    pauline: 'نعمةُ اللهِ الآبِ فلتكن مع جميعِكم يا آبائي وإخوتي آمين.',
+    catholic: 'لا تحبوا العالم ولا الأشياء التي في العالم، لأن العالم يمضي وشهوته معه، أما من يصنع مشيئة الله فيثبت إلى الأبد. آمين.',
+    acts: 'لم تزل كلمةُ الربِّ تنمو وتزداد وتعتز وتثبت في بيعةِ اللهِ المقدسةِ. آمين.',
+  };
+
+  return {
+    detectEvangelist,
+    detectPauline,
+    detectCatholic,
+    formatRefNums,
+    gospelStandBanner,
+    psalmIntro,
+    gospelIntro,
+    paulineIntro,
+    catholicIntro,
+    actsIntro,
+    CLOSINGS,
+  };
+})();
+
+function litRenderRefsHtml(refs, titlePrefix, kind) {
   if (!refs || !refs.length) return '';
   const canRender = (typeof hasBible !== 'undefined' && hasBible && typeof renderVerses === 'function');
+  const CI = window.CopticLitIntros;
   return refs.map(r => {
     const lbl = (typeof refLabel === 'function') ? refLabel(r) : '';
     const hdr = titlePrefix ? `${titlePrefix} — ${lbl}` : lbl;
     const versesHtml = canRender
       ? renderVerses(r)
       : `<div class="muted">نص الكتاب المقدس غير متاح حالياً (${esc(lbl)}).</div>`;
+
+    let introHtml = '';
+    let closingHtml = '';
+    if (CI && kind) {
+      let introTxt = '';
+      if (kind === 'psalm') introTxt = CI.psalmIntro(r, lbl);
+      else if (kind === 'gospel') introTxt = CI.gospelIntro(r, lbl);
+      else if (kind === 'pauline') introTxt = CI.paulineIntro(r, lbl);
+      else if (kind === 'catholic') introTxt = CI.catholicIntro(r, lbl);
+      else if (kind === 'acts') introTxt = CI.actsIntro(r, lbl);
+      if (introTxt) introHtml = `<div class="lit-kat-intro">${esc(introTxt)}</div>`;
+      if (CI.CLOSINGS[kind]) {
+        const alreadyHas = kind === 'psalm' && /هللويا/.test(versesHtml);
+        if (!alreadyHas) closingHtml = `<div class="lit-kat-closing">${esc(CI.CLOSINGS[kind])}</div>`;
+      }
+    }
+
     return `<div class="lrm-reading-card">
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">
         <h4 style="margin:0;flex:1">${esc(hdr)}</h4>
         <a class="lrm-fbtn lrm-open-chap" href="#/bible/${r.b}/${r.c}" style="font-size:11.5px;padding:3px 9px">افتح الإصحاح</a>
       </div>
+      ${introHtml}
       ${versesHtml}
+      ${closingHtml}
     </div>`;
   }).join('');
 }
+
+function litRenderGospelPairHtml(psalmRefs, gospelRefs, psalmTitle, gospelTitle) {
+  const hasP = Array.isArray(psalmRefs) && psalmRefs.length > 0;
+  const hasG = Array.isArray(gospelRefs) && gospelRefs.length > 0;
+  if (!hasP && !hasG) return '';
+  let banner = '';
+  if (hasG && window.CopticLitIntros) {
+    const firstG = gospelRefs[0];
+    const gLbl = (typeof refLabel === 'function') ? refLabel(firstG) : '';
+    const ev = window.CopticLitIntros.detectEvangelist(firstG, gLbl);
+    banner = `<div class="lit-kat-banner">${esc(window.CopticLitIntros.gospelStandBanner(ev))}</div>`;
+  }
+  return banner
+    + (hasP ? litRenderRefsHtml(psalmRefs, psalmTitle, 'psalm') : '')
+    + (hasG ? litRenderRefsHtml(gospelRefs, gospelTitle, 'gospel') : '');
+}
+
 
 let litModalKeyHandler = null;
 let litModalHashHandler = null;
@@ -932,35 +1324,31 @@ function openLiturgyReadingsModal(initialPart, contextTab) {
     }
 
     if (partId === 'p') {
-      return litRenderRefsHtml(rec.p, '✉ البولس (من رسائل معلمنا بولس الرسول)');
+      return litRenderRefsHtml(rec.p, '✉ البولس', 'pauline');
     }
     if (partId === 'c') {
-      return litRenderRefsHtml(rec.c, '✉ الكاثوليكون (الرسائل الجامعة)');
+      return litRenderRefsHtml(rec.c, '✉ الكاثوليكون', 'catholic');
     }
     if (partId === 'x') {
-      return litRenderRefsHtml(rec.x, '📖 الإبركسيس (أعمال آبائنا الرسل)');
+      return litRenderRefsHtml(rec.x, '📖 الإبركسيس', 'acts');
     }
     if (partId === 'pr') {
       return litRenderRefsHtml(rec.pr, '📜 نبوات الصوم الكبير');
     }
     if (partId === 'gospel') {
-      return litRenderRefsHtml(rec.lp, '🎵 مزمور القداس')
-        + litRenderRefsHtml(rec.lg, '✝ إنجيل القداس (فصل من البشارة المقدسة)');
+      return litRenderGospelPairHtml(rec.lp, rec.lg, '🎵 مزمور القداس', '✝ إنجيل القداس');
     }
     if (partId === 'bokhour') {
-      return litRenderRefsHtml(rec.vp, '🕯 عشية — المزمور')
-        + litRenderRefsHtml(rec.vg, '🕯 عشية — الإنجيل المقدس')
-        + litRenderRefsHtml(rec.mp, '☀ باكر — المزمور')
-        + litRenderRefsHtml(rec.mg, '☀ باكر — الإنجيل المقدس');
+      return litRenderGospelPairHtml(rec.vp, rec.vg, '🕯 مزمور عشية', '🕯 إنجيل عشية')
+        + litRenderGospelPairHtml(rec.mp, rec.mg, '☀ مزمور باكر', '☀ إنجيل باكر');
     }
     if (partId === 'all') {
       return (rec.pr && rec.pr.length ? litRenderRefsHtml(rec.pr, '📜 النبوات') : '')
-        + litRenderRefsHtml(rec.p, '✉ البولس')
-        + litRenderRefsHtml(rec.c, '✉ الكاثوليكون')
-        + litRenderRefsHtml(rec.x, '📖 الإبركسيس')
+        + litRenderRefsHtml(rec.p, '✉ البولس', 'pauline')
+        + litRenderRefsHtml(rec.c, '✉ الكاثوليكون', 'catholic')
+        + litRenderRefsHtml(rec.x, '📖 الإبركسيس', 'acts')
         + (bundle.stories.length ? `<div class="lrm-reading-card"><h4>🕊 سنكسار اليوم (${esc(bundle.shortCoptic)})</h4>${bundle.stories.map(st => `<div style="margin-bottom:10px"><b>• ${esc(st.t)}</b>${st.b ? `<div class="prayer" style="white-space:pre-line;margin-top:4px">${esc(litCleanSynText(st.b))}</div>` : ''}</div>`).join('')}</div>` : '')
-        + litRenderRefsHtml(rec.lp, '🎵 مزمور القداس')
-        + litRenderRefsHtml(rec.lg, '✝ إنجيل القداس');
+        + litRenderGospelPairHtml(rec.lp, rec.lg, '🎵 مزمور القداس', '✝ إنجيل القداس');
     }
     return '';
   };
@@ -1755,10 +2143,51 @@ function openLiturgyFractionsModal() {
 }
 
 /* ---------------- 1. الخولاجي والقداس الإلهي ---------------- */
+function renderRoleInnerBody(item, prefs) {
+  const hasBlocks = Array.isArray(item.blocks) && item.blocks.length > 0;
+  const hasCo = hasBlocks
+    ? Boolean(item.hasCo || item.blocks.some(b => b[0] === 'p' && b[2] && b[2].trim()))
+    : Boolean(item.coptic && item.coptic.trim());
+
+  let inner = '';
+  if (hasBlocks) {
+    inner = renderBlocksBody(item.blocks, prefs);
+  } else {
+    const showAr = prefs.lang === 'both' || prefs.lang === 'ar' || !hasCo;
+    const showCo = hasCo && (prefs.lang === 'both' || prefs.lang === 'coptic');
+    const twoCol = showAr && showCo && prefs.cols === '2col';
+
+    if (showAr && showCo) {
+      inner = `<div class="lit-bilingual ${twoCol ? 'cols-2' : ''}">
+        <div class="lit-col-box">
+          <div class="lit-col-lbl">📖 العربي</div>
+          ${formatPrayerLines(item.text, false)}
+        </div>
+        <div class="lit-col-box lit-col-coptic">
+          <div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>
+          ${formatPrayerLines(item.coptic, true)}
+        </div>
+      </div>`;
+    } else if (showCo) {
+      inner = `<div class="lit-col-box lit-col-coptic">
+        <div class="lit-col-lbl">Ⲁ القبطي المعرّب</div>
+        ${formatPrayerLines(item.coptic, true)}
+      </div>`;
+    } else {
+      inner = `<div class="lit-col-box">${formatPrayerLines(item.text, false)}</div>`;
+    }
+  }
+  return { inner, hasCo };
+}
+
+window._litPageMap = window._litPageMap || {};
+
 Views.liturgy = (tab) => {
   tab = tab || 'basil';
   const L = window.LITURGY_BOOK || null;
   const prefs = getLitPrefs();
+  const isBookCapable = ['basil', 'gregory', 'cyril', 'bokhour', 'fractions'].includes(tab);
+  const isBookMode = isBookCapable && prefs.view === 'book';
 
   const tabs = [
     ['basil', '🍞 القداس الباسيلي'],
@@ -1770,10 +2199,12 @@ Views.liturgy = (tab) => {
     ['rituals', '🕯 طقوس خاصة'],
   ];
 
+  let bookPagesMeta = []; // { pidx, stageIdx, stageName, title, searchBlob }
+
   const renderToolbar = (titleText, subText, stages, showModeFilter) => {
     const jumpHtml = (stages && stages.length > 1)
       ? `<div class="lit-jump-bar">
-          ${stages.map((s, si) => `<button type="button" class="lit-jump-pill" data-action="lit-jump" data-target="lit-stg-${si}">${esc(s.section)}</button>`).join('')}
+          ${stages.map((s, si) => `<button type="button" class="lit-jump-pill" data-action="lit-jump" data-stage="${si}" data-target="lit-stg-${si}">${esc(s.section)}</button>`).join('')}
         </div>`
       : '';
 
@@ -1787,10 +2218,14 @@ Views.liturgy = (tab) => {
         ${(tab === 'basil' || tab === 'gregory' || tab === 'cyril') && L && L.fractions && L.fractions.length ? `<button type="button" class="btn ghost sm" data-action="lit-fractions">📜 القسمة</button>` : ''}
         <button type="button" class="btn ghost sm lit-pl-trigger" data-action="lit-praylist" data-ptab="all">${litCountPrayList() > 0 ? `🙏 قائمة صلاتي (${litCountPrayList()})` : '🙏 قائمة صلاتي'}</button>
         ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
-        <button class="btn ghost sm" data-action="lit-toggle-all" data-open="1">📂 طيّ الكل</button>
+        ${!isBookMode ? '<button class="btn ghost sm" data-action="lit-toggle-all" data-open="1">📂 طيّ الكل</button>' : ''}
         <button class="btn ghost sm" data-action="print">🖨</button>
       </div>
       <div class="lit-ctl-row">
+        ${isBookCapable ? `<div class="lit-seg" title="طريقة تصفح الصلوات">
+          <button type="button" class="${prefs.view === 'book' ? 'on' : ''}" data-action="lit-set-view" data-v="book">📖 صفحات (تقليب)</button>
+          <button type="button" class="${prefs.view === 'scroll' ? 'on' : ''}" data-action="lit-set-view" data-v="scroll">📜 عرض الكل</button>
+        </div>` : ''}
         ${showModeFilter ? `<div class="lit-seg" title="فلتر التركيز أثناء الصلاة">
           <button type="button" class="${prefs.mode === 'practical' ? 'on' : ''}" data-action="lit-set-mode" data-v="practical">🙏 صلاة عملية</button>
           <button type="button" class="${prefs.mode === 'full' ? 'on' : ''}" data-action="lit-set-mode" data-v="full">📖 كامل (بالسريات)</button>
@@ -1812,7 +2247,8 @@ Views.liturgy = (tab) => {
       </div>
       ${jumpHtml}
     </div>
-    <input type="search" id="lit-q" placeholder="🔍 ابحث سريعاً عن أي صلاة أو أوشية أو مرد في هذا القداس..." style="width:100%;margin-bottom:12px">`;
+    <input type="search" id="lit-q" placeholder="🔍 ابحث سريعاً عن أي صلاة أو أوشية أو مرد في هذا القداس..." style="width:100%;margin-bottom:12px">
+    ${isBookMode ? '<div id="lit-search-results" class="lit-search-results"></div>' : ''}`;
   };
 
   const renderStages = (secs, injectInlineAtReadings) => {
@@ -1822,6 +2258,112 @@ Views.liturgy = (tab) => {
     let fracInserted = false;
     const allowFracInline = (tab === 'basil' || tab === 'gregory' || tab === 'cyril') && Boolean(L && L.fractions && L.fractions.length);
     const allowPrayInline = (tab === 'basil' || tab === 'gregory' || tab === 'cyril' || tab === 'bokhour');
+
+    if (isBookMode) {
+      const flatPages = [];
+      const optGroups = [];
+
+      (secs || []).forEach((sec, si) => {
+        const items = (sec.items || []).filter(it => {
+          if (prefs.mode === 'practical' && it.secret) { hiddenCount++; return false; }
+          return true;
+        });
+        if (!items.length) return;
+        const secTitle = sec.section || '';
+        const secTitlesBlob = secTitle + ' ' + items.map(x => x.title || '').join(' ');
+        let stageInlineCard = '';
+        if (injectInlineAtReadings && !inlineInserted && /موعوظين|قراءات|بولس|ابركسيس|إبركسيس|إنجيل|انجيل/.test(secTitle)) {
+          stageInlineCard += litBuildInlineReadingsCard(tab);
+          inlineInserted = true;
+        }
+        if (allowPrayInline && !prayListInserted && /أواشي|اواشي|الأواشي|المرضى|الراقدين|الترحيم|المجمع/.test(secTitlesBlob)) {
+          stageInlineCard += litBuildInlinePrayListCard();
+          prayListInserted = true;
+        }
+        if (allowFracInline && !fracInserted && /قسمة|القسمة|القسم/.test(secTitlesBlob)) {
+          stageInlineCard += litBuildInlineFractionCard();
+          fracInserted = true;
+        }
+
+        const groupOpts = [];
+        items.forEach((it, ii) => {
+          const pidx = flatPages.length;
+          const cls = it.role === 'priest' ? 'role-priest' : it.role === 'deacon' ? 'role-deacon' : 'role-people';
+          const lbl = it.role === 'priest' ? 'الكاهن' : it.role === 'deacon' ? 'الشماس' : 'الشعب';
+          const { inner, hasCo } = renderRoleInnerBody(it, prefs);
+          const itemInline = (ii === 0 && stageInlineCard) ? stageInlineCard : '';
+          flatPages.push({
+            pidx,
+            stageIdx: si,
+            stageName: secTitle,
+            title: it.title || '',
+            cls,
+            lbl,
+            secret: Boolean(it.secret),
+            hasCo,
+            itemInline,
+            inner,
+          });
+          groupOpts.push({ pidx, title: it.title || '' });
+          bookPagesMeta.push({
+            pidx,
+            stageIdx: si,
+            stageName: secTitle,
+            title: it.title || '',
+            searchBlob: `${secTitle} ${it.title || ''} ${it.text || ''} ${it.coptic || ''}`,
+          });
+        });
+        optGroups.push({ stageName: secTitle, opts: groupOpts });
+      });
+
+      const totalPages = flatPages.length;
+      if (!totalPages) return '<div class="card muted">لا توجد صلوات للعرض حالياً.</div>';
+
+      const selectHtml = `<select id="lit-page-sel" class="lit-page-select" aria-label="اختر الصلاة">
+        ${optGroups.map(g => `<optgroup label="${esc(g.stageName)}">
+          ${g.opts.map(o => `<option value="${o.pidx}">${o.pidx + 1}. ${esc(o.title)}</option>`).join('')}
+        </optgroup>`).join('')}
+      </select>`;
+
+      const cardsHtml = flatPages.map(pg => `
+        <article class="lit-page-card" data-pidx="${pg.pidx}" data-stage="${pg.stageIdx}" style="display:none">
+          <div class="lit-page-stage-bar">
+            <span>⛪ ${esc(pg.stageName)}</span>
+            <span>صلاة ${pg.pidx + 1} / ${totalPages}</span>
+          </div>
+          ${pg.itemInline}
+          <div class="lit-page-hdr">
+            <span class="role-tag ${pg.cls}">${pg.lbl}</span>
+            <h3>${esc(pg.title)}</h3>
+            ${pg.secret ? '<span class="lit-secret-badge">سرية / اختيارية</span>' : ''}
+            ${pg.hasCo ? '<span class="lit-secret-badge" style="color:var(--gold,#b88a24)">Ⲁ قبطي</span>' : ''}
+          </div>
+          <div class="lit-page-body">${pg.inner}</div>
+        </article>`).join('');
+
+      const fallbackInline = (injectInlineAtReadings && !inlineInserted) ? litBuildInlineReadingsCard(tab) : '';
+      const note = hiddenCount > 0
+        ? `<div class="muted" style="font-size:12.5px;margin-bottom:8px">✨ وضع <b>الصلاة العملية</b> أخفى <b>${hiddenCount}</b> صلاة سرية/بديلة — اضغط «📖 كامل (بالسريات)» لإظهارها.</div>`
+        : '';
+
+      return `${note}${fallbackInline}
+        <div id="lit-book-wrap" data-tab="${esc(tab)}" data-total="${totalPages}">
+          <div class="lit-book-top">
+            <button type="button" class="btn ghost sm" id="lit-prev-top">➡ السابقة</button>
+            ${selectHtml}
+            <button type="button" class="btn gold sm" id="lit-next-top">التالية ⬅</button>
+          </div>
+          <div class="lit-progress-track"><div class="lit-progress-fill" id="lit-prog-fill" style="width:${Math.round(100 / totalPages)}%"></div></div>
+          <div id="lit-pages-host">${cardsHtml}</div>
+          <div class="lit-book-btm">
+            <button type="button" class="btn ghost" id="lit-prev-btm">➡ الصلاة السابقة</button>
+            <button type="button" class="btn gold" id="lit-next-btm">الصلاة التالية ⬅</button>
+          </div>
+          <div class="lit-swipe-hint">👆 اسحب يميناً للصلاة التالية أو يساراً للسابقة • أو اختر أي مرحلة من الشريط بالأعلى</div>
+        </div>`;
+    }
+
+    // === وضع عرض الكل (التمرير التقليدي) ===
     const html = (secs || []).map((sec, si) => {
       const items = (sec.items || []).filter(it => {
         if (prefs.mode === 'practical' && it.secret) { hiddenCount++; return false; }
@@ -1889,7 +2431,7 @@ Views.liturgy = (tab) => {
   } else if (tab === 'fractions') {
     const secs = (L && L.fractions) ? L.fractions : [];
     content = secs.length
-      ? renderToolbar('صلوات القسم المقدسة', 'جميع صلوات القسم السنوية والموسمية والأعياد — ابحث باسم الموسم أو العيد.', secs, false) + renderStages(secs)
+      ? renderToolbar('صلوات القسم المقدسة', 'جميع صلوات القسم السنوية والموسمية والأعياد — ابحث باسم الموسم أو العيد.', secs, false) + renderStages(secs, false)
       : `<div class="card muted">لا توجد صلوات قسم محمّلة حالياً.</div>`;
   } else if (tab === 'rituals') {
     const rituals = (window.APP_EXTRAS && Array.isArray(window.APP_EXTRAS.rituals)) ? window.APP_EXTRAS.rituals : [];
@@ -1941,6 +2483,120 @@ Views.liturgy = (tab) => {
     html: `<div id="lit-root" class="${fontCls} ${rubricCls}"><div class="tabs">${tabs.map(([k, n]) => `<a class="${tab === k ? 'on' : ''}" href="#/liturgy/${k}">${n}</a>`).join('')}</div>${content}</div>`,
     after: () => {
       const inp = $('#lit-q');
+      const wrap = $('#lit-book-wrap');
+
+      if (wrap && isBookMode) {
+        const cards = Array.from($$('.lit-page-card'));
+        const total = cards.length;
+        const sel = $('#lit-page-sel');
+        const prevTop = $('#lit-prev-top');
+        const nextTop = $('#lit-next-top');
+        const prevBtm = $('#lit-prev-btm');
+        const nextBtm = $('#lit-next-btm');
+        const progFill = $('#lit-prog-fill');
+        const jumpPills = Array.from($$('.lit-jump-pill'));
+        const savedIdx = Number(window._litPageMap[tab]) || 0;
+        let curP = Math.max(0, Math.min(total - 1, savedIdx));
+
+        const showLitPage = (idx, scrollTop) => {
+          if (!total) return;
+          curP = Math.max(0, Math.min(total - 1, idx));
+          window._litPageMap[tab] = curP;
+
+          cards.forEach((c, i) => { c.style.display = (i === curP) ? '' : 'none'; });
+          if (sel) sel.value = String(curP);
+          if (progFill) progFill.style.width = `${Math.round(((curP + 1) * 100) / total)}%`;
+
+          const curStage = cards[curP] ? cards[curP].dataset.stage : '';
+          jumpPills.forEach(p => {
+            const on = p.dataset.stage === curStage;
+            p.classList.toggle('on', on);
+          });
+
+          const prevMeta = curP > 0 ? bookPagesMeta[curP - 1] : null;
+          const nextMeta = curP < total - 1 ? bookPagesMeta[curP + 1] : null;
+
+          if (prevTop) prevTop.disabled = curP === 0;
+          if (nextTop) nextTop.disabled = curP >= total - 1;
+          if (prevBtm) {
+            prevBtm.disabled = curP === 0;
+            prevBtm.textContent = prevMeta
+              ? `➡ السابق: ${prevMeta.title.slice(0, 26)}${prevMeta.title.length > 26 ? '…' : ''}`
+              : '➡ بداية القداس';
+          }
+          if (nextBtm) {
+            nextBtm.disabled = curP >= total - 1;
+            nextBtm.textContent = nextMeta
+              ? `التالي: ${nextMeta.title.slice(0, 28)}${nextMeta.title.length > 28 ? '…' : ''} ⬅`
+              : '✅ نهاية القداس';
+          }
+          if (scrollTop) {
+            wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        };
+
+        window._litBookJumpStage = (stageIdx) => {
+          const targetIdx = cards.findIndex(c => c.dataset.stage === String(stageIdx));
+          if (targetIdx !== -1) showLitPage(targetIdx, true);
+        };
+
+        if (prevTop) prevTop.addEventListener('click', () => showLitPage(curP - 1, true));
+        if (nextTop) nextTop.addEventListener('click', () => showLitPage(curP + 1, true));
+        if (prevBtm) prevBtm.addEventListener('click', () => showLitPage(curP - 1, true));
+        if (nextBtm) nextBtm.addEventListener('click', () => showLitPage(curP + 1, true));
+        if (sel) sel.addEventListener('change', (e) => showLitPage(Number(e.target.value), true));
+
+        // سحب يمين للتالي ويسار للسابق (بنفس اتجاه الأجبية والقطمارس)
+        let sx = 0, sy = 0, ignoreSwipe = false;
+        wrap.addEventListener('touchstart', (e) => {
+          if (!e.touches || !e.touches.length) return;
+          ignoreSwipe = Boolean(e.target && e.target.closest && e.target.closest('.lit-jump-bar, select, input, button, a'));
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+        }, { passive: true });
+        wrap.addEventListener('touchend', (e) => {
+          if (ignoreSwipe || !e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx > 0) showLitPage(curP + 1, true);
+            else showLitPage(curP - 1, true);
+          }
+        }, { passive: true });
+
+        // البحث السريع في وضع الصفحات يعرض قائمة نتائج فورية تقفز مباشرة للصفحة المطلوبة
+        const srBox = $('#lit-search-results');
+        if (inp && srBox) {
+          inp.addEventListener('input', (e) => {
+            const q = normAr(e.target.value);
+            if (!q) {
+              srBox.style.display = 'none';
+              srBox.innerHTML = '';
+              return;
+            }
+            const matches = bookPagesMeta.filter(m => normAr(m.searchBlob).includes(q)).slice(0, 25);
+            if (!matches.length) {
+              srBox.innerHTML = '<div class="muted" style="padding:6px 8px;font-size:13px">لم يُعثر على صلاة مطابقة.</div>';
+            } else {
+              srBox.innerHTML = matches.map(m =>
+                `<button type="button" class="lit-sr-item" data-go-pidx="${m.pidx}"><span><b>${m.pidx + 1}. ${esc(m.title)}</b></span><small class="muted">${esc(m.stageName)}</small></button>`
+              ).join('');
+              srBox.querySelectorAll('[data-go-pidx]').forEach(b => {
+                b.addEventListener('click', () => {
+                  showLitPage(Number(b.getAttribute('data-go-pidx')), true);
+                  srBox.style.display = 'none';
+                });
+              });
+            }
+            srBox.style.display = 'block';
+          });
+        }
+
+        showLitPage(curP, false);
+        return;
+      }
+
+      window._litBookJumpStage = null;
       if (inp) inp.addEventListener('input', (e) => {
         const q = normAr(e.target.value);
         $$('.lit-sec').forEach(el => {
@@ -1953,6 +2609,7 @@ Views.liturgy = (tab) => {
   };
 };
 
+Actions['lit-set-view'] = (btn) => { store.set('lit_view', btn.dataset.v === 'scroll' ? 'scroll' : 'book'); route(); };
 Actions['lit-set-mode'] = (btn) => { store.set('lit_mode', btn.dataset.v); route(); };
 Actions['lit-set-rubrics'] = (btn) => {
   const v = btn.dataset.v === 'show' ? 'show' : 'hide';
@@ -1982,6 +2639,10 @@ Actions['lit-toggle-all'] = (btn) => {
   document.querySelectorAll('.lit-sec').forEach(el => { if (el.style.display !== 'none') el.open = open; });
 };
 Actions['lit-jump'] = (btn) => {
+  if (typeof window._litBookJumpStage === 'function' && btn.dataset.stage !== undefined) {
+    window._litBookJumpStage(btn.dataset.stage);
+    return;
+  }
   const el = document.getElementById(btn.dataset.target);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
