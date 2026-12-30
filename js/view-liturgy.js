@@ -740,6 +740,153 @@
       background: rgba(197, 155, 39, .15);
     }
 
+
+    /* === قداس اليوم الجاهز في كتاب واحد (v10) === */
+    .lit-today-banner {
+      background: linear-gradient(135deg, #4a0f1f 0%, #6e1830 58%, #3c0b19 100%);
+      color: #fff6e0;
+      border: 1.5px solid #e5c158;
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(74, 15, 31, .22);
+    }
+    .lit-today-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .lit-today-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #ffe8a3;
+      line-height: 1.35;
+    }
+    .lit-today-meta {
+      font-size: 12.5px;
+      color: rgba(255, 246, 224, .9);
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+    .lit-today-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(229, 193, 88, .42);
+    }
+    .lit-today-seg {
+      display: inline-flex;
+      border: 1px solid rgba(229, 193, 88, .55);
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, .2);
+    }
+    .lit-today-seg button {
+      border: 0;
+      background: transparent;
+      color: #fff6e0;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lit-today-seg button.on {
+      background: #e5c158;
+      color: #2b0711;
+    }
+    .lit-today-frac-sel {
+      flex: 1 1 200px;
+      min-width: 170px;
+      max-width: 100%;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 193, 88, .65);
+      background: rgba(0, 0, 0, .28);
+      color: #fff6e0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lit-today-frac-sel option {
+      background: #2b0711;
+      color: #fff6e0;
+    }
+    .lit-today-frac-inline-sel {
+      flex: 1 1 210px;
+      min-width: 160px;
+      max-width: 100%;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(197, 155, 39, .65);
+      background: var(--card, #fff);
+      color: inherit;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lit-today-auto-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4a0f1f, #6e1830);
+      color: #ffe8a3;
+      border: 1px solid #e5c158;
+      font-weight: 800;
+    }
+    .lit-page-card.is-today-auto {
+      border-color: #c59b27;
+      box-shadow: 0 6px 20px rgba(197, 155, 39, .15);
+    }
+    .lit-today-plist-box {
+      background: linear-gradient(135deg, rgba(27, 94, 54, .06), rgba(197, 155, 39, .12));
+      border: 1.5px solid rgba(197, 155, 39, .55);
+      border-radius: 13px;
+      padding: 12px 13px;
+    }
+    .lit-today-plist-group {
+      margin-bottom: 11px;
+    }
+    .lit-today-plist-group h4 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      color: var(--accent, #6e1830);
+    }
+    [data-theme="dark"] .lit-today-plist-group h4 {
+      color: #ffe599;
+    }
+    .lit-today-plist-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .lit-today-plist-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--card, #fff);
+      border: 1px solid var(--line, rgba(128,128,128,.28));
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .tabs a.lit-tab-today {
+      border-color: #c59b27 !important;
+      font-weight: 800 !important;
+    }
+    .tabs a.lit-tab-today:not(.on) {
+      background: rgba(197, 155, 39, .14) !important;
+    }
+
     .wake-lock-btn.is-on {
       background: #e5c158 !important;
       color: #2b0711 !important;
@@ -839,6 +986,18 @@ function renderBlocksBody(blocks, prefs) {
 }
 
 function renderRoleBlock(item, prefs, idxId) {
+  if (item && item._customHtml) {
+    const cls = item.role === 'priest' ? 'role-priest' : item.role === 'deacon' ? 'role-deacon' : 'role-people';
+    const lbl = item._roleLabel || (item.role === 'priest' ? 'الكاهن' : item.role === 'deacon' ? 'الشماس' : 'الشعب');
+    return `<details class="section lit-sec lit-is-today-auto" id="${idxId}" open>
+      <summary>
+        <span class="role-tag ${cls}">${esc(lbl)}</span>
+        <b>${esc(item.title)}</b>
+        ${item._autoBadge ? `<span class="lit-today-auto-badge">${esc(item._autoBadge)}</span>` : ''}
+      </summary>
+      <div class="body">${item._customHtml}</div>
+    </details>`;
+  }
   const cls = item.role === 'priest' ? 'role-priest' : item.role === 'deacon' ? 'role-deacon' : 'role-people';
   const lbl = item.role === 'priest' ? 'الكاهن' : item.role === 'deacon' ? 'الشماس' : 'الشعب';
   const hasBlocks = Array.isArray(item.blocks) && item.blocks.length > 0;
@@ -2182,14 +2341,467 @@ function renderRoleInnerBody(item, prefs) {
 
 window._litPageMap = window._litPageMap || {};
 
+
+/* ============================================================
+   محرك «قداس اليوم الجاهز في كتاب واحد» (Auto-Assembled Liturgy — v10)
+   يدمج تلقائياً: تقديم الحمل + قراءات اليوم بمقدماتها + السنكسار +
+   القداس المختار (الباسيلي/الغريغوري/الكيرلسي) + قائمة صلاتي +
+   صلاة القسمة المناسبة لموسم اليوم + التوزيع في صفحات متصلة قابلة للتقليب
+   ============================================================ */
+function litTodayNorm(s) {
+  return String(s || '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function litTodayCollectFractions(L, det) {
+  const secs = (L && Array.isArray(L.fractions)) ? L.fractions : [];
+  const all = [];
+  secs.forEach((sec, si) => {
+    const secName = sec.section || '';
+    const nSec = litTodayNorm(secName);
+    (sec.items || []).forEach((it, ii) => {
+      const title = it.title || '';
+      const nTitle = litTodayNorm(title);
+      let score = 0;
+      (det.keywords || []).forEach((kw, ki) => {
+        const nKw = litTodayNorm(kw);
+        if (!nKw) return;
+        const boost = ki === 0 ? 2 : 1;
+        if (nTitle.indexOf(nKw) !== -1) score += 3 * boost;
+        if (nSec.indexOf(nKw) !== -1) score += 2 * boost;
+      });
+      all.push({
+        idx: all.length,
+        secIdx: si,
+        itemIdx: ii,
+        secName,
+        item: it,
+        score,
+        isRec: score > 0,
+      });
+    });
+  });
+
+  let bestIdx = 0;
+  let bestScore = -1;
+  all.forEach((f) => {
+    if (f.score > bestScore) {
+      bestScore = f.score;
+      bestIdx = f.idx;
+    }
+  });
+
+  return { all, bestIdx };
+}
+
+function litTodayBuildSynaxHtml(bundle) {
+  if (!bundle.stories || !bundle.stories.length) {
+    return `<div class="lrm-reading-card">
+      <div class="lit-kat-intro">السنكسار المقدس — يوم ${esc(bundle.shortCoptic)}</div>
+      <p class="muted" style="margin:0;text-align:center">تذكار جميع الشهداء والقديسين الأبرار ليوم ${esc(bundle.shortCoptic)}، بركتهم وصلواتهم تكون معنا آمين.</p>
+    </div>`;
+  }
+  return `<div class="lit-kat-banner">السنكسار المقدس — تذكار قديسي يوم ${esc(bundle.shortCoptic)} (صلواتهم تكون معنا آمين)</div>`
+    + bundle.stories.map((st, idx) => {
+      const uid = `lit-td-syn-${idx}`;
+      return `<div class="lrm-reading-card">
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">
+          <h4 style="margin:0;flex:1">🕊 ${esc(st.t)}</h4>
+          <button type="button" class="btn ghost sm" data-action="copytxt" data-target="#${uid}">📋</button>
+          <button type="button" class="btn ghost sm" data-action="speak" data-target="#${uid}">🔊</button>
+          <button type="button" class="btn ghost sm" data-action="stopspeak">⏹</button>
+        </div>
+        ${st.b
+          ? `<div class="prayer" id="${uid}" style="white-space:pre-line">${esc(litCleanSynText(st.b))}</div>`
+          : `<p class="muted" id="${uid}" style="margin:0">صلواتهم وشفاعتهم تكون معنا آمين.</p>`}
+      </div>`;
+    }).join('');
+}
+
+function litTodayBuildPrayListPageHtml() {
+  const savedPin = (typeof store !== 'undefined' && store.get) ? store.get('conf_pin', '') : '';
+  if (savedPin && !window._litPrayUnlocked) {
+    return `<div class="lit-today-plist-box" style="text-align:center;padding:18px 14px">
+      <div style="font-size:32px;margin-bottom:6px">🔒</div>
+      <b>قائمة صلاتك مقفولة برقم سري لحماية خصوصيتك</b>
+      <div class="muted" style="font-size:13px;margin:5px 0 12px">اضغط لفتح أسماء المرضى والراقدين وطلباتك الخاصة أثناء الأواشي والترحيم</div>
+      <button type="button" class="btn gold sm" data-action="lit-praylist" data-ptab="all">🔓 فتح قائمة صلاتي الآن</button>
+    </div>`;
+  }
+
+  const pl = litGetPrayList();
+  const total = pl.sick.length + pl.departed.length + pl.special.length;
+  const renderGrp = (title, prayerQuote, arr) => {
+    if (!arr.length) return '';
+    return `<div class="lit-today-plist-group">
+      <h4>${title} (${arr.length})</h4>
+      <div class="lrm-litany-quote">${prayerQuote}</div>
+      <div class="lit-today-plist-chips">
+        ${arr.map(nm => `<span class="lit-today-plist-chip">✝ ${esc(nm)}</span>`).join('')}
+      </div>
+    </div>`;
+  };
+
+  if (!total) {
+    return `<div class="lit-today-plist-box" style="text-align:center;padding:16px 14px">
+      <b>🙏 لم تُضف أسماء في قائمة صلاتك بعد</b>
+      <div class="muted" style="font-size:13px;margin:5px 0 12px">أضف أسماء المرضى والراقدين وطلباتك الخاصة لتظهر لك تلقائياً هنا في كل قداس أثناء الأواشي والترحيم.</div>
+      <button type="button" class="btn gold sm" data-action="lit-praylist" data-ptab="sick">➕ إضافة أسماء لقائمة صلاتي</button>
+    </div>`;
+  }
+
+  return `<div class="lit-today-plist-box">
+    ${renderGrp('🏥 أوشية المرضى والمتضايقين', '«اذكر يا رب مرضى شعبك، تعهدهم بالمراحم والرأفات، اشفهم...»', pl.sick)}
+    ${renderGrp('🕊️ أوشية الراقدين والترحيم', '«تفضل يا رب نيّح نفوسهم جميعاً في أحضان آبائنا القديسين إبراهيم وإسحق ويعقوب...»', pl.departed)}
+    ${renderGrp('🙏 طلبات خاصة أمام المذبح', '«اذكر يا رب كل من سألنا أن نذكره في صلواتنا وطلباتنا...»', pl.special)}
+    <div class="row" style="justify-content:flex-end;margin-top:8px">
+      <button type="button" class="btn ghost sm" data-action="lit-praylist" data-ptab="all">✏️ تعديل أو إضافة أسماء</button>
+    </div>
+  </div>`;
+}
+
+function litTodayWrapReadingHtml(innerHtml, uid) {
+  return `<div class="row" style="justify-content:flex-end;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+    <button type="button" class="btn ghost sm" data-action="copytxt" data-target="#${uid}">📋 نسخ</button>
+    <button type="button" class="btn ghost sm" data-action="speak" data-target="#${uid}">🔊 استماع</button>
+    <button type="button" class="btn ghost sm" data-action="stopspeak">⏹</button>
+  </div>
+  <div id="${uid}">${innerHtml}</div>`;
+}
+
+function buildTodayLiturgyBundle(L, prefs) {
+  const anaphora = store.get('lit_today_anaphora', 'basil'); // 'basil' | 'gregory' | 'cyril'
+  const bundle = litGetTodayReadingsBundle();
+  const savedSrc = Number(store.get('lit_today_src', 0)) || 0;
+  const srcIdx = bundle.sources.length ? Math.max(0, Math.min(bundle.sources.length - 1, savedSrc)) : 0;
+  const curSrc = bundle.sources[srcIdx] || null;
+  const rec = curSrc ? curSrc.rec : null;
+
+  const det = litDetectFractionSeason();
+  const fracData = litTodayCollectFractions(L, det);
+  const savedFrac = store.get('lit_today_frac', 'auto');
+  let fracIdx = fracData.bestIdx;
+  if (savedFrac !== 'auto' && savedFrac !== '' && fracData.all.length) {
+    const parsed = Number(savedFrac);
+    if (!Number.isNaN(parsed) && parsed >= 0 && parsed < fracData.all.length) {
+      fracIdx = parsed;
+    }
+  }
+  const chosenFrac = fracData.all[fracIdx] || null;
+
+  // 1) تجهيز صفحات اليوم المجمّعة تلقائياً
+  const readingsMap = {};
+  if (rec && rec.pr && rec.pr.length) {
+    readingsMap.pr = {
+      title: '📜 نبوات الصوم الكبير لليوم',
+      role: 'deacon',
+      _roleLabel: 'قراءات اليوم',
+      _autoBadge: '✨ نبوات اليوم',
+      _isTodayAuto: true,
+      _customHtml: litTodayWrapReadingHtml(litRenderRefsHtml(rec.pr, '📜 النبوات'), 'lit-td-pr'),
+      text: 'نبوات الصوم الكبير اليوم',
+    };
+  }
+  if (rec && rec.p && rec.p.length) {
+    readingsMap.p = {
+      title: '✉ قراءة البولس لليوم',
+      role: 'deacon',
+      _roleLabel: 'قراءات اليوم',
+      _autoBadge: '✨ البولس اليوم',
+      _isTodayAuto: true,
+      _customHtml: litTodayWrapReadingHtml(litRenderRefsHtml(rec.p, '✉ البولس', 'pauline'), 'lit-td-p'),
+      text: 'البولس اليوم قراءات',
+    };
+  }
+  if (rec && rec.c && rec.c.length) {
+    readingsMap.c = {
+      title: '✉ قراءة الكاثوليكون لليوم',
+      role: 'deacon',
+      _roleLabel: 'قراءات اليوم',
+      _autoBadge: '✨ الكاثوليكون اليوم',
+      _isTodayAuto: true,
+      _customHtml: litTodayWrapReadingHtml(litRenderRefsHtml(rec.c, '✉ الكاثوليكون', 'catholic'), 'lit-td-c'),
+      text: 'الكاثوليكون اليوم قراءات',
+    };
+  }
+  if (rec && rec.x && rec.x.length) {
+    readingsMap.x = {
+      title: '📖 قراءة الإبركسيس لليوم',
+      role: 'deacon',
+      _roleLabel: 'قراءات اليوم',
+      _autoBadge: '✨ الإبركسيس اليوم',
+      _isTodayAuto: true,
+      _customHtml: litTodayWrapReadingHtml(litRenderRefsHtml(rec.x, '📖 الإبركسيس', 'acts'), 'lit-td-x'),
+      text: 'الإبركسيس أعمال الرسل اليوم',
+    };
+  }
+  readingsMap.syn = {
+    title: `🕊 سنكسار اليوم (${bundle.shortCoptic})`,
+    role: 'priest',
+    _roleLabel: 'السنكسار',
+    _autoBadge: '✨ سنكسار اليوم',
+    _isTodayAuto: true,
+    _customHtml: litTodayBuildSynaxHtml(bundle),
+    text: 'سنكسار اليوم ' + (bundle.stories || []).map(s => s.t || '').join(' '),
+  };
+  if (rec && ((rec.lp && rec.lp.length) || (rec.lg && rec.lg.length))) {
+    readingsMap.gospel = {
+      title: '✝ مزمور وإنجيل قداس اليوم',
+      role: 'priest',
+      _roleLabel: 'الإنجيل المقدس',
+      _autoBadge: '✨ إنجيل اليوم',
+      _isTodayAuto: true,
+      _customHtml: litTodayWrapReadingHtml(litRenderGospelPairHtml(rec.lp, rec.lg, '🎵 مزمور القداس', '✝ إنجيل القداس'), 'lit-td-gospel'),
+      text: 'مزمور وإنجيل القداس اليوم',
+    };
+  }
+  if (bundle.paschaNotice && !readingsMap.gospel) {
+    readingsMap.pascha = {
+      title: '✝ تنبيه: نحن في أسبوع الآلام (البصخة المقدسة)',
+      role: 'priest',
+      _roleLabel: 'البصخة',
+      _autoBadge: '✨ أسبوع الآلام',
+      _isTodayAuto: true,
+      _customHtml: `<div class="lrm-reading-card" style="border-color:#e5c158;text-align:center">
+        <b>✝ نحن الآن في أسبوع الآلام المقدس</b>
+        <p class="muted" style="margin:6px 0 12px">قراءات ساعات البصخة النهارية والليلية الكاملة موجودة في قسم أسبوع الآلام.</p>
+        <a class="btn gold sm" href="#/pascha">✝ افتح قراءات البصخة المقدسة</a>
+      </div>`,
+      text: 'البصخة أسبوع الآلام',
+    };
+  }
+
+  const prayListPage = {
+    title: '🙏 تذكار قائمة صلاتي (المرضى والراقدين)',
+    role: 'people',
+    _roleLabel: 'قائمة صلاتي',
+    _autoBadge: '✨ أسماؤك المحفوظة',
+    _isTodayAuto: true,
+    _customHtml: litTodayBuildPrayListPageHtml(),
+    text: 'قائمة صلاتي المرضى الراقدين الترحيم طلبات خاصة',
+  };
+
+  let fractionPage = null;
+  if (chosenFrac) {
+    const fracBody = renderRoleInnerBody(chosenFrac.item, prefs).inner;
+    const inlineFracOpts = fracData.all.map(f =>
+      `<option value="${f.idx}" ${f.idx === fracIdx ? 'selected' : ''}>${f.isRec ? '✨ ' : ''}${esc(f.item.title)}${f.secName ? ` (${esc(f.secName)})` : ''}</option>`
+    ).join('');
+    fractionPage = {
+      title: `📜 صلاة القسمة — ${chosenFrac.item.title}`,
+      role: 'priest',
+      _roleLabel: 'القسمة الموسمية',
+      _autoBadge: chosenFrac.isRec ? `✨ ${det.seasonLabel}` : '📜 قسمة مختارة',
+      _isTodayAuto: true,
+      _customHtml: `
+        <div class="lit-frac-inline" style="margin-top:0">
+          <div class="lit-ri-head" style="margin-bottom:6px">
+            <b>✨ الموسم المكتشف اليوم: ${esc(det.seasonLabel)}</b>
+            <button type="button" class="btn ghost sm" data-action="lit-fractions">📑 كل القسم</button>
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <select class="lit-today-frac-inline-sel" data-today-frac-sel="1" aria-label="تغيير صلاة القسمة">
+              ${inlineFracOpts}
+            </select>
+          </div>
+        </div>
+        ${fracBody}`,
+      text: `صلاة القسمة ${chosenFrac.item.title} ${chosenFrac.item.text || ''}`,
+    };
+  }
+
+  // 2) تقسيم الباسيلي إلى: قبل صلاة الصلح (تقديم الحمل والموعوظين) + بعد صلاة الصلح (قداس المؤمنين)
+  const basilRaw = (L && Array.isArray(L.basil) && L.basil.length)
+    ? L.basil
+    : (typeof LITURGY_BASIL !== 'undefined' ? LITURGY_BASIL : []);
+
+  const preSecs = [];
+  const basilPostSecs = [];
+  let inPost = false;
+  const RE_POST_START = /(?:صلاه\s+الصلح|الصلح|قداس\s+المومنين|الانافورا|القداس\s+الالهي\s+الباسيلي)/;
+
+  basilRaw.forEach((sec) => {
+    const nSec = litTodayNorm(sec.section || '');
+    if (!inPost && RE_POST_START.test(nSec)) {
+      inPost = true;
+    }
+    if (inPost) {
+      basilPostSecs.push({ section: sec.section, items: (sec.items || []).slice() });
+      return;
+    }
+    const beforeItems = [];
+    const afterItems = [];
+    (sec.items || []).forEach((it) => {
+      const nT = litTodayNorm(it.title || '');
+      if (!inPost && /(?:صلاه\s+الصلح|اوشيه\s+الصلح|قبلوا\s+بعضكم|قداس\s+المومنين)/.test(nT)) {
+        inPost = true;
+      }
+      if (inPost) afterItems.push(it);
+      else beforeItems.push(it);
+    });
+    if (beforeItems.length) preSecs.push({ section: sec.section, items: beforeItems });
+    if (afterItems.length) basilPostSecs.push({ section: sec.section, items: afterItems });
+  });
+
+  // 3) إدماج قراءات اليوم والسنكسار في مواضعها الطقسية داخل قداس الموعوظين
+  const inserted = {};
+  const takeReading = (key) => {
+    if (inserted[key] || !readingsMap[key]) return null;
+    inserted[key] = true;
+    return readingsMap[key];
+  };
+  const flushRemainingReadings = (targetArr) => {
+    ['pr', 'p', 'c', 'x', 'syn', 'gospel', 'pascha'].forEach((k) => {
+      const pg = takeReading(k);
+      if (pg) targetArr.push(pg);
+    });
+  };
+
+  const assembled = [];
+  preSecs.forEach((sec) => {
+    const outItems = [];
+    (sec.items || []).forEach((it) => {
+      const nT = litTodayNorm(it.title || '');
+
+      // قبل قانون الإيمان نضمن إن كل قراءات اليوم والسنكسار والإنجيل نزلت بالترتيب
+      if (/قانون\s+الايمان/.test(nT)) {
+        flushRemainingReadings(outItems);
+      }
+
+      outItems.push(it);
+
+      if (/بولس/.test(nT)) {
+        const prPg = takeReading('pr');
+        if (prPg) outItems.push(prPg);
+        const pPg = takeReading('p');
+        if (pPg) outItems.push(pPg);
+      } else if (/كاثوليكون/.test(nT)) {
+        const cPg = takeReading('c');
+        if (cPg) outItems.push(cPg);
+      } else if (/ابركسيس|اعمال\s+الرسل/.test(nT)) {
+        const xPg = takeReading('x');
+        if (xPg) outItems.push(xPg);
+        const sPg = takeReading('syn');
+        if (sPg) outItems.push(sPg);
+      } else if (/سنكسار/.test(nT)) {
+        const sPg = takeReading('syn');
+        if (sPg) outItems.push(sPg);
+      } else if (/اوشيه\s+الانجيل|مرد\s+الانجيل|انجيل\s+القداس|الانجيل\s+المقدس/.test(nT)) {
+        // لو لم تندرج قراءات سابقة قبل الإنجيل ندرجها أولاً بالترتيب ثم الإنجيل
+        ['pr', 'p', 'c', 'x', 'syn'].forEach((k) => {
+          const pg = takeReading(k);
+          if (pg) outItems.push(pg);
+        });
+        const gPg = takeReading('gospel');
+        if (gPg) outItems.push(gPg);
+      }
+    });
+    if (outItems.length) {
+      assembled.push({ section: sec.section, items: outItems });
+    }
+  });
+
+  // لو تبقّت أي قراءات لم تُدمج بعد نضعها في مرحلة مستقلة قبل قداس المؤمنين
+  const leftoverReadings = [];
+  flushRemainingReadings(leftoverReadings);
+  if (leftoverReadings.length) {
+    assembled.push({
+      section: `📖 قراءات وسنكسار اليوم (${bundle.shortCoptic})`,
+      items: leftoverReadings,
+    });
+  }
+
+  // 4) اختيار قداس المؤمنين (الباسيلي / الغريغوري / الكيرلسي) وإدماج قائمة صلاتي وصلاة القسمة الموسمية
+  let postSecs = basilPostSecs;
+  if (anaphora === 'gregory' && L && Array.isArray(L.gregory) && L.gregory.length) {
+    postSecs = L.gregory.map(s => ({ section: s.section, items: (s.items || []).slice() }));
+  } else if (anaphora === 'cyril' && L && Array.isArray(L.cyril) && L.cyril.length) {
+    postSecs = L.cyril.map(s => ({ section: s.section, items: (s.items || []).slice() }));
+  }
+
+  let prayListAdded = false;
+  let fractionAdded = false;
+
+  postSecs.forEach((sec) => {
+    const outItems = [];
+    const nSec = litTodayNorm(sec.section || '');
+    (sec.items || []).forEach((it) => {
+      const nT = litTodayNorm(it.title || '');
+
+      // لو وصلنا للاعتراف الأخير أو التوزيع ولم تُضف صلاة القسمة بعد، نضعها قبل الاعتراف مباشرة
+      if (!fractionAdded && fractionPage && /(?:الاعتراف|التوزيع|التناول|مزمور\s+150|مزمور\s+١٥٠)/.test(nT)) {
+        outItems.push(fractionPage);
+        fractionAdded = true;
+      }
+
+      outItems.push(it);
+
+      // إدماج قائمة صلاتي في موضع الأواشي / المرضى / الراقدين / الترحيم / المجمع
+      if (!prayListAdded && /(?:المرضي|الراقدين|الترحيم|الاواشي|المجمع)/.test(nT)) {
+        outItems.push(prayListPage);
+        prayListAdded = true;
+      }
+
+      // إدماج صلاة القسمة الموسمية مباشرة في موضع القسمة
+      if (!fractionAdded && fractionPage && /(?:القسمه|صلاه\s+القسمه|مقدمه\s+القسمه|القسم\s+المقدسه)/.test(nT)) {
+        outItems.push(fractionPage);
+        fractionAdded = true;
+      }
+    });
+
+    if (!prayListAdded && /(?:الاواشي|المجمع|الترحيم)/.test(nSec)) {
+      outItems.push(prayListPage);
+      prayListAdded = true;
+    }
+    if (!fractionAdded && fractionPage && /(?:القسمه|القسم)/.test(nSec)) {
+      outItems.push(fractionPage);
+      fractionAdded = true;
+    }
+
+    if (outItems.length) {
+      assembled.push({ section: sec.section, items: outItems });
+    }
+  });
+
+  if (!prayListAdded || (!fractionAdded && fractionPage)) {
+    const extraTail = [];
+    if (!prayListAdded) extraTail.push(prayListPage);
+    if (!fractionAdded && fractionPage) extraTail.push(fractionPage);
+    assembled.push({
+      section: '📜 القسمة وتذكار قائمة صلاتي',
+      items: extraTail,
+    });
+  }
+
+  return {
+    anaphora,
+    bundle,
+    srcIdx,
+    rec,
+    det,
+    fracData,
+    fracIdx,
+    chosenFrac,
+    secs: assembled,
+  };
+}
+
 Views.liturgy = (tab) => {
-  tab = tab || 'basil';
+  tab = tab || 'today';
   const L = window.LITURGY_BOOK || null;
   const prefs = getLitPrefs();
-  const isBookCapable = ['basil', 'gregory', 'cyril', 'bokhour', 'fractions'].includes(tab);
+  const isBookCapable = ['today', 'basil', 'gregory', 'cyril', 'bokhour', 'fractions'].includes(tab);
   const isBookMode = isBookCapable && prefs.view === 'book';
 
   const tabs = [
+    ['today', '✨ قداس اليوم جاهز'],
     ['basil', '🍞 القداس الباسيلي'],
     ['gregory', '✝ القداس الغريغوري'],
     ['cyril', '🕯 القداس الكيرلسي'],
@@ -2215,7 +2827,7 @@ Views.liturgy = (tab) => {
           ${subText ? `<div class="muted" style="font-size:12.5px;margin-top:1px">${esc(subText)}</div>` : ''}
         </div>
         <button type="button" class="btn gold sm lit-rd-trigger" data-action="lit-readings" data-part="${tab === 'bokhour' ? 'bokhour' : 'p'}" data-ctx="${esc(tab)}">📖 قراءات اليوم</button>
-        ${(tab === 'basil' || tab === 'gregory' || tab === 'cyril') && L && L.fractions && L.fractions.length ? `<button type="button" class="btn ghost sm" data-action="lit-fractions">📜 القسمة</button>` : ''}
+        ${(tab === 'today' || tab === 'basil' || tab === 'gregory' || tab === 'cyril') && L && L.fractions && L.fractions.length ? `<button type="button" class="btn ghost sm" data-action="lit-fractions">📜 القسمة</button>` : ''}
         <button type="button" class="btn ghost sm lit-pl-trigger" data-action="lit-praylist" data-ptab="all">${litCountPrayList() > 0 ? `🙏 قائمة صلاتي (${litCountPrayList()})` : '🙏 قائمة صلاتي'}</button>
         ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
         ${!isBookMode ? '<button class="btn ghost sm" data-action="lit-toggle-all" data-open="1">📂 طيّ الكل</button>' : ''}
@@ -2289,8 +2901,8 @@ Views.liturgy = (tab) => {
         items.forEach((it, ii) => {
           const pidx = flatPages.length;
           const cls = it.role === 'priest' ? 'role-priest' : it.role === 'deacon' ? 'role-deacon' : 'role-people';
-          const lbl = it.role === 'priest' ? 'الكاهن' : it.role === 'deacon' ? 'الشماس' : 'الشعب';
-          const { inner, hasCo } = renderRoleInnerBody(it, prefs);
+          const lbl = it._roleLabel || (it.role === 'priest' ? 'الكاهن' : it.role === 'deacon' ? 'الشماس' : 'الشعب');
+          const rendered = it._customHtml ? { inner: it._customHtml, hasCo: false } : renderRoleInnerBody(it, prefs);
           const itemInline = (ii === 0 && stageInlineCard) ? stageInlineCard : '';
           flatPages.push({
             pidx,
@@ -2300,9 +2912,11 @@ Views.liturgy = (tab) => {
             cls,
             lbl,
             secret: Boolean(it.secret),
-            hasCo,
+            hasCo: rendered.hasCo,
+            isTodayAuto: Boolean(it._isTodayAuto),
+            autoBadge: it._autoBadge || '',
             itemInline,
-            inner,
+            inner: rendered.inner,
           });
           groupOpts.push({ pidx, title: it.title || '' });
           bookPagesMeta.push({
@@ -2326,15 +2940,16 @@ Views.liturgy = (tab) => {
       </select>`;
 
       const cardsHtml = flatPages.map(pg => `
-        <article class="lit-page-card" data-pidx="${pg.pidx}" data-stage="${pg.stageIdx}" style="display:none">
+        <article class="lit-page-card ${pg.isTodayAuto ? 'is-today-auto' : ''}" data-pidx="${pg.pidx}" data-stage="${pg.stageIdx}" style="display:none">
           <div class="lit-page-stage-bar">
             <span>⛪ ${esc(pg.stageName)}</span>
             <span>صلاة ${pg.pidx + 1} / ${totalPages}</span>
           </div>
           ${pg.itemInline}
           <div class="lit-page-hdr">
-            <span class="role-tag ${pg.cls}">${pg.lbl}</span>
+            <span class="role-tag ${pg.cls}">${esc(pg.lbl)}</span>
             <h3>${esc(pg.title)}</h3>
+            ${pg.autoBadge ? `<span class="lit-today-auto-badge">${esc(pg.autoBadge)}</span>` : ''}
             ${pg.secret ? '<span class="lit-secret-badge">سرية / اختيارية</span>' : ''}
             ${pg.hasCo ? '<span class="lit-secret-badge" style="color:var(--gold,#b88a24)">Ⲁ قبطي</span>' : ''}
           </div>
@@ -2397,7 +3012,57 @@ Views.liturgy = (tab) => {
   };
 
   let content = '';
-  if (tab === 'bokhour') {
+  if (tab === 'today') {
+    const td = buildTodayLiturgyBundle(L, prefs);
+    const anaphoraLabels = { basil: 'الباسيلي', gregory: 'الغريغوري', cyril: 'الكيرلسي' };
+    const occText = td.rec && td.rec.n ? ` • ${td.rec.n}` : '';
+    const hasGreg = Boolean(L && Array.isArray(L.gregory) && L.gregory.length);
+    const hasCyr = Boolean(L && Array.isArray(L.cyril) && L.cyril.length);
+
+    const srcBtnsHtml = td.bundle.sources.length > 1
+      ? `<div class="lit-today-seg" title="مصدر قراءات اليوم">
+          ${td.bundle.sources.map((s, si) => `<button type="button" class="${si === td.srcIdx ? 'on' : ''}" data-action="lit-today-src" data-v="${si}">${esc(s.label)}</button>`).join('')}
+        </div>`
+      : '';
+
+    const fracSelHtml = td.fracData.all.length
+      ? `<select class="lit-today-frac-sel" data-today-frac-sel="1" title="صلاة القسمة المدمجة في قداس اليوم" aria-label="صلاة القسمة المدمجة">
+          ${td.fracData.all.map(f => `<option value="${f.idx}" ${f.idx === td.fracIdx ? 'selected' : ''}>📜 ${f.isRec ? '✨ ' : ''}${esc(f.item.title)}</option>`).join('')}
+        </select>`
+      : '';
+
+    const todayBanner = `<div class="lit-today-banner">
+      <div class="lit-today-top">
+        <div style="flex:1;min-width:200px">
+          <div class="lit-today-title">✨ قداس اليوم الجاهز في كتاب واحد (${esc(anaphoraLabels[td.anaphora] || 'الباسيلي')})</div>
+          <div class="lit-today-meta">📅 ${esc(td.bundle.copticLabel)}${esc(occText)} • الموسم: <b>${esc(td.det.seasonLabel)}</b></div>
+          <div class="lit-today-meta" style="opacity:.82">تقديم الحمل ← قراءات اليوم والسنكسار ← ${esc(anaphoraLabels[td.anaphora] || 'الباسيلي')} ← قائمة صلاتي ← قسمة الموسم ← التوزيع</div>
+        </div>
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          <a class="lrm-hbtn" href="#/liturgy/bokhour" style="text-decoration:none">🌅 رفع بخور</a>
+          ${isBookMode ? '<button type="button" class="lrm-hbtn" data-action="lit-today-restart" title="الرجوع لأول صفحة في قداس اليوم">⏮ من الأول</button>' : ''}
+        </div>
+      </div>
+      <div class="lit-today-controls">
+        <div class="lit-today-seg" title="اختر القداس المدمج بعد قانون الإيمان">
+          <button type="button" class="${td.anaphora === 'basil' ? 'on' : ''}" data-action="lit-today-anaphora" data-v="basil">🍞 الباسيلي</button>
+          ${hasGreg ? `<button type="button" class="${td.anaphora === 'gregory' ? 'on' : ''}" data-action="lit-today-anaphora" data-v="gregory">✝ الغريغوري</button>` : ''}
+          ${hasCyr ? `<button type="button" class="${td.anaphora === 'cyril' ? 'on' : ''}" data-action="lit-today-anaphora" data-v="cyril">🕯 الكيرلسي</button>` : ''}
+        </div>
+        ${srcBtnsHtml}
+        ${fracSelHtml}
+      </div>
+    </div>`;
+
+    content = todayBanner
+      + renderToolbar(
+          `قداس اليوم (${anaphoraLabels[td.anaphora] || 'الباسيلي'})`,
+          'كتاب واحد متصل أوفلاين — اسحب يميناً من أول القداس لآخره بدون الخروج من الصفحة.',
+          td.secs,
+          true
+        )
+      + renderStages(td.secs, false);
+  } else if (tab === 'bokhour') {
     const secs = (L && L.bokhour) ? L.bokhour : [{ section: 'رفع بخور عشية وباكر', items: RAFA_BOKHOUR }];
     content = renderToolbar('رفع بخور عشية وباكر', 'مرتب حسب خطوات الصلاة الفعلية في الكنيسة.', secs, true)
       + litBuildInlineReadingsCard('bokhour')
@@ -2480,8 +3145,15 @@ Views.liturgy = (tab) => {
   const rubricCls = prefs.rubrics === 'hide' ? 'lit-hide-rubrics' : '';
   return {
     title: 'الخولاجي والقداس الإلهي',
-    html: `<div id="lit-root" class="${fontCls} ${rubricCls}"><div class="tabs">${tabs.map(([k, n]) => `<a class="${tab === k ? 'on' : ''}" href="#/liturgy/${k}">${n}</a>`).join('')}</div>${content}</div>`,
+    html: `<div id="lit-root" class="${fontCls} ${rubricCls}"><div class="tabs">${tabs.map(([k, n]) => `<a class="${tab === k ? 'on' : ''} ${k === 'today' ? 'lit-tab-today' : ''}" href="#/liturgy/${k}">${n}</a>`).join('')}</div>${content}</div>`,
     after: () => {
+      document.querySelectorAll('[data-today-frac-sel]').forEach(el => {
+        el.addEventListener('change', (e) => {
+          store.set('lit_today_frac', String(e.target.value));
+          route();
+        });
+      });
+
       const inp = $('#lit-q');
       const wrap = $('#lit-book-wrap');
 
@@ -2610,6 +3282,22 @@ Views.liturgy = (tab) => {
 };
 
 Actions['lit-set-view'] = (btn) => { store.set('lit_view', btn.dataset.v === 'scroll' ? 'scroll' : 'book'); route(); };
+Actions['lit-today-anaphora'] = (btn) => {
+  const v = btn.dataset.v;
+  if (['basil', 'gregory', 'cyril'].includes(v)) {
+    store.set('lit_today_anaphora', v);
+    window._litPageMap.today = 0;
+    route();
+  }
+};
+Actions['lit-today-src'] = (btn) => {
+  store.set('lit_today_src', Number(btn.dataset.v) || 0);
+  route();
+};
+Actions['lit-today-restart'] = () => {
+  window._litPageMap.today = 0;
+  route();
+};
 Actions['lit-set-mode'] = (btn) => { store.set('lit_mode', btn.dataset.v); route(); };
 Actions['lit-set-rubrics'] = (btn) => {
   const v = btn.dataset.v === 'show' ? 'show' : 'hide';
