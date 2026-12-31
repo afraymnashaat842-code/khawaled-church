@@ -3544,13 +3544,13 @@
     setInterval(checkScheduledNotification, 60000);
     handleVotdEntry();
 
-    var OWN_IDS = { 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'mc-pills-slot': 1, 'mc-bottom-nav': 1, 'kw-sched-pill': 1, 'agp-reminder-card': 1 };
+    var OWN_IDS = { 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'mc-pills-slot': 1, 'mc-bottom-nav': 1, 'kw-sched-pill': 1, 'agp-reminder-card': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1 };
     function isInjectedNode(n) {
       return Boolean(n && n.nodeType === 1 && (OWN_IDS[n.id] || (n.classList && n.classList.contains('bs-votd-wrap'))));
     }
     function isInjectedMutation(m) {
       var t = m.target;
-      if (t && t.closest && t.closest('#bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #mc-pills-slot, #mc-bottom-nav, #kw-sched-pill, #agp-reminder-card')) {
+      if (t && t.closest && t.closest('#bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #mc-pills-slot, #mc-bottom-nav, #kw-sched-pill, #agp-reminder-card, #v10-smart-hub, #v10-bible-hl-bar')) {
         return true;
       }
       if (m.type === 'childList') {
@@ -3905,5 +3905,6 @@
 </script>
 <!-- KATAMEROS_LITURGICAL_INTROS_END -->
 
+  <script src="./js/v10-smart.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'rafiqi-offline-v10';
-const UPDATE_NOTE = 'تحديث رفيقي v10 — إضافة «قداس اليوم الجاهز في كتاب واحد» (تقديم الحمل + قراءات وسنكسار اليوم + الباسيلي/الغريغوري/الكيرلسي + قائمة صلاتي + قسمة الموسم) بصفحات متصلة قابلة للتقليب أوفلاين';
+const CACHE_NAME = 'rafiqi-offline-v11';
+const UPDATE_NOTE = 'تحديث رفيقي v10 الكامل — إزالة مردات الشماس المكررة + إضافة خلوتي الآن + واجهة تفهم وقتك + وضع الطريق الصوتي + شازام قبطي + كمّل القراءة والتظليل الملون للآيات';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
@@ -56,7 +56,8 @@ const PRECACHE_URLS = [
   "./js/view-liturgy.js",
   "./js/view-more.js",
   "./js/view-prayers.js",
-  "./js/push-reminders.js"
+  "./js/push-reminders.js",
+  "./js/v10-smart.js"
 ];
 
 async function broadcast(msg) {

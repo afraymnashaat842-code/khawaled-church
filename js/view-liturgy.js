@@ -1422,7 +1422,7 @@ function closeLiturgyReadingsModal() {
     window.removeEventListener('hashchange', litModalHashHandler);
     litModalHashHandler = null;
   }
-  document.body.style.overflow = '';
+  if (!document.querySelector('.v10-backdrop')) document.body.style.overflow = '';
 }
 
 function openLiturgyReadingsModal(initialPart, contextTab) {
@@ -2794,7 +2794,7 @@ function buildTodayLiturgyBundle(L, prefs) {
 }
 
 Views.liturgy = (tab) => {
-  tab = tab || 'today';
+  tab = (!tab || tab === 'responses') ? 'today' : tab;
   const L = window.LITURGY_BOOK || null;
   const prefs = getLitPrefs();
   const isBookCapable = ['today', 'basil', 'gregory', 'cyril', 'bokhour', 'fractions'].includes(tab);
@@ -2807,7 +2807,6 @@ Views.liturgy = (tab) => {
     ['cyril', '🕯 القداس الكيرلسي'],
     ['bokhour', '🌅 رفع بخور عشية وباكر'],
     ['fractions', '📜 صلوات القسم'],
-    ['responses', '🎵 مردات الشماس والشعب'],
     ['rituals', '🕯 طقوس خاصة'],
   ];
 
@@ -3125,16 +3124,6 @@ Views.liturgy = (tab) => {
             </div>
           </details>`).join('')).join('');
     }
-  } else if (tab === 'responses') {
-    const resp = (L && L.responses) ? L.responses : [
-      ['الرب مع جميعكم', 'أو كيريوس ميتا بانتون إيمون', 'ومع روحك أيضاً (كي ميتا تو إبنفماتوس سو)'],
-      ['ارفعوا قلوبكم', 'آنو إيمون تاس كارذياس', 'هي عند الرب (إيخومين بروس تون كيريون)'],
-      ['فلنشكر الرب', 'إفخارستيسومين تو كيريو', 'مستحق وعادل (أكسيون كيه ذيكيون)'],
-    ];
-    content = `<div class="lit-sticky-bar"><div class="lit-ctl-row" style="justify-content:space-between"><b>🎵 مردات الشماس والشعب السريعة (عربي + قبطي معرّب)</b><div class="lit-ctl-row"><button type="button" class="btn gold sm lit-rd-trigger" data-action="lit-readings" data-part="p" data-ctx="responses">📖 قراءات اليوم</button><button type="button" class="btn ghost sm lit-pl-trigger" data-action="lit-praylist" data-ptab="all">${litCountPrayList() > 0 ? `🙏 قائمة صلاتي (${litCountPrayList()})` : '🙏 قائمة صلاتي'}</button>${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}${buildFontControlHtml(prefs, 'lit')}</div></div></div>`
-      + `<div class="card"><table class="list"><tr><th>الموضع</th><th>القبطي المعرّب</th><th>مرد الشعب</th></tr>`
-      + resp.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="coptic-cell">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')
-      + `</table></div><h2 class="lit-stage-hdr">✝ قانون الإيمان الأرثوذكسي</h2><div class="card"><p class="prayer">${esc(COMMON.creed)}</p></div>`;
   } else {
     const basilSecs = (L && L.basil) ? L.basil : LITURGY_BASIL;
     content = renderToolbar('القداس الباسيلي المقدس', 'الخولاجي الكامل — مُقسّم لـ ٦ مراحل من تقديم الحمل حتى التوزيع مع القبطي المعرّب.', basilSecs, true)

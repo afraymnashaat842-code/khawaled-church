@@ -500,7 +500,8 @@ Views.hymns = (secSel, subSel) => {
         <button class="btn ghost sm" data-action="hymn-toggle-all" data-open="${autoOpen ? '1' : '0'}">${autoOpen ? '📂 طيّ الكل' : '📂 فتح الكل'}</button>
         ${sec === 'alhan' ? `<button class="btn ghost sm" data-action="hymn-toggle-coptic">${showCoptic ? 'Ⲁ إخفاء القبطي' : 'Ⲁ إظهار القبطي'}</button>` : ''}
         ${sec === 'alhan' && showCoptic ? `<button class="btn ghost sm" data-action="lit-set-cols" data-v="${hCols === '2col' ? 'stack' : '2col'}">${hCols === '2col' ? 'تحت بعض' : 'عمودين'}</button>` : ''}
-        <button class="btn gold sm" data-action="hymn-toggle-add">➕ إضافة</button>
+        <button type="button" class="btn gold sm" data-action="hymn-shazam" title="التعرّف على الترنيمة أو اللحن بالصوت أو الكلمات">🎙 اسمع الترنيمة/اللحن</button>
+        <button class="btn ghost sm" data-action="hymn-toggle-add">➕ إضافة</button>
         <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button>
         <button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
         <button class="btn ghost sm" data-action="lit-font" data-v="${hFont === 'normal' ? 'bold' : hFont === 'bold' ? 'naskh' : 'normal'}">🔤 ${hFont === 'bold' ? 'عريض' : hFont === 'naskh' ? 'نسخ' : 'عادي'}</button>
@@ -656,4 +657,12 @@ Actions['hymn-audio'] = (t) => {
   };
   box.appendChild(aud);
   aud.play().catch(() => {});
+};
+
+Actions['hymn-shazam'] = () => {
+  if (typeof window.openRafiqiShazam === 'function') {
+    window.openRafiqiShazam();
+  } else if (typeof toast === 'function') {
+    toast('جارٍ تحميل أداة التعرّف الصوتي...');
+  }
 };
