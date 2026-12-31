@@ -1875,201 +1875,6 @@
   }
 
   /* ==========================================================================
-     ٤.٥. «📖 خطة الغذاء اليومي» (ختم الكتاب المقدس كاملاً في عام أو في عامين — أوفلاين ١٠٠٪)
-     ========================================================================== */
-  var PLAN_STORAGE_KEY = 'rafiqi_bible_plan_v1';
-  var PLAN_BOOKS_66 = [
-    ['التكوين', 50], ['الخروج', 40], ['اللاويين', 27], ['العدد', 36], ['التثنية', 34],
-    ['يشوع', 24], ['القضاة', 21], ['راعوث', 4], ['صموئيل الأول', 31], ['صموئيل الثاني', 24],
-    ['الملوك الأول', 22], ['الملوك الثاني', 25], ['أخبار الأيام الأول', 29], ['أخبار الأيام الثاني', 36],
-    ['عزرا', 10], ['نحميا', 13], ['أستير', 10], ['أيوب', 42], ['المزامير', 150], ['الأمثال', 31],
-    ['الجامعة', 12], ['نشيد الأنشاد', 8], ['إشعياء', 66], ['إرميا', 52], ['مراثي إرميا', 5],
-    ['حزقيال', 48], ['دانيال', 12], ['هوشع', 14], ['يوئيل', 3], ['عاموس', 9], ['عوبديا', 1],
-    ['يونان', 4], ['ميخا', 7], ['ناحوم', 3], ['حبقوق', 3], ['صفنيا', 3], ['حجي', 2], ['زكريا', 14], ['ملاخي', 4],
-    ['متى', 28], ['مرقس', 16], ['لوقا', 24], ['يوحنا', 21], ['أعمال الرسل', 28], ['رومية', 16],
-    ['كورنثوس الأولى', 16], ['كورنثوس الثانية', 13], ['غلاطية', 6], ['أفسس', 6], ['فيلبي', 4],
-    ['كولوسي', 4], ['تسالونيكي الأولى', 5], ['تسالونيكي الثانية', 3], ['تيموثاوس الأولى', 6],
-    ['تيموثاوس الثانية', 4], ['تيطس', 3], ['فليمون', 1], ['العبرانيين', 13], ['يعقوب', 5],
-    ['بطرس الأولى', 5], ['بطرس الثانية', 3], ['يوحنا الأولى', 5], ['يوحنا الثانية', 1],
-    ['يوحنا الثالثة', 1], ['يهوذا', 1], ['رؤيا يوحنا', 22],
-  ];
-
-  var _planOtFlat = null;
-  var _planNtFlat = null;
-  function ensurePlanFlatLists() {
-    if (_planOtFlat && _planNtFlat) return;
-    _planOtFlat = [];
-    _planNtFlat = [];
-    for (var b = 0; b < 39; b++) {
-      for (var c = 1; c <= PLAN_BOOKS_66[b][1]; c++) _planOtFlat.push({ b: b, c: c, name: PLAN_BOOKS_66[b][0] });
-    }
-    for (var b2 = 39; b2 < 66; b2++) {
-      for (var c2 = 1; c2 <= PLAN_BOOKS_66[b2][1]; c2++) _planNtFlat.push({ b: b2, c: c2, name: PLAN_BOOKS_66[b2][0] });
-    }
-  }
-
-  function getPlanDayReadings(mode, dayNum) {
-    ensurePlanFlatLists();
-    var totalDays = mode === '2y' ? 730 : 365;
-    var d = Math.max(1, Math.min(totalDays, Number(dayNum) || 1)) - 1;
-    var otS = Math.floor((d * _planOtFlat.length) / totalDays);
-    var otE = Math.floor(((d + 1) * _planOtFlat.length) / totalDays);
-    var ntS = Math.floor((d * _planNtFlat.length) / totalDays);
-    var ntE = Math.floor(((d + 1) * _planNtFlat.length) / totalDays);
-    return {
-      day: d + 1,
-      totalDays: totalDays,
-      ot: _planOtFlat.slice(otS, otE),
-      nt: _planNtFlat.slice(ntS, ntE),
-    };
-  }
-
-  function loadPlanState() {
-    var def = { mode: '1y', done1y: {}, done2y: {} };
-    var st = readLS(PLAN_STORAGE_KEY, def);
-    if (!st || typeof st !== 'object') return def;
-    if (st.mode !== '1y' && st.mode !== '2y') st.mode = '1y';
-    if (!st.done1y || typeof st.done1y !== 'object') st.done1y = {};
-    if (!st.done2y || typeof st.done2y !== 'object') st.done2y = {};
-    return st;
-  }
-
-  function getNextUnreadDay(doneMap, totalDays) {
-    for (var i = 1; i <= totalDays; i++) {
-      if (!doneMap[String(i)]) return i;
-    }
-    return totalDays;
-  }
-
-  function openRafiqiBiblePlan() {
-    closeV10Modal('v10-plan-backdrop');
-    var st = loadPlanState();
-    var curMode = st.mode;
-    var curDay = getNextUnreadDay(curMode === '2y' ? st.done2y : st.done1y, curMode === '2y' ? 730 : 365);
-
-    var bg = document.createElement('div');
-    bg.id = 'v10-plan-backdrop';
-    bg.className = 'v10-backdrop';
-    bg.setAttribute('role', 'dialog');
-    bg.setAttribute('aria-modal', 'true');
-    bg.innerHTML = '<div class="v10-modal" id="v10-plan-modal"></div>';
-    document.body.appendChild(bg);
-    document.body.style.overflow = 'hidden';
-
-    var modal = bg.querySelector('#v10-plan-modal');
-
-    function renderGroupChips(items, icon, badgeLbl) {
-      if (!items.length) return '';
-      return '<div style="margin-bottom:10px">'
-        + '<div style="font-size:12.5px;font-weight:800;margin-bottom:6px;opacity:.88">' + icon + ' ' + badgeLbl + '</div>'
-        + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:7px">'
-        + items.map(function (ch) {
-          return '<a class="v10-resume-item" href="#/bible/' + ch.b + '/' + ch.c + '" data-plan-go="1">'
-            + '<div><b>' + escHtml(ch.name) + '</b><small>إصحاح ' + ch.c + '</small></div>'
-            + '<span>📖 ⬅</span></a>';
-        }).join('')
-        + '</div></div>';
-    }
-
-    function render() {
-      st = loadPlanState();
-      var totalDays = curMode === '2y' ? 730 : 365;
-      var doneMap = curMode === '2y' ? st.done2y : st.done1y;
-      var doneCount = Object.keys(doneMap).filter(function (k) { return doneMap[k]; }).length;
-      var pct = Math.min(100, Math.round((doneCount * 100) / totalDays));
-      var rd = getPlanDayReadings(curMode, curDay);
-      var isDayDone = Boolean(doneMap[String(curDay)]);
-
-      modal.innerHTML = ''
-        + '<div class="v10-m-hdr">'
-        + '  <div><div class="v10-m-title">📖 خطة الغذاء اليومي (ختم الكتاب المقدس)</div><div class="v10-m-sub">١١٨٩ إصحاحاً موزّعة بتوازن يومي — تعمل أوفلاين بالكامل</div></div>'
-        + '  <button type="button" class="v10-m-close" id="v10-plan-x">✕ إغلاق</button>'
-        + '</div>'
-        + '<div class="v10-m-body">'
-        + '  <div class="v10-chip-grid" style="margin-top:0;margin-bottom:12px">'
-        + '    <button type="button" class="v10-mood-btn ' + (curMode === '1y' ? 'on' : '') + '" data-pmode="1y">🌟 خطة عام واحد (٣٦٥ يوماً)<br><small style="opacity:.82;font-weight:600">٣–٤ إصحاحات يومياً</small></button>'
-        + '    <button type="button" class="v10-mood-btn ' + (curMode === '2y' ? 'on' : '') + '" data-pmode="2y">🌿 خطة عامين (٧٣٠ يوماً)<br><small style="opacity:.82;font-weight:600">١–٢ إصحاح يومياً بهدوء</small></button>'
-        + '  </div>'
-        + '  <div class="v10-dev-card" style="margin-bottom:12px">'
-        + '    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
-        + '      <b style="font-size:14px">📊 تقدّمك في الخطة: ' + doneCount + ' من ' + totalDays + ' يوماً</b>'
-        + '      <span class="badge b-lord">' + pct + '% مكتمل</span>'
-        + '    </div>'
-        + '    <div style="height:8px;border-radius:999px;background:rgba(197,155,39,.22);overflow:hidden">'
-        + '      <div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#c59b27,#27ae60);border-radius:999px;transition:width .3s ease"></div>'
-        + '    </div>'
-        + '  </div>'
-        + '  <div class="v10-dev-card">'
-        + '    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
-        + '      <button type="button" class="btn ghost sm" id="v10-pl-prev"' + (curDay <= 1 ? ' disabled' : '') + '>➡ اليوم السابق</button>'
-        + '      <div style="text-align:center">'
-        + '        <b style="font-size:16px">📅 ورد اليوم رقم ' + curDay + '</b>'
-        + '        <div class="muted" style="font-size:12px">' + (isDayDone ? '✅ مُتمّم بحمد الله' : 'اضغط على أي إصحاح للقراءة فوراً') + '</div>'
-        + '      </div>'
-        + '      <button type="button" class="btn ghost sm" id="v10-pl-next"' + (curDay >= totalDays ? ' disabled' : '') + '>اليوم التالي ⬅</button>'
-        + '    </div>'
-        +      renderGroupChips(rd.ot, '📜', 'العهد القديم')
-        +      renderGroupChips(rd.nt, '✝', 'العهد الجديد')
-        + '    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(197,155,39,.4)">'
-        + '      <button type="button" class="' + (isDayDone ? 'btn ghost' : 'v10-btn-gold') + '" id="v10-pl-toggle">' + (isDayDone ? '✅ مُتمّم — اضغط لإلغاء العلامة' : '✅ أتممتُ ورد اليوم ' + curDay) + '</button>'
-        + '      <div style="display:flex;align-items:center;gap:5px;margin-right:auto">'
-        + '        <span class="muted" style="font-size:12px">انتقال ليوم:</span>'
-        + '        <input type="number" id="v10-pl-jump" min="1" max="' + totalDays + '" value="' + curDay + '" style="width:68px;padding:4px 7px;border-radius:8px;border:1px solid rgba(197,155,39,.6);font-family:inherit;font-weight:700;text-align:center">'
-        + '      </div>'
-        + '    </div>'
-        + '  </div>'
-        + '</div>'
-        + '<div class="v10-m-ftr">'
-        + '  <button type="button" class="btn ghost sm" id="v10-pl-first-unread">🎯 اذهب لأقرب يوم غير مقروء</button>'
-        + '  <button type="button" class="v10-btn-gold" id="v10-pl-close">إغلاق</button>'
-        + '</div>';
-
-      var closeAll = function () { closeV10Modal('v10-plan-backdrop'); };
-      modal.querySelector('#v10-plan-x').onclick = closeAll;
-      modal.querySelector('#v10-pl-close').onclick = closeAll;
-      modal.querySelectorAll('[data-plan-go]').forEach(function (a) { a.onclick = closeAll; });
-
-      modal.querySelectorAll('[data-pmode]').forEach(function (b) {
-        b.onclick = function () {
-          curMode = b.getAttribute('data-pmode');
-          st.mode = curMode;
-          writeLS(PLAN_STORAGE_KEY, st);
-          curDay = getNextUnreadDay(curMode === '2y' ? st.done2y : st.done1y, curMode === '2y' ? 730 : 365);
-          render();
-        };
-      });
-      modal.querySelector('#v10-pl-prev').onclick = function () { if (curDay > 1) { curDay--; render(); } };
-      modal.querySelector('#v10-pl-next').onclick = function () { if (curDay < totalDays) { curDay++; render(); } };
-      modal.querySelector('#v10-pl-jump').addEventListener('change', function (ev) {
-        var v = parseInt(ev.target.value, 10);
-        if (v >= 1 && v <= totalDays) { curDay = v; render(); }
-      });
-      modal.querySelector('#v10-pl-first-unread').onclick = function () {
-        curDay = getNextUnreadDay(curMode === '2y' ? st.done2y : st.done1y, totalDays);
-        render();
-      };
-      modal.querySelector('#v10-pl-toggle').onclick = function () {
-        var map = curMode === '2y' ? st.done2y : st.done1y;
-        var k = String(curDay);
-        if (map[k]) {
-          delete map[k];
-          showMsg('تم إلغاء علامة إتمام اليوم ' + curDay);
-        } else {
-          map[k] = 1;
-          showMsg('🌟 مبارك! أتممت ورد اليوم ' + curDay + ' من خطة الغذاء اليومي');
-          if (curDay < totalDays) curDay++;
-        }
-        writeLS(PLAN_STORAGE_KEY, st);
-        render();
-        scheduleV10();
-      };
-    }
-
-    bg.addEventListener('click', function (e) { if (e.target === bg) closeV10Modal('v10-plan-backdrop'); });
-    render();
-  }
-
-  /* ==========================================================================
      ٥. «واجهة بتفهم وقتك وموسمك» على الصفحة الرئيسية (#v10-smart-hub)
      ========================================================================== */
   function buildTimeContext() {
@@ -2151,8 +1956,7 @@
     var ctx = buildTimeContext();
     var lr = readLS(LAST_READ_KEY, {});
     var hlCount = Object.keys(readLS(HL_KEY, {})).length;
-    var pstSig = loadPlanState(); var pMapSig = pstSig.mode === '2y' ? pstSig.done2y : pstSig.done1y; var pDoneSig = Object.keys(pMapSig).filter(function (k) { return pMapSig[k]; }).length;
-    var sig = ctx.title + '|' + (lr.ot ? lr.ot.b + ':' + lr.ot.c : '') + '|' + (lr.nt ? lr.nt.b + ':' + lr.nt.c : '') + '|' + hlCount + '|' + pstSig.mode + ':' + pDoneSig;
+    var sig = ctx.title + '|' + (lr.ot ? lr.ot.b + ':' + lr.ot.c : '') + '|' + (lr.nt ? lr.nt.b + ':' + lr.nt.c : '') + '|' + hlCount;
 
     if (existing && existing.parentElement === viewEl && existing.getAttribute('data-v10-sig') === sig) {
       return;
@@ -2198,24 +2002,12 @@
       + '  <button type="button" class="v10-qcard" id="v10-q-shazam"><span class="v10-qcard-ic">🎙</span><div><b>شازام قبطي</b><small>اسمع وهاتلي الترنيمة أو اللحن</small></div></button>'
       + '  <button type="button" class="v10-qcard" id="v10-q-hl"><span class="v10-qcard-ic">🎨</span><div><b>آياتي المظلّلة</b><small>' + (hlCount ? hlCount + ' آية مصنّفة بـ ٤ ألوان' : 'ظلّل آياتك بـ ٤ تصنيفات') + '</small></div></button>'
       + '</div>'
-      + (function () {
-        var pst = loadPlanState();
-        var pTot = pst.mode === '2y' ? 730 : 365;
-        var pMap = pst.mode === '2y' ? pst.done2y : pst.done1y;
-        var pDone = Object.keys(pMap).filter(function (k) { return pMap[k]; }).length;
-        var pNext = getNextUnreadDay(pMap, pTot);
-        return '<button type="button" class="v10-qcard" id="v10-q-plan" style="width:100%;margin-bottom:10px;justify-content:space-between">'
-          + '<div style="display:flex;align-items:center;gap:9px"><span class="v10-qcard-ic">📖</span><div><b>خطة الغذاء اليومي (' + (pst.mode === '2y' ? 'في عامين' : 'في عام') + ')</b><small>ورد اليوم ' + pNext + ' • أتممت ' + pDone + ' من ' + pTot + ' يوماً</small></div></div>'
-          + '<span style="font-size:12.5px;font-weight:800;color:var(--accent,#6e1830)">افتح ⬅</span></button>';
-      })()
       + resumeCards;
 
     existing.querySelector('#v10-q-devotion').onclick = function () { openRafiqiDevotion(); };
     existing.querySelector('#v10-q-road').onclick = openRafiqiRoadMode;
     existing.querySelector('#v10-q-shazam').onclick = openRafiqiShazam;
     existing.querySelector('#v10-q-hl').onclick = openRafiqiHighlights;
-    var planBtn = existing.querySelector('#v10-q-plan');
-    if (planBtn) planBtn.onclick = openRafiqiBiblePlan;
     var secBtn = existing.querySelector('#v10-ctx-sec');
     if (secBtn) secBtn.onclick = function () { openRafiqiDevotion('sleep'); };
   }
@@ -2241,14 +2033,12 @@
     window.openRafiqiRoadMode = openRafiqiRoadMode;
     window.openRafiqiShazam = openRafiqiShazam;
     window.openRafiqiHighlights = openRafiqiHighlights;
-    window.openRafiqiBiblePlan = openRafiqiBiblePlan;
 
     if (typeof Actions === 'object' && Actions) {
       Actions['v10-devotion'] = function () { openRafiqiDevotion(); };
       Actions['v10-road'] = openRafiqiRoadMode;
       Actions['v10-shazam'] = openRafiqiShazam;
       Actions['v10-highlights'] = openRafiqiHighlights;
-      Actions['v10-plan'] = openRafiqiBiblePlan;
     }
 
     window.addEventListener('hashchange', scheduleV10);
