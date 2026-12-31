@@ -1061,8 +1061,10 @@
   }
 
   /* ==========================================================================
-     ٣. «🎙 شازام قبطي — المستوى ١» (اسمع وهاتلي اسم وكلمات الترنيمة أو اللحن)
+     ٣. «🎙 شازام قبطي — المستوى ٢» (تسجيل صوت حقيقي + Gemini AI + يوتيوب + مكتبة رفيقي)
      ========================================================================== */
+  var SHAZAM_ENDPOINT = 'https://khawaled-ai.afraymnashaat842.workers.dev/shazam';
+
   function collectSearchableSongs() {
     var pool = [];
     if (typeof getAllHymns === 'function') {
@@ -1097,6 +1099,20 @@
         });
       });
     }
+    if (Array.isArray(window.OSAMA_HYMNS_INDEX)) {
+      window.OSAMA_HYMNS_INDEX.forEach(function (meta) {
+        (meta.titles || []).forEach(function (t, ti) {
+          pool.push({
+            title: t || '',
+            cat: (meta.icon ? meta.icon + ' ' : '') + (meta.short || meta.title || 'موسوعة الألحان'),
+            group: 'hazzat',
+            href: '#/hazzat/' + meta.id + '/' + ti,
+            text: '',
+            coptic: '',
+          });
+        });
+      });
+    }
     return pool;
   }
 
@@ -1120,19 +1136,20 @@
 
       var score = 0;
       if (nTitle.indexOf(q) !== -1) score += 65;
-      if (nBody.indexOf(q) !== -1) score += 50;
+      if (nBody && nBody.indexOf(q) !== -1) score += 50;
 
       var matchedTokens = 0;
       for (var t = 0; t < tokens.length; t++) {
         var tok = tokens[t];
-        var inT = nTitle.indexOf(tok) !== -1;
-        var inB = nBody.indexOf(tok) !== -1;
+        var base = (tok.indexOf('ال') === 0 && tok.length > 4) ? tok.slice(2) : tok;
+        var inT = nTitle.indexOf(tok) !== -1 || (base !== tok && nTitle.indexOf(base) !== -1);
+        var inB = nBody && (nBody.indexOf(tok) !== -1 || (base !== tok && nBody.indexOf(base) !== -1));
         if (inT) { score += 16; matchedTokens++; }
         else if (inB) { score += 9; matchedTokens++; }
       }
       for (var g = 0; g < bigrams.length; g++) {
         if (nTitle.indexOf(bigrams[g]) !== -1) score += 28;
-        else if (nBody.indexOf(bigrams[g]) !== -1) score += 22;
+        else if (nBody && nBody.indexOf(bigrams[g]) !== -1) score += 22;
       }
 
       if (score > 0 && matchedTokens > 0) {
@@ -1146,19 +1163,71 @@
     return scored.slice(0, 6);
   }
 
+  function pickAudioMimeType() {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+    var candidates = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/mp4',
+      'audio/aac',
+      'audio/ogg;codecs=opus',
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      try {
+        if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+      } catch (e) {}
+    }
+    return '';
+  }
+
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onloadend = function () {
+        var res = String(reader.result || '');
+        var comma = res.indexOf(',');
+        resolve(comma !== -1 ? res.slice(comma + 1) : res);
+      };
+      reader.onerror = function () { reject(new Error('read_error')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function buildYoutubeSearchUrl(q) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(String(q || '').trim());
+  }
+
   function openRafiqiShazam() {
     closeV10Modal('v10-shazam-backdrop');
-    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-    var recObj = null;
-    var listening = false;
+    var canRecord = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+    var mediaStream = null;
+    var recorder = null;
+    var chunks = [];
+    var countdownTimer = null;
+    var autoStopTimer = null;
+    var secondsLeft = 0;
+    var state = 'idle'; // 'idle' | 'recording' | 'analyzing'
+    var statusNote = '';
     var transcript = '';
+    var aiResult = null;
     var viewedItem = null;
+    var activeReqId = 0;
 
-    function stopMic() {
-      listening = false;
-      if (recObj) {
-        try { recObj.onresult = null; recObj.onend = null; recObj.stop(); } catch (e) {}
-        recObj = null;
+    function cleanupRecorder(discard) {
+      clearInterval(countdownTimer);
+      clearTimeout(autoStopTimer);
+      countdownTimer = null;
+      autoStopTimer = null;
+      if (recorder) {
+        try {
+          if (discard) { recorder.ondataavailable = null; recorder.onstop = null; }
+          if (recorder.state !== 'inactive') recorder.stop();
+        } catch (e) {}
+        if (discard) recorder = null;
+      }
+      if (mediaStream) {
+        try { mediaStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {}
+        mediaStream = null;
       }
     }
 
@@ -1173,82 +1242,264 @@
 
     var modal = bg.querySelector('#v10-shazam-modal');
 
-    function startMic() {
-      if (!SpeechRec) {
-        showMsg('⚠️ المايك المباشر غير مدعوم على هذا المتصفح — اكتب أي جملة سمعتها بالأسفل وسنجدها فوراً');
+    async function callShazamWorker(payload) {
+      var myId = ++activeReqId;
+      state = 'analyzing';
+      statusNote = payload.audioBase64
+        ? '✨ جارٍ الاستماع للمقطع وتحليل اللحن والكلمات بالذكاء الاصطناعي...'
+        : '✨ جارٍ البحث الذكي عن الترنيمة أو اللحن...';
+      render();
+
+      try {
+        var ctrl = new AbortController();
+        var tmr = setTimeout(function () { ctrl.abort(); }, 28000);
+        var resp = await fetch(SHAZAM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal,
+        });
+        clearTimeout(tmr);
+        if (myId !== activeReqId) return;
+
+        if (!resp.ok) {
+          var errBody = '';
+          try { errBody = await resp.text(); } catch (e) {}
+          throw new Error('HTTP ' + resp.status + (errBody ? ' — ' + errBody.slice(0, 90) : ''));
+        }
+        var data = await resp.json();
+        if (myId !== activeReqId) return;
+
+        aiResult = data;
+        state = 'idle';
+        statusNote = '';
+        if (data && data.found) {
+          var combinedQ = [data.title || '', data.copticName || '', data.heardLyrics || ''].join(' ').trim();
+          if (combinedQ && !transcript.trim()) {
+            transcript = data.title || data.heardLyrics || '';
+          }
+        }
+        render();
+      } catch (e) {
+        if (myId !== activeReqId) return;
+        state = 'idle';
+        var msg = (e && e.name === 'AbortError')
+          ? 'انتهت مهلة الاتصال — جرّب تاني أو تأكد من الإنترنت.'
+          : 'تعذّر الاتصال بخدمة التعرّف الصوتي (' + ((e && e.message) ? e.message : 'خطأ شبكة') + '). تأكد من إضافة مسار /shazam في Cloudflare Worker.';
+        statusNote = '⚠️ ' + msg;
+        render();
+      }
+    }
+
+    async function startRecording() {
+      if (!navigator.onLine) {
+        showMsg('📴 أنت أوفلاين حالياً — اكتب أي جملة من الترنيمة بالأسفل للبحث في مكتبة رفيقي المحلية');
         return;
       }
-      stopMic();
+      if (!canRecord) {
+        showMsg('⚠️ تسجيل الصوت غير مدعوم في هذا المتصفح — اكتب أي جملة سمعتها واضغط «بحث ذكي»');
+        return;
+      }
+      cleanupRecorder(true);
+      aiResult = null;
+      statusNote = '';
+      chunks = [];
+
       try {
-        recObj = new SpeechRec();
-        recObj.lang = 'ar-EG';
-        recObj.continuous = false;
-        recObj.interimResults = true;
-        listening = true;
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
+        });
+        var mime = pickAudioMimeType();
+        recorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime, audioBitsPerSecond: 48000 }) : new MediaRecorder(mediaStream);
+        var actualMime = (recorder.mimeType || mime || 'audio/webm').split(';')[0];
+
+        recorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        recorder.onstop = async function () {
+          cleanupRecorder(false);
+          if (!chunks.length) {
+            state = 'idle';
+            statusNote = '⚠️ لم يتم التقاط صوت واضح — قرّب الموبايل من السماعة وجرّب مرة أخرى.';
+            render();
+            return;
+          }
+          var blob = new Blob(chunks, { type: actualMime });
+          if (blob.size < 1200) {
+            state = 'idle';
+            statusNote = '⚠️ التسجيل قصير جداً — دعه يسمع ٥ إلى ٨ ثوانٍ على الأقل.';
+            render();
+            return;
+          }
+          try {
+            var b64 = await blobToBase64(blob);
+            callShazamWorker({ audioBase64: b64, mimeType: actualMime });
+          } catch (err) {
+            state = 'idle';
+            statusNote = '⚠️ تعذّر تجهيز ملف الصوت.';
+            render();
+          }
+        };
+
+        state = 'recording';
+        secondsLeft = 8;
+        recorder.start(250);
         render();
 
-        recObj.onresult = function (ev) {
-          var combined = '';
-          for (var i = 0; i < ev.results.length; i++) {
-            combined += ev.results[i][0].transcript + ' ';
+        countdownTimer = setInterval(function () {
+          secondsLeft--;
+          var lbl = modal.querySelector('#v10-shz-state-lbl');
+          if (lbl && state === 'recording') {
+            lbl.textContent = '🔴 جارٍ الاستماع للترنيمة/اللحن... (' + Math.max(0, secondsLeft) + ' ث) — اضغط ⏹ للتحليل الآن';
           }
-          transcript = combined.trim();
-          var inp = modal.querySelector('#v10-shz-inp');
-          if (inp) inp.value = transcript;
-          updateResultsOnly();
-        };
-        recObj.onerror = function () {
-          listening = false;
-          render();
-          showMsg('تعذّر التقاط الصوت — قرّب الموبايل من الصوت أو اكتب جملة من الترنيمة');
-        };
-        recObj.onend = function () {
-          listening = false;
-          render();
-        };
-        recObj.start();
-      } catch (e) {
-        listening = false;
+          if (secondsLeft <= 0) {
+            clearInterval(countdownTimer);
+          }
+        }, 1000);
+
+        autoStopTimer = setTimeout(function () {
+          if (recorder && recorder.state === 'recording') {
+            try { recorder.stop(); } catch (e) {}
+          }
+        }, 8200);
+      } catch (err) {
+        cleanupRecorder(true);
+        state = 'idle';
+        statusNote = '⚠️ يرجى السماح بصلاحية المايكروفون في المتصفح (أو استخدم خانة البحث الذكي بالأسفل).';
         render();
-        showMsg('تأكد من السماح بصلاحية المايكروفون في المتصفح');
       }
+    }
+
+    function stopAndAnalyzeNow() {
+      clearInterval(countdownTimer);
+      clearTimeout(autoStopTimer);
+      if (recorder && recorder.state === 'recording') {
+        try { recorder.stop(); } catch (e) {}
+      } else {
+        cleanupRecorder(true);
+        state = 'idle';
+        render();
+      }
+    }
+
+    function renderAiResultCard() {
+      if (!aiResult) return '';
+      if (!aiResult.found) {
+        var heard = aiResult.heardLyrics || '';
+        return '<div class="v10-dev-card" style="margin-bottom:12px;border-color:rgba(235,87,87,.5)">'
+          + '<b>🤔 لم أتمكن من الجزم بالترنيمة أو اللحن بدقة</b>'
+          + (heard ? '<div class="muted" style="font-size:13px;margin-top:4px">الكلمات التي سُمعت: «' + escHtml(heard) + '»</div>' : '')
+          + '<div class="muted" style="font-size:12.5px;margin-top:5px">' + escHtml(aiResult.note || 'قرّب الموبايل أكثر من مصدر الصوت أو اكتب جملة واضحة من الكلمات بالأسفل.') + '</div>'
+          + (heard ? '<div style="margin-top:8px"><a class="v10-btn-gold" style="padding:5px 12px;font-size:12px" target="_blank" rel="noopener noreferrer" href="' + buildYoutubeSearchUrl(heard + ' ترنيمة قبطية') + '">▶ ابحث عنها على يوتيوب</a></div>' : '')
+          + '</div>';
+      }
+
+      var ytQ = aiResult.youtubeQuery || ((aiResult.title || '') + ' ' + (aiResult.artist || '')).trim();
+      var isHymn = aiResult.type === 'لحن قبطي' || aiResult.type === 'تسبحة' || Boolean(aiResult.copticName);
+      var altYtUrl = isHymn
+        ? buildYoutubeSearchUrl((aiResult.title || '') + ' المعلم إبراهيم عياد')
+        : buildYoutubeSearchUrl((aiResult.title || '') + ' كلمات ترنيمة');
+
+      var ytVideosHtml = '';
+      if (Array.isArray(aiResult.youtubeVideos) && aiResult.youtubeVideos.length) {
+        ytVideosHtml = '<div style="margin-top:10px;padding-top:9px;border-top:1px dashed rgba(197,155,39,.45)">'
+          + '<div style="font-size:12.5px;font-weight:800;margin-bottom:6px">🎬 فيديوهات مباشرة من يوتيوب:</div>'
+          + aiResult.youtubeVideos.map(function (v) {
+            return '<a class="v10-resume-item" style="margin-bottom:6px" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.videoId || '') + '">'
+              + '<div><b>▶ ' + escHtml(v.title || '') + '</b><small>' + escHtml(v.channel || 'YouTube') + '</small></div>'
+              + '<span>↗</span></a>';
+          }).join('')
+          + '</div>';
+      }
+
+      return '<div class="v10-ctx-card" style="margin-bottom:12px">'
+        + '  <div class="v10-ctx-top">'
+        + '    <span class="v10-ctx-badge">✨ ' + escHtml(aiResult.type || 'نتيجة التعرّف الذكي') + (aiResult.confidence ? ' • دقة ' + escHtml(aiResult.confidence) : '') + '</span>'
+        + '  </div>'
+        + '  <div class="v10-ctx-title">🎶 ' + escHtml(aiResult.title || '') + (aiResult.copticName ? ' (' + escHtml(aiResult.copticName) + ')' : '') + '</div>'
+        + (aiResult.artist ? '<div class="v10-ctx-sub">🎤 المرنم / الكورال أو المناسبة: <b>' + escHtml(aiResult.artist) + '</b></div>' : '')
+        + (aiResult.occasion ? '<div class="v10-ctx-sub">⛪ المناسبة الطقسية: ' + escHtml(aiResult.occasion) + '</div>' : '')
+        + (aiResult.heardLyrics ? '<div class="v10-ctx-sub" style="margin-top:4px;opacity:.92">📝 مقطع مسموع: «' + escHtml(aiResult.heardLyrics) + '»</div>' : '')
+        + '  <div class="v10-ctx-actions">'
+        + '    <a class="v10-btn-gold" target="_blank" rel="noopener noreferrer" href="' + buildYoutubeSearchUrl(ytQ) + '">▶ اسمعها على يوتيوب</a>'
+        + '    <a class="v10-btn-glass" target="_blank" rel="noopener noreferrer" href="' + altYtUrl + '">' + (isHymn ? '⛪ بالمعلم إبراهيم عياد' : '🔍 يوتيوب بالكلمات') + '</a>'
+        + '  </div>'
+        + ytVideosHtml
+        + '</div>';
     }
 
     function updateResultsOnly() {
       var box = modal.querySelector('#v10-shz-results');
       if (!box) return;
-      var matches = matchSongsFuzzy(transcript);
-      if (!transcript.trim()) {
-        box.innerHTML = '<div class="muted" style="text-align:center;font-size:13px;padding:10px 0">اضغط على المايك ودعه يسمع ٥–١٠ ثوانٍ من الترنيمة أو المديح، أو اكتب أي جملة سمعتها بالأسفل.</div>';
+      var queryForLocal = transcript.trim();
+      if (aiResult && aiResult.found) {
+        queryForLocal = [aiResult.title || '', aiResult.copticName || '', aiResult.heardLyrics || '', queryForLocal].join(' ').trim();
+      }
+      var matches = matchSongsFuzzy(queryForLocal);
+      var aiCard = renderAiResultCard();
+
+      if (!queryForLocal && !aiCard) {
+        box.innerHTML = '<div class="muted" style="text-align:center;font-size:13px;padding:8px 0">'
+          + 'اضغط على المايك ودعه يسمع <b>٥–٨ ثوانٍ</b> من أي ترنيمة أو لحن قبطي (حتى مع الموسيقى أو جوه الكنيسة)، وسيتعرف عليها بالذكاء الاصطناعي ويجيبلك كلماتها ولينك يوتيوب فوراً.'
+          + '</div>';
         return;
       }
-      if (!matches.length) {
-        box.innerHTML = '<div class="muted" style="text-align:center;font-size:13px;padding:10px 0">لم نجد مطابقة دقيقة لـ «' + escHtml(transcript) + '» — جرّب كلمة أوضح من الكلمات أو القرار.</div>';
-        return;
+
+      var localHtml = '';
+      if (matches.length) {
+        localHtml = '<div style="font-size:12.5px;font-weight:800;margin-bottom:7px">📖 مطابقات من مكتبة «رفيقي» المحلية:</div>'
+          + matches.map(function (m, idx) {
+            var ic = m.item.group === 'taraneem' ? '🎶' : m.item.group === 'madaeh' ? '📜' : m.item.group === 'tasbeha' ? '🌟' : m.item.group === 'hazzat' ? '🎵' : '⛪';
+            var openCtrl = m.item.href
+              ? '<a class="v10-btn-gold" style="padding:5px 12px;font-size:12px" href="' + m.item.href + '" data-shz-nav="1">🎵 افتح في موسوعة الألحان</a>'
+              : '<button type="button" class="v10-btn-gold" style="padding:5px 12px;font-size:12px" data-shz-open="' + idx + '">📖 افتح الكلمات كاملة</button>';
+            return '<div class="v10-shazam-res">'
+              + '  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:4px">'
+              + '    <b style="flex:1">' + ic + ' ' + escHtml(m.item.title) + '</b>'
+              + '    <span class="badge b-lord">تطابق ' + m.pct + '%</span>'
+              + '  </div>'
+              + '  <div class="muted" style="font-size:12.5px;margin-bottom:7px">' + escHtml((m.item.cat ? m.item.cat : '') + (m.item.text ? ' • ' + m.item.text.slice(0, 80) + '…' : '')) + '</div>'
+              + '  <div class="row" style="gap:6px;flex-wrap:wrap">'
+              +      openCtrl
+              + '    <a class="btn ghost sm" target="_blank" rel="noopener noreferrer" href="' + buildYoutubeSearchUrl(m.item.title + (m.item.group === 'taraneem' ? ' ترنيمة' : ' لحن قبطي')) + '">▶ يوتيوب</a>'
+              + '  </div>'
+              + '</div>';
+          }).join('');
+      } else if (transcript.trim() && !aiCard) {
+        localHtml = '<div class="v10-dev-card" style="text-align:center;font-size:13px">'
+          + 'لم توجد مطابقة محلية لـ «' + escHtml(transcript) + '» داخل مكتبة رفيقي.'
+          + '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:9px">'
+          + '  <button type="button" class="v10-btn-gold" id="v10-shz-ask-ai" style="padding:6px 13px;font-size:12.5px">✨ ابحث عنها بالذكاء الاصطناعي</button>'
+          + '  <a class="btn ghost sm" target="_blank" rel="noopener noreferrer" href="' + buildYoutubeSearchUrl(transcript + ' ترنيمة قبطية') + '">▶ ابحث على يوتيوب</a>'
+          + '</div></div>';
       }
-      box.innerHTML = '<div style="font-size:12.5px;font-weight:800;margin-bottom:7px">✨ أقرب الترانيم والألحان المطابقة:</div>'
-        + matches.map(function (m, idx) {
-          var ic = m.item.group === 'taraneem' ? '🎶' : m.item.group === 'madaeh' ? '📜' : m.item.group === 'tasbeha' ? '🌟' : '⛪';
-          return '<div class="v10-shazam-res">'
-            + '  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:4px">'
-            + '    <b style="flex:1">' + ic + ' ' + escHtml(m.item.title) + '</b>'
-            + '    <span class="badge b-lord">تطابق ' + m.pct + '%</span>'
-            + '  </div>'
-            + '  <div class="muted" style="font-size:12.5px;margin-bottom:7px">' + escHtml((m.item.cat ? m.item.cat + ' • ' : '') + (m.item.text || '').slice(0, 88)) + '…</div>'
-            + '  <button type="button" class="v10-btn-gold" style="padding:5px 12px;font-size:12px" data-shz-open="' + idx + '">📖 افتح الكلمات كاملة</button>'
-            + '</div>';
-        }).join('');
+
+      box.innerHTML = aiCard + localHtml;
 
       box.querySelectorAll('[data-shz-open]').forEach(function (btn) {
         btn.onclick = function () {
           var mIdx = Number(btn.getAttribute('data-shz-open'));
           if (matches[mIdx]) {
-            stopMic();
+            cleanupRecorder(true);
             viewedItem = matches[mIdx].item;
             render();
           }
         };
       });
+      box.querySelectorAll('[data-shz-nav]').forEach(function (a) {
+        a.onclick = function () {
+          cleanupRecorder(true);
+          closeV10Modal('v10-shazam-backdrop');
+        };
+      });
+      var askAiBtn = box.querySelector('#v10-shz-ask-ai');
+      if (askAiBtn) {
+        askAiBtn.onclick = function () {
+          if (!navigator.onLine) { showMsg('📴 يحتاج اتصال بالإنترنت'); return; }
+          callShazamWorker({ textHint: transcript.trim() });
+        };
+      }
     }
 
     function render() {
@@ -1264,7 +1515,8 @@
           + '</div>'
           + '<div class="v10-m-ftr">'
           + '  <button type="button" class="btn ghost sm" id="v10-shz-back">➡ رجوع للنتائج</button>'
-          + '  <div class="row" style="gap:6px">'
+          + '  <div class="row" style="gap:6px;flex-wrap:wrap">'
+          + '    <a class="btn ghost sm" target="_blank" rel="noopener noreferrer" href="' + buildYoutubeSearchUrl(viewedItem.title + ' قبطي') + '">▶ يوتيوب</a>'
           + '    <button type="button" class="btn ghost sm" data-action="copytxt" data-target="#v10-shz-fulltxt">📋 نسخ</button>'
           + '    <button type="button" class="v10-btn-gold" id="v10-shz-done">إغلاق</button>'
           + '  </div>'
@@ -1275,41 +1527,62 @@
         return;
       }
 
+      var micLabel = state === 'recording'
+        ? ('🔴 جارٍ الاستماع للترنيمة/اللحن... (' + Math.max(0, secondsLeft) + ' ث) — اضغط ⏹ للتحليل الآن')
+        : state === 'analyzing'
+          ? '⏳ جارٍ تحليل الصوت واللحن بـ Gemini AI...'
+          : (canRecord ? 'اضغط على المايك ليسجّل ٨ ثوانٍ ويتعرّف على الترنيمة أو اللحن' : 'اكتب أي جملة سمعتها بالأسفل للبحث الذكي');
+
       modal.innerHTML = ''
         + '<div class="v10-m-hdr">'
-        + '  <div><div class="v10-m-title">🎙 شازام قبطي — التعرّف على الترنيمة أو اللحن</div><div class="v10-m-sub">المستوى ١: يسمع مقطعاً قصيراً أو يبحث بمرونة في مكتبة الألحان والترانيم والمدائح</div></div>'
+        + '  <div><div class="v10-m-title">🎙 شازام قبطي — المستوى ٢ (AI + يوتيوب)</div><div class="v10-m-sub">يسمع الصوت الحقيقي للترنيمة أو اللحن القبطي ويتعرّف عليها من مكتبة رفيقي ومن يوتيوب</div></div>'
         + '  <button type="button" class="v10-m-close" id="v10-shz-x">✕ إغلاق</button>'
         + '</div>'
         + '<div class="v10-m-body">'
         + '  <div style="text-align:center;margin-bottom:12px">'
-        + '    <button type="button" class="v10-mic-btn ' + (listening ? 'listening' : '') + '" id="v10-shz-mic" title="اضغط للاستماع">' + (listening ? '⏹' : '🎙') + '</button>'
-        + '    <div style="font-size:13.5px;font-weight:800;margin-top:4px">' + (listening ? '🔴 جارٍ الاستماع الآن... قرّب الموبايل من الصوت' : (SpeechRec ? 'اضغط على المايك ليسمع الترنيمة أو المديح' : 'اكتب أي جملة سمعتها من الترنيمة بالأسفل')) + '</div>'
+        + '    <button type="button" class="v10-mic-btn ' + (state === 'recording' ? 'listening' : '') + '" id="v10-shz-mic" ' + (state === 'analyzing' ? 'disabled' : '') + ' title="اضغط للتسجيل">' + (state === 'recording' ? '⏹' : state === 'analyzing' ? '⏳' : '🎙') + '</button>'
+        + '    <div id="v10-shz-state-lbl" style="font-size:13.5px;font-weight:800;margin-top:4px">' + escHtml(micLabel) + '</div>'
+        + (statusNote ? '<div style="margin-top:6px;font-size:12.5px;color:#b83333;font-weight:700">' + escHtml(statusNote) + '</div>' : '')
         + '  </div>'
-        + '  <input type="search" id="v10-shz-inp" class="lrm-search-inp" value="' + escHtml(transcript) + '" placeholder="أو اكتب أي جملة سمعتها (مثال: سباني حبك، يا مريم البكر، افرحي يا مريم)...">'
+        + '  <div style="display:flex;gap:6px;margin-bottom:10px">'
+        + '    <input type="search" id="v10-shz-inp" class="lrm-search-inp" style="margin:0;flex:1" value="' + escHtml(transcript) + '" placeholder="أو اكتب جملة سمعتها (مثال: سباني حبك، بيك إثرونوس)...">'
+        + '    <button type="button" class="v10-btn-gold" id="v10-shz-text-ai" style="padding:7px 12px;font-size:12.5px;white-space:nowrap"' + (state === 'analyzing' ? ' disabled' : '') + '>✨ بحث ذكي</button>'
+        + '  </div>'
         + '  <div id="v10-shz-results"></div>'
         + '</div>'
         + '<div class="v10-m-ftr">'
-        + '  <span class="muted" style="font-size:12px">يبحث في الألحان القبطية + الترانيم + المدائح + التسبحة</span>'
+        + '  <span class="muted" style="font-size:12px">يعمل بالذكاء الاصطناعي أونلاين + مكتبة رفيقي أوفلاين</span>'
         + '  <a class="btn ghost sm" href="#/hymns" id="v10-shz-lib">🎶 مكتبة الألحان</a>'
         + '</div>';
 
-      var closeAll = function () { stopMic(); closeV10Modal('v10-shazam-backdrop'); };
+      var closeAll = function () { activeReqId++; cleanupRecorder(true); closeV10Modal('v10-shazam-backdrop'); };
       modal.querySelector('#v10-shz-x').onclick = closeAll;
       modal.querySelector('#v10-shz-lib').onclick = closeAll;
       modal.querySelector('#v10-shz-mic').onclick = function () {
-        if (listening) { stopMic(); render(); }
-        else startMic();
+        if (state === 'recording') stopAndAnalyzeNow();
+        else if (state === 'idle') startRecording();
       };
       var inp = modal.querySelector('#v10-shz-inp');
       inp.addEventListener('input', function () {
         transcript = inp.value;
         updateResultsOnly();
       });
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && transcript.trim() && navigator.onLine) {
+          ev.preventDefault();
+          callShazamWorker({ textHint: transcript.trim() });
+        }
+      });
+      modal.querySelector('#v10-shz-text-ai').onclick = function () {
+        if (!transcript.trim()) { showMsg('اكتب جملة أو اسم الترنيمة الأول، أو اضغط المايك'); return; }
+        if (!navigator.onLine) { showMsg('📴 أنت أوفلاين — النتائج بالأسفل من مكتبة رفيقي المحلية'); return; }
+        callShazamWorker({ textHint: transcript.trim() });
+      };
       updateResultsOnly();
     }
 
     bg.addEventListener('click', function (e) {
-      if (e.target === bg) { stopMic(); closeV10Modal('v10-shazam-backdrop'); }
+      if (e.target === bg) { activeReqId++; cleanupRecorder(true); closeV10Modal('v10-shazam-backdrop'); }
     });
     render();
   }
