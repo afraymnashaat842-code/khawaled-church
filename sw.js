@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'rafiqi-offline-v12';
-const UPDATE_NOTE = 'تحديث رفيقي v10.2 — ترقية شازام قبطي للمستوى ٢ (تسجيل صوت حقيقي وتحليل الألحان والترانيم بـ Gemini AI + يوتيوب + موسوعة الألحان)';
+const CACHE_NAME = 'rafiqi-offline-v13';
+const UPDATE_NOTE = 'تحديث رفيقي v10.3 — شازام قبطي الهجين (بصمة موسيقية ACRCloud + فيديو يوتيوب مباشر + مؤشر صوت + منع التخمين الخاطئ في Gemini)';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
