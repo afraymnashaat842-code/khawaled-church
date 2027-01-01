@@ -175,22 +175,182 @@ Views.confession = () => {
 Actions.confchk = (t) => { const c = store.get('confcheck', {}); if (t.checked) c[t.dataset.k] = 1; else delete c[t.dataset.k]; store.set('confcheck', c); };
 Actions.confclear = () => { store.set('confcheck', {}); toast('تم مسح قائمة فحص الضمير'); route(); };
 
-/* ---------------- 7. متابعة الصلاة ---------------- */
-Views.tracker = () => {
+/* ---------------- 7. متابعة الصلاة (عداد وسجل مفتوح لما لا نهاية ♾️) ---------------- */
+function trkParseKey(k) {
+  const m = String(k || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return { y, m: mo, d, date: new Date(y, mo - 1, d), dayNum: Math.floor(Date.UTC(y, mo - 1, d) / 86400000) };
+}
+
+function trkComputeLifetime(t) {
+  if (typeof calcAgpeyaStats === 'function') return calcAgpeyaStats();
+  const totalH = AGPEYA_HOURS.length || 7;
+  const active = new Set();
+  let totalPrayers = 0, perfectDays = 0;
+  for (const [k, r] of Object.entries(t || {})) {
+    const p = trkParseKey(k);
+    if (!p || !r || typeof r !== 'object') continue;
+    const n = AGPEYA_HOURS.filter(h => r[h.id]).length;
+    if (n > 0) {
+      active.add(p.dayNum);
+      totalPrayers += n;
+      if (n >= totalH) perfectDays++;
+    }
+  }
+  const now = new Date();
+  const todayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  let cur = active.has(todayNum) ? todayNum : (active.has(todayNum - 1) ? todayNum - 1 : -1);
+  let streak = 0;
+  if (cur !== -1) { while (active.has(cur)) { streak++; cur--; } }
+  const sorted = Array.from(active).sort((a, b) => a - b);
+  let bestStreak = 0, run = 0;
+  for (let i = 0; i < sorted.length; i++) {
+    run = (i === 0 || sorted[i] === sorted[i - 1] + 1) ? run + 1 : 1;
+    if (run > bestStreak) bestStreak = run;
+  }
+  return { streak, bestStreak, totalDays: active.size, totalPrayers, perfectDays };
+}
+
+let trkAllLimit = 60;
+
+Views.tracker = (mode, param) => {
   const t = store.get('tracker', {});
-  const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
-  let streak = 0; for (let i = 0; i < 365; i++) { const d = new Date(); d.setDate(d.getDate() - i); const r = t[todayKey(d)]; if (r && Object.values(r).some(Boolean)) streak++; else break; }
+  const now = new Date();
+  const stats = trkComputeLifetime(t);
   const tk = t[todayKey()] || {};
+  const totalH = AGPEYA_HOURS.length;
+  const doneToday = AGPEYA_HOURS.filter(h => tk[h.id]).length;
+  const activeMode = ['7d', '30d', 'month', 'all'].includes(mode) ? mode : 'all';
+
+  const renderDayRow = (d, rec) => {
+    const r = rec || t[todayKey(d)] || {};
+    const n = AGPEYA_HOURS.filter(h => r[h.id]).length;
+    const isToday = d.toDateString() === now.toDateString();
+    return `<tr${isToday ? ' style="background:rgba(229,193,88,.12);font-weight:700"' : ''}>
+      <td style="white-space:nowrap">${CopticCal.WEEKDAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}${isToday ? ' <span class="badge b-lord">اليوم</span>' : ''}</td>
+      <td>${AGPEYA_HOURS.map(h => r[h.id] ? '✅' : '▫️').join(' ')}</td>
+      <td style="white-space:nowrap"><b>${n}</b>/${totalH}${n >= totalH ? ' 🌟' : ''}</td>
+    </tr>`;
+  };
+
+  let logHeader = '';
+  let logBody = '';
+
+  if (activeMode === '7d' || activeMode === '30d') {
+    const count = activeMode === '7d' ? 7 : 30;
+    const days = [];
+    for (let i = 0; i < count; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      days.push(d);
+    }
+    const rangePrayers = days.reduce((acc, d) => {
+      const r = t[todayKey(d)] || {};
+      return acc + AGPEYA_HOURS.filter(h => r[h.id]).length;
+    }, 0);
+    logHeader = `<h2>${activeMode === '7d' ? '📅 سجل آخر ٧ أيام' : '🗓 سجل آخر ٣٠ يوماً'} <small class="muted">(${rangePrayers} صلاة)</small></h2>`;
+    logBody = `<div class="card"><table class="list"><tr><th>اليوم</th><th>الصلوات</th><th>العدد</th></tr>${days.map(d => renderDayRow(d)).join('')}</table></div>`;
+  } else if (activeMode === 'month') {
+    let y = now.getFullYear(), m = now.getMonth() + 1;
+    if (param && /^\d{4}-\d{1,2}$/.test(param)) {
+      const parts = param.split('-').map(Number);
+      if (parts[0] >= 2000 && parts[0] <= 2150 && parts[1] >= 1 && parts[1] <= 12) { y = parts[0]; m = parts[1]; }
+    }
+    const prevYm = m === 1 ? `${y - 1}-12` : `${y}-${m - 1}`;
+    const nextYm = m === 12 ? `${y + 1}-1` : `${y}-${m + 1}`;
+    const isCurMonth = (y === now.getFullYear() && m === now.getMonth() + 1);
+    const maxDay = isCurMonth ? now.getDate() : new Date(y, m, 0).getDate();
+    const days = [];
+    let monthPrayers = 0, monthActiveDays = 0;
+    for (let d = maxDay; d >= 1; d--) {
+      const dt = new Date(y, m - 1, d);
+      const r = t[todayKey(dt)] || {};
+      const n = AGPEYA_HOURS.filter(h => r[h.id]).length;
+      if (n > 0) { monthPrayers += n; monthActiveDays++; }
+      days.push({ dt, r });
+    }
+    const monthName = (CopticCal.G_MONTHS && CopticCal.G_MONTHS[m - 1]) ? CopticCal.G_MONTHS[m - 1] : (`شهر ${m}`);
+    logHeader = `
+      <div class="row" style="margin:14px 0 8px;flex-wrap:wrap;gap:8px;align-items:center">
+        <a class="btn ghost sm" href="#/tracker/month/${prevYm}">‹ الشهر السابق</a>
+        <h2 style="margin:0;flex:1;text-align:center">📆 ${esc(monthName)} ${y}</h2>
+        ${isCurMonth ? '<span class="badge b-lord">الشهر الحالي</span>' : `<a class="btn ghost sm" href="#/tracker/month/${nextYm}">الشهر التالي ›</a>`}
+      </div>
+      <div class="muted" style="text-align:center;font-size:13px;margin-bottom:8px">صلّيت في <b>${monthActiveDays}</b> يوماً بإجمالي <b>${monthPrayers}</b> صلاة خلال هذا الشهر</div>`;
+    logBody = `<div class="card"><table class="list"><tr><th>اليوم</th><th>الصلوات</th><th>العدد</th></tr>${days.map(x => renderDayRow(x.dt, x.r)).join('')}</table></div>`;
+  } else {
+    // السجل الكامل المفتوح لما لا نهاية — يعرض كل الأيام المسجلة منذ أول يوم
+    const recorded = [];
+    const seenToday = new Set();
+    for (const [k, rec] of Object.entries(t)) {
+      const p = trkParseKey(k);
+      if (!p || !rec || typeof rec !== 'object') continue;
+      const n = AGPEYA_HOURS.filter(h => rec[h.id]).length;
+      if (n > 0) {
+        recorded.push({ date: p.date, dayNum: p.dayNum, rec });
+        if (p.date.toDateString() === now.toDateString()) seenToday.add(1);
+      }
+    }
+    if (!seenToday.size) {
+      recorded.push({ date: new Date(now.getFullYear(), now.getMonth(), now.getDate()), dayNum: Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000), rec: tk });
+    }
+    recorded.sort((a, b) => b.dayNum - a.dayNum);
+    const shown = recorded.slice(0, trkAllLimit);
+    const remaining = recorded.length - shown.length;
+
+    logHeader = `<h2>♾️ السجل الكامل المفتوح (${stats.totalDays} ${stats.totalDays === 1 ? 'يوم' : stats.totalDays === 2 ? 'يومان' : stats.totalDays <= 10 ? 'أيام' : 'يوماً'} — بلا حد زمني)</h2>`;
+    logBody = `<div class="card">
+      <table class="list"><tr><th>اليوم</th><th>الصلوات</th><th>العدد</th></tr>${shown.map(x => renderDayRow(x.date, x.rec)).join('')}</table>
+      ${remaining > 0 ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn gold sm" data-action="trk-more">⬇️ عرض المزيد (متبقي ${remaining} يوماً)</button></div>` : ''}
+      ${stats.totalDays === 0 ? '<p class="muted" style="text-align:center;margin:10px 0 0">علّم أول صلاة بالأعلى ليبدأ عدّادك المفتوح وسجلك الدائم 🔥</p>' : ''}
+    </div>`;
+  }
+
   return {
-    title: 'متابعة الصلاة اليومية',
+    title: 'متابعة واستريك الأجبية',
     html: `
-      <div class="card"><h3 style="margin-top:0">صلوات الأجبية اليوم</h3><div class="row">${AGPEYA_HOURS.map(h => `<div class="hour-check ${tk[h.id] ? 'done' : ''}" data-action="trk" data-id="${h.id}">${tk[h.id] ? '✅' : '⭕'}<span>${h.name}</span></div>`).join('')}</div>
-        <p class="muted">أيام متتالية بالصلاة: <b>${streak}</b> 🔥</p></div>
-      <h2>سجل آخر ٧ أيام</h2><div class="card"><table class="list"><tr><th>اليوم</th><th>الصلوات</th><th>العدد</th></tr>${days.map(d => { const r = t[todayKey(d)] || {}; const n = AGPEYA_HOURS.filter(h => r[h.id]).length;
-        return `<tr><td>${CopticCal.WEEKDAYS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}</td><td>${AGPEYA_HOURS.map(h => r[h.id] ? '✅' : '▫️').join(' ')}</td><td><b>${n}</b>/${AGPEYA_HOURS.length}</td></tr>`; }).join('')}</table></div>`,
+      <div class="grid g4" style="margin-bottom:12px">
+        <div class="card" style="margin:0;text-align:center;padding:12px 8px;border-color:var(--gold,#c59b27)">
+          <div style="font-size:24px;font-weight:900;color:var(--accent,#6e1830)">${stats.streak} 🔥</div>
+          <div class="muted" style="font-size:12px;font-weight:700">الاستريك الحالي (مفتوح)</div>
+        </div>
+        <div class="card" style="margin:0;text-align:center;padding:12px 8px">
+          <div style="font-size:24px;font-weight:900;color:var(--gold,#b8860b)">${stats.bestStreak} 🏆</div>
+          <div class="muted" style="font-size:12px;font-weight:700">أطول سلسلة أيام</div>
+        </div>
+        <div class="card" style="margin:0;text-align:center;padding:12px 8px">
+          <div style="font-size:24px;font-weight:900">${stats.totalPrayers} 🕯</div>
+          <div class="muted" style="font-size:12px;font-weight:700">إجمالي الصلوات</div>
+        </div>
+        <div class="card" style="margin:0;text-align:center;padding:12px 8px">
+          <div style="font-size:24px;font-weight:900">${stats.totalDays} 📅</div>
+          <div class="muted" style="font-size:12px;font-weight:700">أيام صلاة (${stats.perfectDays} كامل 🌟)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <h3 style="margin:0">صلوات الأجبية اليوم (${doneToday} / ${totalH})</h3>
+          <a class="btn ghost sm" href="#/agpeya">🕯 فتح الأجبية</a>
+        </div>
+        <div class="row">${AGPEYA_HOURS.map(h => `<div class="hour-check ${tk[h.id] ? 'done' : ''}" data-action="trk" data-id="${h.id}">${tk[h.id] ? '✅' : '⭕'}<span>${h.name}</span></div>`).join('')}</div>
+        <p class="muted" style="margin-bottom:0;font-size:12.5px">♾️ العدّاد والسجل مفتوحان إلى ما لا نهاية ومحفوظان على جهازك (ويمكنك حفظ نسخة احتياطية منهما في أي وقت من الإعدادات).</p>
+      </div>
+
+      <div class="tabs" style="margin:12px 0">
+        <a class="${activeMode === 'all' ? 'on' : ''}" href="#/tracker/all">♾️ السجل الكامل</a>
+        <a class="${activeMode === 'month' ? 'on' : ''}" href="#/tracker/month">📆 حسب الشهر</a>
+        <a class="${activeMode === '30d' ? 'on' : ''}" href="#/tracker/30d">🗓 ٣٠ يوماً</a>
+        <a class="${activeMode === '7d' ? 'on' : ''}" href="#/tracker/7d">📅 ٧ أيام</a>
+      </div>
+
+      ${logHeader}
+      ${logBody}`,
   };
 };
 Actions.trk = (t) => { markPrayed(t.dataset.id); route(); };
+Actions['trk-more'] = () => { trkAllLimit += 60; route(); };
 
 /* ---------------- 8. مفكرة الصلاة ---------------- */
 Views.notes = () => {

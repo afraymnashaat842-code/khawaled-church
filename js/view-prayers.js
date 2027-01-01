@@ -1,6 +1,76 @@
 /* ============================================================
    view-prayers.js - الأجبية الكاملة + الصلوات والأدعية + الألحان والترانيم
    ============================================================ */
+function parseTrackerKey(k) {
+  const m = String(k || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return { y, m: mo, d, dayNum: Math.floor(Date.UTC(y, mo - 1, d) / 86400000) };
+}
+
+function calcAgpeyaStats() {
+  const all = store.get('tracker', {});
+  const totalH = AGPEYA_HOURS.length || 7;
+  const activeDayNums = new Set();
+  let totalPrayers = 0;
+  let perfectDays = 0;
+
+  for (const [k, rec] of Object.entries(all)) {
+    if (!rec || typeof rec !== 'object') continue;
+    const p = parseTrackerKey(k);
+    if (!p) continue;
+    const n = AGPEYA_HOURS.filter(h => rec[h.id]).length;
+    if (n > 0) {
+      activeDayNums.add(p.dayNum);
+      totalPrayers += n;
+      if (n >= totalH) perfectDays++;
+    }
+  }
+
+  // الاستريك الحالي — مفتوح إلى ما لا نهاية بدون سقف ٣٦٥ يوماً
+  const now = new Date();
+  const todayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  let cursor = activeDayNums.has(todayNum) ? todayNum : (activeDayNums.has(todayNum - 1) ? todayNum - 1 : -1);
+  let streak = 0;
+  if (cursor !== -1) {
+    while (activeDayNums.has(cursor)) {
+      streak++;
+      cursor--;
+    }
+  }
+
+  // أطول استريك على الإطلاق عبر كل السجل (مفتوح لما لا نهاية)
+  const sortedNums = Array.from(activeDayNums).sort((a, b) => a - b);
+  let bestStreak = 0;
+  let run = 0;
+  for (let i = 0; i < sortedNums.length; i++) {
+    if (i === 0 || sortedNums[i] === sortedNums[i - 1] + 1) run++;
+    else run = 1;
+    if (run > bestStreak) bestStreak = run;
+  }
+
+  return {
+    streak,
+    bestStreak,
+    totalDays: activeDayNums.size,
+    totalPrayers,
+    perfectDays,
+  };
+}
+
+function calcAgpeyaStreak() {
+  return calcAgpeyaStats().streak;
+}
+
+function fmtArabicDaysCount(n) {
+  if (n <= 0) return 'ابدأ اليوم';
+  if (n === 1) return 'يوم واحد';
+  if (n === 2) return 'يومان';
+  if (n <= 10) return n + ' أيام';
+  return n + ' يوماً';
+}
+
 function markPrayed(id) {
   const t = store.get('tracker', {}); const k = todayKey();
   t[k] = t[k] || {}; t[k][id] = !t[k][id]; store.set('tracker', t);
@@ -131,6 +201,9 @@ Views.agpeya = (id, svcIdx) => {
   if (!id) {
     const tr = store.get('tracker', {})[todayKey()] || {};
     const doneN = AGPEYA_HOURS.filter(h => tr[h.id]).length;
+    const totalH = AGPEYA_HOURS.length;
+    const donePct = Math.round((doneN * 100) / Math.max(1, totalH));
+    const agpStats = calcAgpeyaStats();
     return {
       title: 'الأجبية المقدسة - صلوات الساعات السبع',
       html: `
@@ -140,7 +213,16 @@ Views.agpeya = (id, svcIdx) => {
               <div class="mc-hero-greet">🕯 الأجبية المقدسة</div>
               <div class="mc-hero-church">«سبع مرات في النهار سبّحتك على أحكام عدلك» (مز ١١٩: ١٦٤) — نص سبعيني أرثوذكسي</div>
             </div>
-            <div class="mc-hero-day">${doneN} / ${AGPEYA_HOURS.length} اليوم</div>
+            <div class="mc-hero-day">${doneN} / ${totalH} اليوم</div>
+          </div>
+          <div class="agp-streak-bar">
+            <div class="agp-streak-top">
+              <span>🔥 الاستريك: <b>${fmtArabicDaysCount(agpStats.streak)}</b>${agpStats.bestStreak > agpStats.streak ? ` <small style="opacity:.85">(الأفضل: ${agpStats.bestStreak})</small>` : ''}</span>
+              <span>🕯 الإجمالي: <b>${agpStats.totalPrayers}</b> صلاة</span>
+              <a class="agp-streak-link" href="#/tracker">♾️ السجل الكامل ‹</a>
+            </div>
+            <div class="agp-streak-prog"><i style="width:${donePct}%"></i></div>
+            <div class="agp-streak-dots">${AGPEYA_HOURS.map(h => `<button type="button" class="agp-sdot ${tr[h.id] ? 'on' : ''}" data-action="agp-quick-mark" data-id="${h.id}" title="${esc(h.name)}">${tr[h.id] ? '✅' : '⭕'} ${esc(h.name.replace(/^صلاة\s+/, ''))}</button>`).join('')}</div>
           </div>
         </div>
         <div class="mc-hour-grid">${AGPEYA_HOURS.map(h => `<a class="mc-hour-sq ${h.id === cur.id ? 'mc-now' : ''} ${tr[h.id] ? 'mc-done' : ''}" href="#/agpeya/${h.id}">
@@ -205,6 +287,7 @@ Views.agpeya = (id, svcIdx) => {
       ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
       <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button>
       <button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
+      <button class="btn ${tr[hMeta.id] ? 'gold' : 'ghost'} sm" data-action="prayed" data-id="${hMeta.id}">${tr[hMeta.id] ? '✅ مُسجَّلة اليوم' : '✅ أتممتُ الصلاة'}</button>
       <button class="btn ghost sm" data-action="print">🖨</button>
     </div>
   </div>`;
@@ -336,9 +419,23 @@ Actions.fs = (t) => { settings.fs = Math.max(14, Math.min(34, settings.fs + 2 * 
 Actions.kyrie = (t) => { const el = (t && t.closest && t.closest('.counter')?.querySelector('.kyrie-n')) || $('#kyrie-n'); if (!el) return; const n = (+el.textContent + 1); el.textContent = n; if (n === 41) toast('أكملتَ ٤١ مرة كيرياليصون 🙏'); };
 Actions['kyrie-reset'] = (t) => { const el = (t && t.closest && t.closest('.counter')?.querySelector('.kyrie-n')) || $('#kyrie-n'); if (el) el.textContent = 0; };
 Actions.prayed = (t) => {
+  const id = t.dataset.id;
+  const ok = markPrayed(id);
+  document.querySelectorAll(`[data-action="prayed"][data-id="${id}"]`).forEach(btn => {
+    btn.textContent = ok ? '✅ مُسجَّلة اليوم' : '✅ أتممتُ هذه الصلاة';
+    btn.classList.toggle('gold', ok);
+    btn.classList.toggle('ghost', !ok);
+  });
+  const tr = store.get('tracker', {})[todayKey()] || {};
+  const doneN = AGPEYA_HOURS.filter(h => tr[h.id]).length;
+  toast(ok ? `تم تسجيل الصلاة ✅ (${doneN}/${AGPEYA_HOURS.length} اليوم)` : 'تم إلغاء التسجيل');
+};
+Actions['agp-quick-mark'] = (t) => {
   const ok = markPrayed(t.dataset.id);
-  t.textContent = ok ? '✅ مُسجَّلة اليوم' : '✅ أتممتُ هذه الصلاة';
-  toast(ok ? 'تم تسجيل الصلاة في سجل اليوم ✅' : 'تم إلغاء التسجيل');
+  const tr = store.get('tracker', {})[todayKey()] || {};
+  const doneN = AGPEYA_HOURS.filter(h => tr[h.id]).length;
+  toast(ok ? `✅ تم تسجيل الصلاة (${doneN}/${AGPEYA_HOURS.length} اليوم)` : 'تم إلغاء التسجيل');
+  route();
 };
 
 /* ---------------- الصلوات والأدعية ---------------- */

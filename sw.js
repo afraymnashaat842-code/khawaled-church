@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'rafiqi-offline-v13';
-const UPDATE_NOTE = 'تحديث رفيقي v10.3 — شازام قبطي الهجين (بصمة موسيقية ACRCloud + فيديو يوتيوب مباشر + مؤشر صوت + منع التخمين الخاطئ في Gemini)';
+const CACHE_NAME = 'rafiqi-offline-v17';
+const UPDATE_NOTE = 'تحديث رفيقي v12 — واجهة بسيطة وواضحة جداً للجميع ولكبار السن + ميزة المساعد الصوتي (قول له عايز إيه يفتحهولك فوراً) + زر تكبير الخط السريع + كل الكتب والهزّات والميزات في مكان واحد';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
@@ -57,7 +57,8 @@ const PRECACHE_URLS = [
   "./js/view-more.js",
   "./js/view-prayers.js",
   "./js/push-reminders.js",
-  "./js/v10-smart.js"
+  "./js/v10-smart.js",
+  "./js/voice-assistant.js"
 ];
 
 async function broadcast(msg) {

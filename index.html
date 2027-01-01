@@ -2126,6 +2126,366 @@
     margin-left: auto !important;
     margin-right: auto !important;
   }
+
+  /* === مكتبة الكتب الكنسية والهزّات المصوّرة في الصفحة الرئيسية === */
+  .mc-books-shelf {
+    margin: 2px 0 14px;
+  }
+  .mc-book-feat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    margin-bottom: 9px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #3c0c20 0%, #681736 55%, #2b0918 100%);
+    color: #fff8e7;
+    border: 1.5px solid #e5c158;
+    text-decoration: none;
+    box-shadow: 0 8px 22px rgba(60, 12, 32, .24);
+    transition: transform .14s ease, filter .15s ease;
+  }
+  .mc-book-feat:hover { filter: brightness(1.06); }
+  .mc-book-feat:active { transform: scale(.985); }
+  .mc-book-feat-ic {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(229, 193, 88, .22);
+    border: 1px solid rgba(229, 193, 88, .6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .mc-book-feat-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .mc-book-feat-badge {
+    display: inline-block;
+    align-self: flex-start;
+    background: #e5c158;
+    color: #2b0711;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 2px;
+  }
+  .mc-book-feat-body b {
+    font-size: 15.5px;
+    font-weight: 900;
+    color: #ffe8a3;
+    line-height: 1.3;
+  }
+  .mc-book-feat-body small {
+    font-size: 12px;
+    color: rgba(255, 248, 231, .86);
+    line-height: 1.45;
+  }
+  .mc-book-feat-go {
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(229, 193, 88, .55);
+    color: #ffe8a3;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .mc-books-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 520px) {
+    .mc-books-grid { gap: 7px; }
+    .mc-book-feat { padding: 11px 12px; gap: 10px; }
+    .mc-book-feat-go { display: none; }
+  }
+  .mc-book-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 3px;
+    padding: 10px 6px;
+    border-radius: 14px;
+    background: var(--mc-card);
+    color: var(--mc-ink);
+    border: 1.5px solid var(--mc-line);
+    text-decoration: none;
+    box-shadow: var(--mc-shadow);
+    transition: transform .12s ease, border-color .15s ease;
+  }
+  .mc-book-tile:hover { border-color: #c59b27; }
+  .mc-book-tile:active { transform: scale(.97); }
+  .mc-bt-ic {
+    font-size: 22px;
+    line-height: 1.1;
+  }
+  .mc-book-tile b {
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .mc-book-tile small {
+    font-size: 10.5px;
+    color: var(--mc-muted);
+    line-height: 1.2;
+  }
+
+  /* === شريط استريك ومتابعة صلوات الأجبية (١/٧) === */
+  .agp-streak-bar {
+    margin-top: 11px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: rgba(0, 0, 0, .24);
+    border: 1px solid rgba(255, 229, 153, .38);
+  }
+  .agp-streak-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: #fff8e7;
+    margin-bottom: 7px;
+  }
+  .agp-streak-top b { color: #ffe599; }
+  .agp-streak-link {
+    background: rgba(229, 193, 88, .22);
+    border: 1px solid rgba(229, 193, 88, .55);
+    color: #ffe8a3;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .agp-streak-prog {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .18);
+    overflow: hidden;
+    margin-bottom: 9px;
+  }
+  .agp-streak-prog i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e5c158, #7dffad);
+    transition: width .35s ease;
+  }
+  .agp-streak-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .agp-sdot {
+    border: 1px solid rgba(255, 229, 153, .42);
+    background: rgba(255, 255, 255, .1);
+    color: #fff8e7;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s ease, transform .12s ease;
+  }
+  .agp-sdot:active { transform: scale(.96); }
+  .agp-sdot.on {
+    background: rgba(125, 255, 173, .24);
+    border-color: #7dffad;
+    color: #eafff2;
+  }
+
+
+  /* === رفيقي v12: واجهة بسيطة، واضحة، مريحة للجميع ولكبار السن === */
+  .rfq-top-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--mc-line);
+    background: var(--mc-card);
+    color: var(--mc-ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    text-decoration: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .rfq-top-icon-btn:hover { border-color: #d4af37; background: var(--mc-gold-soft); }
+  #rfq-top-voice {
+    background: linear-gradient(135deg, #5a1126, #841b39);
+    color: #ffe8a3;
+    border-color: #e5c158;
+  }
+
+  .rfq-hero-simple { padding: 14px 16px !important; margin-bottom: 10px !important; }
+  .rfq-hero-cal-link {
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 229, 153, .55);
+    color: #ffe8a3;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* بطاقة المساعد الصوتي البارزة */
+  .rfq-voice-hero {
+    margin: 2px 0 14px;
+    padding: 10px;
+    border-radius: 20px;
+    background: var(--mc-card);
+    border: 2px solid #d4af37;
+    box-shadow: 0 8px 24px rgba(90, 17, 38, .12);
+  }
+  .rfq-voice-main-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    border-radius: 15px;
+    border: 0;
+    background: linear-gradient(135deg, #4f0f22 0%, #7d1b38 100%);
+    color: #fff8e7;
+    font-family: inherit;
+    text-align: right;
+    cursor: pointer;
+    transition: transform .13s ease, filter .15s ease;
+  }
+  .rfq-voice-main-btn:hover { filter: brightness(1.06); }
+  .rfq-voice-main-btn:active { transform: scale(.985); }
+  .rfq-vh-mic {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f0cf6b, #c99a1e);
+    color: #2b0711;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(240, 207, 107, .45);
+  }
+  .rfq-vh-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .rfq-vh-txt b { font-size: 16.5px; font-weight: 900; color: #ffe8a3; line-height: 1.3; }
+  .rfq-vh-txt small { font-size: 12.5px; color: rgba(255, 248, 231, .9); line-height: 1.45; }
+  .rfq-vh-go {
+    background: #e5c158;
+    color: #260710;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .rfq-voice-quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 9px;
+  }
+  @media (max-width: 560px) {
+    .rfq-vh-go { display: none; }
+    .rfq-vh-txt b { font-size: 15.5px; }
+    .rfq-voice-quick-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .rfq-vq-pill {
+    padding: 8px 6px;
+    border-radius: 11px;
+    border: 1px solid var(--mc-line);
+    background: var(--mc-gold-soft);
+    color: var(--mc-ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .rfq-vq-pill:hover { border-color: #d4af37; }
+
+  /* شبكة الكتب الـ ٦ الكبيرة والواضحة لكبار السن */
+  .rfq-books-6 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    .rfq-books-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  }
+  .rfq-book-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    padding: 14px 10px;
+    border-radius: 16px;
+    background: var(--mc-card);
+    color: var(--mc-ink);
+    border: 1.5px solid var(--mc-line);
+    text-decoration: none;
+    box-shadow: var(--mc-shadow);
+    min-height: 102px;
+    transition: transform .12s ease, border-color .15s ease;
+  }
+  .rfq-book-card:hover { border-color: #d4af37; }
+  .rfq-book-card:active { transform: scale(.97); }
+  .rfq-bk-ic { font-size: 28px; line-height: 1.1; }
+  .rfq-book-card b { font-size: 15px; font-weight: 900; line-height: 1.25; }
+  .rfq-book-card small { font-size: 12px; color: var(--mc-muted); line-height: 1.3; }
+
+  /* شريط الاختصارات اليومية الأربعة */
+  .rfq-smart-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 560px) {
+    .rfq-smart-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .rfq-strip-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 8px;
+    border-radius: 14px;
+    border: 1.5px solid var(--mc-line);
+    background: var(--mc-card);
+    color: var(--mc-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--mc-shadow);
+  }
+  .rfq-strip-btn:hover { border-color: #d4af37; background: var(--mc-gold-soft); }
+
 </style>
 <!-- MODERN_COPTIC_UI_STYLE_END -->
 </head>
@@ -2150,10 +2510,13 @@
     <main id="main">
       <header id="topbar">
         <button id="menu-btn" aria-label="القائمة" hidden style="display:none!important">☰</button>
-        <a id="mc-home-btn" href="#/home" title="الرئيسية — كل الأقسام" aria-label="كل الأقسام"><span class="mc-hb-ic">⊞</span><span class="mc-hb-txt">الأقسام</span></a>
-        <h1 id="page-title">الرئيسية</h1>
+        <a id="mc-home-btn" href="#/home" title="الرئيسية" aria-label="الرئيسية"><span class="mc-hb-ic">🏠</span><span class="mc-hb-txt">الرئيسية</span></a>
+        <h1 id="page-title">رفيقي</h1>
         <div class="top-actions">
-          <input id="global-search" type="search" placeholder="🔍 ابحث في الكتاب المقدس والصلوات..." autocomplete="off">
+          <input id="global-search" type="search" placeholder="🔍 ابحث..." autocomplete="off">
+          <button type="button" id="rfq-top-voice" class="rfq-top-icon-btn" data-action="voice-assistant" title="المساعد الصوتي — اطلب بصوتك" aria-label="المساعد الصوتي">🎙</button>
+          <button type="button" id="rfq-top-fs" class="rfq-top-icon-btn" data-action="senior-fs" title="تكبير حجم الخط لكبار السن" aria-label="تكبير الخط">أ+</button>
+          <a id="rfq-top-settings" class="rfq-top-icon-btn" href="#/settings" title="الإعدادات" aria-label="الإعدادات">⚙️</a>
           <button id="theme-btn" title="تغيير المظهر">🌓</button>
         </div>
       </header>
@@ -3906,5 +4269,6 @@
 <!-- KATAMEROS_LITURGICAL_INTROS_END -->
 
   <script src="./js/v10-smart.js"></script>
+  <script src="./js/voice-assistant.js"></script>
 </body>
 </html>

@@ -54,93 +54,95 @@ function buildCategories(ctx) {
   const { hour, doneN, year } = ctx;
   return [
     {
-      id: 'liturgy',
-      ic: '⛪',
-      title: 'القداسات والطقوس',
-      short: 'الخولاجي، أسبوع الآلام، المردات والطقوس',
-      desc: 'كل ما تحتاجه داخل القداس الإلهي والصلوات الطقسية وأسبوع الآلام.',
-      tone: 'mc-cat-burg',
+      id: 'prayers',
+      ic: '🕯',
+      title: 'الصلاة والأجبية والخلوة',
+      short: 'الساعات السبع، استريك الأجبية، خلوتي، الاعتراف والمسبحة',
+      desc: 'كل صلواتك اليومية في مكان واحد واضح وهادئ.',
+      tone: 'mc-cat-gold',
       items: [
-        ['liturgy/basil', '⛪', 'الخولاجي والقداس', 'الباسيلي • الغريغوري • الكيرلسي'],
-        ['liturgy/responses', '🎵', 'مردات القداس', 'مردات الشماس والشعب عربي وقبطي'],
-        ['liturgy/rituals', '🪔', 'طقوس خاصة', 'اللقان والقنديل والسجدة'],
-        ['pascha', '✝️', 'أسبوع الآلام', 'صلوات وقراءات البصخة المقدسة'],
-        ['liturgy/fractions', '📜', 'صلوات القسمة', 'صلوات القسمة السنوية والموسمية'],
+        [`agpeya/${hour.id}`, '⏰', `صلاة الآن: ${hour.name}`, 'افتح صلاة الساعة الحالية بضغطة واحدة'],
+        ['agpeya', '🕯', 'كل ساعات الأجبية', 'السبع صلوات + الستار ونصف الليل'],
+        ['tracker', '🔥', 'متابعة واستريك الأجبية ♾️', `أتممت اليوم ${doneN} من ${AGPEYA_HOURS.length} — سجل مفتوح`],
+        ['v10-devotion', '🕊️', 'خلوتي الآن', 'خلوة هادئة ٣ أو ٧ أو ١٥ دقيقة', true],
+        ['prayers', '🙏', 'صلوات وأدعية متنوعة', 'صلوات يومية وللمناسبات'],
+        ['notes', '📝', 'مفكرة الصلاة والطلبات', 'سجّل طلباتك وتأملاتك الخاصة'],
+        ['confession', '🔒', 'ركن الاعتراف وقائمة الصلاة', 'فحص ضمير + أسماء المرضى والراقدين'],
+        ['beads', '📿', 'المسبحة وعدّاد كيرياليصون', 'صلاة يسوع و٤١ و٤٠٠ بضغطة واحدة'],
       ],
     },
     {
-      id: 'prayers',
-      ic: '🕯',
-      title: 'الأجبية والصلوات',
-      short: 'الساعات السبع، صلوات يومية، الاعتراف وكيرياليصون',
-      desc: 'صلواتك اليومية بالأجبية المقدسة ومتابعة خلواتك وفحص الضمير.',
-      tone: 'mc-cat-gold',
+      id: 'liturgy',
+      ic: '⛪',
+      title: 'القداسات والكتب والهزّات',
+      short: 'قداس اليوم، الخولاجي، موسوعة الهزّات، التسبحة والبصخة',
+      desc: 'كل كتب الكنيسة القبطية وموسوعة الألحان بالهزّات المصوّرة في مكان واحد.',
+      tone: 'mc-cat-burg',
       items: [
-        [`agpeya/${hour.id}`, '⏰', `صلاة الآن: ${hour.name}`, 'افتح صلاة الساعة الحالية مباشرة'],
-        ['agpeya', '🕯', 'كل ساعات الأجبية', 'السبع صلوات اليومية كاملة'],
-        ['prayers', '🙏', 'صلوات وأدعية', 'صلوات يومية ومتنوعة'],
-        ['tracker', '📊', 'متابعة الصلاة', `أتممت اليوم ${doneN} من ${AGPEYA_HOURS.length}`],
-        ['confession', '🔒', 'الاعتراف والصلاة', 'فحص ضمير وتدريب روحي'],
-        ['beads', '📿', 'عدّاد كيرياليصون', 'عدّاد ٤١ و ٤٠٠ مع اهتزاز'],
+        ['hazzat', '🎼', 'موسوعة الألحان بالهزّات المصوّرة', '١١ موسماً كاملاً بالهزّات — حصري في رفيقي'],
+        ['liturgy/today', '✨', 'قداس اليوم جاهز', 'كتاب واحد مجمّع مع قراءات وسنكسار اليوم'],
+        ['liturgy/basil', '⛪', 'الخولاجي الكامل', 'الباسيلي • الغريغوري • الكيرلسي'],
+        ['liturgy/bokhour', '🌅', 'رفع بخور عشية وباكر', 'الأواشي والمردات وطلبات البخور'],
+        ['liturgy/fractions', '📜', 'صلوات القسمة', 'القسم السنوية والموسمية'],
+        ['liturgy/rituals', '🪔', 'طقوس خاصة', 'اللقان والقنديل وصلوات السجدة'],
+        ['tasbeha/annual', '🌟', 'التسبحة وكيهك', 'الإبصلمودية السنوية والكيهكية'],
+        ['pascha', '✝️', 'أسبوع الآلام (البصخة)', 'صلوات وقراءات دلال البصخة'],
+        ['hymns/madaeh', '🎶', 'المدائح والألحان والترانيم', 'مدائح العذراء والقديسين والألحان'],
       ],
     },
     {
       id: 'bible',
       ic: '📖',
       title: 'الكتاب المقدس والقراءات',
-      short: 'العهدان، القانونية الثانية، القطمارس وبستان الرهبان',
-      desc: 'اقرأ الكتاب المقدس بالتفسير الآبائي، القطمارس اليومي، وخريطة النبوات.',
+      short: 'العهدان، المزامير، القطمارس، خطة القراءة وبستان الرهبان',
+      desc: 'اقرأ وفسّر وظلّل آيات الكتاب المقدس، وتابع قراءات اليوم.',
       tone: 'mc-cat-blue',
       items: [
-        ['bible', '📖', 'الكتاب المقدس', '٦٦ سفراً + تفسير آبائي'],
-        ['bible/dc', '📜', 'القانونية الثانية', '٩ أسفار مكملة أوفلاين'],
-        ['katamaros', '📑', 'قطمارس اليوم', 'قراءات اليوم كاملة'],
+        ['bible', '📖', 'الكتاب المقدس كاملاً', '٦٦ سفراً + تفسير آبائي وتظليل ملون'],
+        ['bible/18/1', '🎵', 'سفر المزامير', '١٥٠ مزموراً جاهزة للقراءة والاستماع'],
+        ['bible/dc', '📜', 'الأسفار القانونية الثانية', '٩ أسفار مكملة أوفلاين'],
+        ['katamaros', '📑', 'قطمارس اليوم', 'قراءات اليوم كاملة بالترتيب'],
+        ['v10-plan', '🗓️', 'خطة الغذاء اليومي', 'ختم الكتاب المقدس في عام أو عامين', true],
+        ['v10-highlights', '🎨', 'آياتي المظلّلة', 'آياتك المصنّفة بـ ٤ ألوان روحية', true],
         ['topics', '📚', 'آيات بالموضوع', 'آيات للتعزية والرجاء والسلام'],
-        ['cs-prophecies', '✨', 'خريطة النبوات', 'نبوات العهد القديم ⇄ الجديد', true],
+        ['cs-prophecies', '✨', 'خريطة النبوات المضيئة', 'نبوات العهد القديم ⇄ الجديد', true],
         ['patristic', '💬', 'بستان الرهبان', 'أقوال الآباء القديسين'],
-      ],
-    },
-    {
-      id: 'hymns',
-      ic: '🎶',
-      title: 'التسبحة والألحان والمدائح',
-      short: 'التسبحة السنوية، كيهك، مدائح العذراء والألحان',
-      desc: 'الهوسات والإبصلمودية الكيهكية ومدائح العذراء والقديسين والألحان القبطية.',
-      tone: 'mc-cat-purple',
-      items: [
-        ['tasbeha/annual', '🌟', 'التسبحة وكيهك', 'الهوسات والإبصلمودية السنوية وكيهك'],
-        ['hymns/madaeh', '🎶', 'المدائح والألحان', 'مدائح العذراء والقديسين والألحان'],
-        ['liturgy/responses', '🎼', 'مردات وألحان القداس', 'عربي وقبطي ومعرّب'],
       ],
     },
     {
       id: 'calendar',
       ic: '🗓',
-      title: 'السنكسار والتقويم والأعياد',
-      short: 'السنكسار الكامل، المحوّل، الأعياد وسير القديسين',
-      desc: 'سير القديسين لـ ٣٦٦ يوماً، التقويم القبطي، الأعياد والأصوام وقدّيسو ميلادك.',
+      title: 'الأعياد والتقويم والعقيدة',
+      short: 'السنكسار، التقويم، الأعياد، القديسين، العقيدة والقبطي',
+      desc: 'التقويم القبطي والسنكسار وسير القديسين والعقيدة وتعلّم القبطي.',
       tone: 'mc-cat-olive',
       items: [
         ['synaxarium', '🕊', 'السنكسار الكامل', '١٣ شهراً — ٣٦٦ يوماً بالسير'],
-        ['calendar', '🗓', 'التقويم والمحوّل', 'تحويل التاريخ ميلادي ⇄ قبطي'],
-        [`feasts/${year}`, '🎉', 'الأعياد والأصوام', `جدول أعياد وأصوام سنة ${year}`],
-        ['cs-feasts', '📅', 'أجندة الأعياد التفاعلية', 'عدّاد وتفاصيل المناسبات', true],
-        ['birthday', '🕊️', 'قدّيسو ميلادك', 'اعرف شفعاء يوم ميلادك'],
-        ['saints', '👼', 'سير القديسين', 'الشهداء والآباء والقديسون'],
+        ['calendar', '🗓', 'التقويم ومحوّل التاريخ', 'تحويل ميلادي ⇄ قبطي'],
+        [`feasts/${year}`, '🎉', 'الأعياد والأصوام', `كل أعياد وأصوام سنة ${year}`],
+        ['birthday', '🕊️', 'قدّيسو يوم ميلادك', 'اعرف شفعاء يوم ميلادك القبطي'],
+        ['saints', '👼', 'سير القديسين والشهداء', 'شفعاء الكنيسة وسيرهم'],
+        ['doctrine', '✝️', 'العقيدة والأسرار السبعة', 'قانون الإيمان والأسرار والمجامع'],
+        ['coptic', 'Ⲁ', 'تعلّم اللغة القبطية', 'الحروف والكلمات القبطية الكنسية'],
       ],
     },
     {
       id: 'tools',
       ic: '✨',
-      title: 'ركن التفاعل والأدوات',
-      short: 'العائلة المقدسة، اسمك بالقبطي، كروت ومسابقات',
-      desc: 'أدوات تفاعلية ممتعة: رحلة العائلة المقدسة، تصميم كروت الآيات، والمسابقات.',
+      title: 'أدوات رفيقي الذكية',
+      short: 'المساعد الصوتي، المساعد الذكي، شازام، العائلة المقدسة، الكروت',
+      desc: 'أدوات ذكية وتفاعلية صُمّمت لتسهّل استخدامك وتغني يومك الروحي.',
       tone: 'mc-cat-teal',
       items: [
+        ['voice-assistant', '🎙', 'المساعد الصوتي', 'قول لي عايز إيه وأنا أفتحهولك فوراً', true],
+        ['assistant', '🤖', 'المساعد الروحي الذكي', 'اسأل أي سؤال كتابي أو طقسي أو عقيدي'],
+        ['v10-shazam', '🎵', 'شازام قبطي', 'اسمع الترنيمة أو اللحن وهات اسمها', true],
+        ['v10-road', '🎧', 'وضع الطريق الصوتي', 'استمع لإنجيل وسنكسار اليوم في الطريق', true],
         ['cs-holyfamily', '🗺️', 'رحلة العائلة المقدسة', '١٤ محطة مباركة في أرض مصر', true],
-        ['cs-copticname', 'Ⲁ', 'اسمك بالقبطي', 'اكتب اسمك وصمّم خلفيات HD', true],
-        ['card', '🖼️', 'كروت الآيات', 'صمّم وشارك للواتساب'],
+        ['cs-copticname', 'Ⲁ', 'اسمك بالقبطي', 'اكتب اسمك وصمّم خلفية موبايل HD', true],
+        ['card', '🖼️', 'مصمّم كروت الآيات', 'صمّم كارت آية جاهز للواتساب'],
         ['quiz', '🎯', 'المسابقة الكنسية', 'اختبر معلوماتك الكنسية'],
+        ['settings', '⚙️', 'الإعدادات وحجم الخط', 'كبر الخط، المظهر، والإشعارات'],
       ],
     },
   ];
@@ -168,15 +170,21 @@ Views.home = () => {
   const vr = verseOfDay();
   const vs = getVerses(vr);
   const qd = quoteOfDay();
-  const up = upcomingEvents(120, 8);
+  const up = upcomingEvents(120, 1);
+  const nextEv = up[0] || null;
   const doneN = AGPEYA_HOURS.filter(h => tr[h.id]).length;
   const donePct = Math.round(doneN * 100 / AGPEYA_HOURS.length);
+  const agpStreak = (typeof calcAgpeyaStreak === 'function') ? calcAgpeyaStreak() : 0;
   const todayStories = getSynaxStories(info.coptic.month, info.coptic.day);
+  const lastRead = (typeof window.v10GetLastRead === 'function') ? window.v10GetLastRead() : {};
+  const resumeBook = lastRead.nt || lastRead.ot || null;
   const readingPin = window.BibleProgress ? window.BibleProgress.getPin() : null;
+  const bibleResumeHref = resumeBook ? `#/bible/${resumeBook.b}/${resumeBook.c}` : (readingPin ? readingPin.hash : '#/bible');
+  const bibleResumeSub = resumeBook ? `كمّل: ${resumeBook.name} ${resumeBook.c}` : (readingPin ? `كمّل: ${readingPin.title}` : '٦٦ سفراً + تفسير');
   const categories = buildCategories({ hour, doneN, year: now.getFullYear() });
 
   const synHtml = todayStories.length
-    ? todayStories.map(st => st.b
+    ? todayStories.slice(0, 3).map(st => st.b
         ? `<details class="mc-syn-item"><summary>• ${esc(st.t)}</summary><div class="prayer" style="margin-top:6px;white-space:pre-line;font-size:var(--fs)">${esc(cleanSynHtml(st.b))}</div></details>`
         : `<p class="mc-syn-plain">• ${esc(st.t)}</p>`).join('')
     : `<p class="mc-syn-plain">تذكار جميع الشهداء والقديسين الأبرار، صلواتهم تكون معنا آمين.</p>`;
@@ -185,7 +193,7 @@ Views.home = () => {
     <a class="mc-cat-card ${cat.tone}" href="#/cat/${esc(cat.id)}">
       <div class="mc-cat-top">
         <span class="mc-cat-ic">${cat.ic}</span>
-        <span class="mc-cat-cnt">${cat.items.length} أقسام</span>
+        <span class="mc-cat-cnt">${cat.items.length} خدمات</span>
       </div>
       <div class="mc-cat-body">
         <b class="mc-cat-title">${esc(cat.title)}</b>
@@ -195,64 +203,129 @@ Views.home = () => {
     </a>
   `).join('');
 
-  const html = `<div class="mc-home">
-  <!-- ١. الشريط العلوي المضغوط بروح قبطية -->
-  <div class="mc-hero">
+  const html = `<div class="mc-home rfq-clean-home">
+  <!-- ١. بطاقة اليوم الهادئة والواضحة -->
+  <div class="mc-hero rfq-hero-simple">
     <div class="mc-hero-top">
       <div>
         <div class="mc-hero-greet">${greeting()} ✝</div>
-        <div class="mc-hero-church">رفيقي — رفيقك اليومي في القداس والأجبية والكتاب المقدس</div>
+        <div class="mc-hero-church">${CopticCal.WEEKDAYS[now.getDay()]} • ${CopticCal.fmtCoptic(info.coptic)} • ${CopticCal.fmtGreg(now)}</div>
       </div>
-      <div class="mc-hero-day">${CopticCal.WEEKDAYS[now.getDay()]}</div>
-    </div>
-    <div class="mc-hero-dates">
-      <div class="mc-date-chip"><small>قبطي</small><b>${CopticCal.fmtCoptic(info.coptic)}</b></div>
-      <div class="mc-date-chip"><small>ميلادي</small><b>${CopticCal.fmtGreg(now)}</b></div>
+      <a class="rfq-hero-cal-link" href="#/feasts/${now.getFullYear()}">📅 الأعياد</a>
     </div>
     <div class="mc-hero-badges">
       ${info.fast ? fastBadge(info.fast) : '<span class="badge b-feast">🍽 يوم إفطار</span>'}
       ${info.feasts.slice(0, 2).map(f => `<span class="badge ${badgeClass(f.type)}">${esc(f.name)}</span>`).join('')}
+      ${nextEv ? `<a class="badge b-other" style="text-decoration:none" href="#/feasts/${now.getFullYear()}">🎉 القادم: ${esc(nextEv.f.name)} (${nextEv.i === 1 ? 'غداً' : 'بعد ' + nextEv.i + ' يوم'})</a>` : ''}
     </div>
-    ${info.notes.length ? `<div class="mc-hero-note">• ${esc(info.notes[0])}</div>` : ''}
   </div>
 
-  <!-- ٢. شريط المؤشرات السريعة القابل للتوسيع (الاستريك + عدّاد الأعياد) -->
+  <!-- شريط استريك الإنجيل المدمج -->
   <div id="mc-pills-slot" class="mc-pills-slot"></div>
 
-  ${readingPin ? `<a class="mc-resume-pill" href="${readingPin.hash}">
-    <span class="mc-resume-ic">📖</span>
-    <span class="mc-resume-txt"><small>متابعة القراءة من حيث توقفت</small><b>${esc(readingPin.title)}</b></span>
-    <span class="mc-resume-go">كمّل ⬅</span>
-  </a>` : ''}
+  <!-- ٢. المساعد الصوتي الكبير والواضح للجميع ولكبار السن -->
+  <section class="rfq-voice-hero" aria-label="المساعد الصوتي">
+    <button type="button" class="rfq-voice-main-btn" data-action="voice-assistant">
+      <span class="rfq-vh-mic">🎙</span>
+      <span class="rfq-vh-txt">
+        <b>المساعد الصوتي — قول لي عايز إيه!</b>
+        <small>اضغط واتكلم: «افتح صلاة باكر» أو «اقرأ مزمور ٩١» أو «كبّر الخط»</small>
+      </span>
+      <span class="rfq-vh-go">تكلّم ⬅</span>
+    </button>
+    <div class="rfq-voice-quick-row">
+      <button type="button" class="rfq-vq-pill" data-action="voice-assistant" data-vq="افتح قداس اليوم">⛪ قداس اليوم</button>
+      <button type="button" class="rfq-vq-pill" data-action="voice-assistant" data-vq="اقرأ مزمور 91">📖 مزمور ٩١</button>
+      <button type="button" class="rfq-vq-pill" data-action="voice-assistant" data-vq="قطمارس اليوم">📑 قراءات اليوم</button>
+      <button type="button" class="rfq-vq-pill" data-action="senior-fs">🔍 كبّر الخط</button>
+    </div>
+  </section>
 
-  <!-- ٣. وصول فوري سريع (القداس + صلاة الساعة الحالية) -->
-  <div class="mc-bento-hero">
-    <a class="mc-feat mc-feat-liturgy" href="#/liturgy/basil">
+  <!-- ٣. الصلوات والكتب الأساسية في مكان واحد واضح من بره خالص -->
+  <div class="mc-sec-hdr">
+    <span>📚 الصلوات والكتب الكنسية</span>
+    <a class="mc-sec-more" href="#/cat/liturgy">كل الكتب ‹</a>
+  </div>
+
+  <div class="mc-bento-hero rfq-big-pair">
+    <a class="mc-feat mc-feat-liturgy" href="#/liturgy/today">
       <div class="mc-feat-ic">⛪</div>
       <div class="mc-feat-body">
-        <span class="mc-feat-tag">وصول فوري</span>
-        <b>الخولاجي والقداس</b>
-        <small>الباسيلي • الغريغوري • الكيرلسي</small>
+        <span class="mc-feat-tag">✨ جاهز بالترتيب</span>
+        <b>القداس والخولاجي</b>
+        <small>قداس اليوم كامل مع القراءات والسنكسار</small>
       </div>
     </a>
     <a class="mc-feat mc-feat-agpeya" href="#/agpeya/${hour.id}">
       <div class="mc-feat-ic">🕯</div>
       <div class="mc-feat-body">
-        <span class="mc-feat-tag">الصلاة الآن</span>
+        <span class="mc-feat-tag">صلاة الساعة الآن</span>
         <b>${esc(hour.name)}</b>
-        <small>صلواتك اليوم: ${doneN}/${AGPEYA_HOURS.length}</small>
+        <small>صلوات اليوم: ${doneN}/${AGPEYA_HOURS.length}${agpStreak > 0 ? ` • 🔥 ${agpStreak}` : ''}</small>
         <div class="mc-mini-prog"><i style="width:${donePct}%"></i></div>
       </div>
     </a>
   </div>
 
-  <!-- ٤. المربعات الرئيسية (الكاتيجوريز الجامعة لكل خدمات التطبيق) -->
-  <div class="mc-sec-hdr"><span>⊞ الأقسام الرئيسية</span></div>
+  <a class="mc-book-feat" href="#/hazzat">
+    <div class="mc-book-feat-ic">🎼</div>
+    <div class="mc-book-feat-body">
+      <span class="mc-book-feat-badge">⭐ حصري في رفيقي • ١١ موسماً</span>
+      <b>موسوعة الألحان بالهزّات المصوّرة</b>
+      <small>كل ألحان السنة الكنسية مصوّرة بالهزّات بضغطة واحدة</small>
+    </div>
+    <span class="mc-book-feat-go">افتح ⬅</span>
+  </a>
+
+  <div class="rfq-books-6">
+    <a class="rfq-book-card" href="${bibleResumeHref}">
+      <span class="rfq-bk-ic">📖</span>
+      <b>الكتاب المقدس</b>
+      <small>${esc(bibleResumeSub)}</small>
+    </a>
+    <a class="rfq-book-card" href="#/katamaros">
+      <span class="rfq-bk-ic">📑</span>
+      <b>قراءات اليوم</b>
+      <small>القطمارس اليومي</small>
+    </a>
+    <a class="rfq-book-card" href="#/synaxarium">
+      <span class="rfq-bk-ic">🕊</span>
+      <b>السنكسار</b>
+      <small>قدّيسو اليوم</small>
+    </a>
+    <a class="rfq-book-card" href="#/tasbeha/annual">
+      <span class="rfq-bk-ic">🌟</span>
+      <b>التسبحة وكيهك</b>
+      <small>الإبصلمودية كاملة</small>
+    </a>
+    <a class="rfq-book-card" href="#/pascha">
+      <span class="rfq-bk-ic">✝️</span>
+      <b>أسبوع الآلام</b>
+      <small>دلال البصخة</small>
+    </a>
+    <a class="rfq-book-card" href="#/hymns/madaeh">
+      <span class="rfq-bk-ic">🎶</span>
+      <b>المدائح والترانيم</b>
+      <small>مكتبة الألحان</small>
+    </a>
+  </div>
+
+  <!-- ٤. اختصارات يومية سريعة (خلوة • طريق • شازام • خطة الكتاب) -->
+  <div class="rfq-smart-strip">
+    <button type="button" class="rfq-strip-btn" data-action="v10-devotion"><span>🕯</span><b>خلوتي الآن</b></button>
+    <button type="button" class="rfq-strip-btn" data-action="v10-road"><span>🎧</span><b>وضع الطريق</b></button>
+    <button type="button" class="rfq-strip-btn" data-action="v10-shazam"><span>🎵</span><b>شازام قبطي</b></button>
+    <button type="button" class="rfq-strip-btn" data-action="v10-plan"><span>🗓️</span><b>خطة الكتاب</b></button>
+  </div>
+
+  <!-- ٥. كل أقسام التطبيق (٥ أبواب واضحة ومنظمة تماماً) -->
+  <div class="mc-sec-hdr"><span>⊞ كل أقسام التطبيق</span></div>
   <div class="mc-cat-grid">
     ${catCardsHtml}
   </div>
 
-  <!-- ٥. يومك الروحي (آية اليوم + السنكسار وقول أبوي) -->
+  <!-- ٦. يومك الروحي (آية اليوم + سنكسار اليوم وقول أبوي) -->
+  <div class="mc-sec-hdr"><span>🌅 يومك الروحي</span></div>
   <div class="mc-bento-daily">
     <div class="card mc-daily-card">
       <h3 style="margin-top:0">📖 آية اليوم</h3>
@@ -260,8 +333,7 @@ Views.home = () => {
         `<div class="verse">${esc(refLabel(vr))}</div>`}
       <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px">
         <a class="btn ghost sm" href="#/bible/${vr.b}/${vr.c}">اقرأ الإصحاح</a>
-        <a class="btn gold sm" href="#/katamaros">📜 قطمارس اليوم</a>
-        <a class="btn ghost sm" href="#/topics">آيات بالموضوع</a>
+        <a class="btn gold sm" href="#/katamaros">📑 قطمارس اليوم</a>
       </div>
     </div>
 
@@ -278,25 +350,12 @@ Views.home = () => {
       </div>
     </div>
   </div>
-
-  <!-- ٦. شريط الأعياد والمناسبات القادمة -->
-  <div class="mc-sec-hdr">
-    <span>🎉 المناسبات القادمة</span>
-    <a class="mc-sec-more" href="#/feasts/${now.getFullYear()}">عرض الكل ‹</a>
-  </div>
-  <div class="mc-feasts-strip">
-    ${up.map(({ info: i, f, i: n }) => `<div class="mc-feast-pill">
-      <span class="badge ${badgeClass(f.type)}">${n === 1 ? 'غداً' : 'بعد ' + n + ' يوم'}</span>
-      <b>${esc(f.name)}</b>
-      <small>${CopticCal.fmtGreg(i.date)} • ${CopticCal.fmtCoptic(i.coptic)}</small>
-    </div>`).join('')}
-  </div>
 </div>`;
 
-  return { title: 'الرئيسية', html };
+  return { title: 'رفيقي — الرئيسية', html };
 };
 
-/* ---------------- صفحة عرض محتويات كل كاتيجوري ---------------- */
+/* ---------------- صفحة عرض محتويات كل قسم (نظيفة ومرتبة بدون عناصر عشوائية) ---------------- */
 Views.cat = (catId) => {
   const now = new Date();
   const hour = currentHour();
@@ -326,7 +385,7 @@ Views.cat = (catId) => {
           <p>${esc(cat.desc)}</p>
         </div>
       </div>
-      <a class="mc-cat-back" href="#/home">⊞ كل الأقسام</a>
+      <a class="mc-cat-back" href="#/home">🏠 الرئيسية</a>
     </div>
 
     <div class="mc-sub-grid" id="mc-cat-subgrid">
@@ -342,32 +401,6 @@ Views.cat = (catId) => {
       if (activePill && activePill.scrollIntoView) {
         try { activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
       }
-      if (cat.id !== 'tools') return;
-      const grid = document.getElementById('mc-cat-subgrid');
-      if (!grid) return;
-      const knownSegs = new Set([
-        '', 'home', 'cat', 'liturgy', 'agpeya', 'bible', 'tasbeha', 'hymns', 'katamaros',
-        'pascha', 'prayers', 'tracker', 'synaxarium', 'patristic', 'topics',
-        'saints', 'calendar', 'feasts', 'birthday', 'confession', 'card', 'quiz', 'beads'
-      ]);
-      const seen = new Set();
-      document.querySelectorAll('#nav a[href]').forEach((a) => {
-        const href = a.getAttribute('href') || '';
-        if (!href.startsWith('#')) return;
-        const seg = href.replace(/^#\/?/, '').split('/')[0];
-        if (knownSegs.has(seg) || seen.has(href)) return;
-        seen.add(href);
-        const raw = (a.textContent || '').replace(/\s+/g, ' ').trim();
-        if (!raw) return;
-        const m = raw.match(/^([\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF✝Ⲁ]+)\s*(.*)$/);
-        const ic = m ? m[1] : '📌';
-        const title = (m && m[2]) ? m[2] : raw;
-        const tile = document.createElement('a');
-        tile.className = 'mc-sub-card mc-cat-teal';
-        tile.href = href;
-        tile.innerHTML = `<span class="mc-sub-ic mc-cat-ic">${ic}</span><b class="mc-sub-t">${esc(title)}</b>`;
-        grid.appendChild(tile);
-      });
     },
   };
 };
@@ -376,6 +409,11 @@ Actions['cs-prophecies'] = () => { if (window.csOpenProphecies) window.csOpenPro
 Actions['cs-holyfamily'] = () => { if (window.csOpenHolyFamily) window.csOpenHolyFamily(); else toast('🗺️ الميزة قيد التحميل، حاول بعد لحظة'); };
 Actions['cs-copticname'] = () => { if (window.csOpenCopticName) window.csOpenCopticName(); else toast('Ⲁ الميزة قيد التحميل، حاول بعد لحظة'); };
 Actions['cs-feasts'] = () => { if (window.csOpenFeasts) window.csOpenFeasts(); else location.hash = '#/feasts'; };
+Actions['v10-plan'] = () => { if (typeof window.openRafiqiBiblePlan === 'function') window.openRafiqiBiblePlan(); else toast('📖 الميزة قيد التحميل، حاول بعد لحظة'); };
+Actions['v10-devotion'] = () => { if (typeof window.openRafiqiDevotion === 'function') window.openRafiqiDevotion(); else toast('🕯 الميزة قيد التحميل'); };
+Actions['v10-road'] = () => { if (typeof window.openRafiqiRoadMode === 'function') window.openRafiqiRoadMode(); else toast('🎧 الميزة قيد التحميل'); };
+Actions['v10-shazam'] = () => { if (typeof window.openRafiqiShazam === 'function') window.openRafiqiShazam(); else toast('🎵 الميزة قيد التحميل'); };
+Actions['v10-highlights'] = () => { if (typeof window.openRafiqiHighlights === 'function') window.openRafiqiHighlights(); else toast('🎨 الميزة قيد التحميل'); };
 Actions['ls-deacon'] = () => {
   if (typeof window.lsOpenDeaconMode === 'function') window.lsOpenDeaconMode();
   else {
@@ -499,7 +537,8 @@ Views.feasts = (yearStr, tab) => {
       <div class="card"><b>الصوم الأسبوعي:</b> الأربعاء (تذكار التشاور لتسليم السيد المسيح) والجمعة (تذكار الصلب)، ما عدا الخمسين المقدسة وفترة عيدي الميلاد والغطاس.</div>`;
   } else {
     const ev = CopticCal.yearEvents(year).filter(e => ['lord-major', 'lord-minor', 'virgin', 'cross', 'other', 'angel', 'saint'].includes(e.type));
-    const major = ev.filter(e => e.type === 'lord-major'), others = ev.filter(e => e.type !== 'lord-major');
+    const isNotMajorLord = (e) => /دخول\s+السيد\s+المسيح\s+الهيكل|الجمعة\s+العظيمة/.test(String(e.name || ''));
+    const major = ev.filter(e => e.type === 'lord-major' && !isNotMajorLord(e)), others = ev.filter(e => e.type !== 'lord-major' || isNotMajorLord(e));
     const tbl = (arr) => `<table class="list"><tr><th>المناسبة</th><th>ميلادي</th><th>قبطي</th><th></th></tr>${arr.map(e => {
       const diff = e.fixed - today;
       return `<tr><td><span class="badge ${badgeClass(e.type)}">${esc(e.name)}</span><div class="muted" style="font-size:13px">${esc(e.desc || '')}</div></td><td>${CopticCal.WEEKDAYS[e.date.getDay()]} ${CopticCal.fmtGreg(e.date)}</td><td>${CopticCal.fmtCoptic(e.coptic)}</td>
