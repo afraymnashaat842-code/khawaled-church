@@ -162,10 +162,20 @@
       prophecyCat: 'ministry'
     };
 
-    if (sameDay(thisJan7)) {
-      status = { theme: 'festive', seasonName: 'عيد الميلاد المجيد 🌟', tone: 'اللحن الفرايحي', fastLabel: 'عيد سيدي كبير — فطار بدون صوم', isFast: false, fastProgress: null, prophecyCat: 'nativity' };
-    } else if (sameDay(epiphany)) {
-      status = { theme: 'festive', seasonName: 'عيد الغطاس المجيد 🕊️', tone: 'اللحن الفرايحي', fastLabel: 'عيد سيدي كبير — فطار بدون صوم', isFast: false, fastProgress: null, prophecyCat: 'nativity' };
+    var mNum = now.getMonth() + 1;
+    var dNum = now.getDate();
+    if ((mNum === 12 && dNum >= 20) || (mNum === 1 && dNum <= 10)) {
+      status = {
+        theme: 'christmas',
+        seasonName: (mNum === 1 && dNum === 7) ? 'عيد الميلاد المجيد 🌟' : 'موسم عيد الميلاد والكريسماس 🎄',
+        tone: (mNum === 1 && dNum === 7) ? 'اللحن الفرايحي' : 'اللحن الكيهكي / الميلادي',
+        fastLabel: (mNum === 1 && dNum <= 6) ? 'صوم الميلاد المجيد' : 'أيام فرح وعيد',
+        isFast: (mNum === 1 && dNum <= 6),
+        fastProgress: (mNum === 1 && dNum <= 6) ? { name: 'صوم الميلاد المجيد', day: diffDays(prevNatFastStart, now) + 1, total: diffDays(prevNatFastStart, thisJan6) + 1 } : null,
+        prophecyCat: 'nativity'
+      };
+    } else if (sameDay(epiphany) || (mNum === 1 && dNum >= 18 && dNum <= 20)) {
+      status = { theme: 'epiphany', seasonName: 'عيد الغطاس المجيد 🕊️', tone: 'اللحن الفرايحي', fastLabel: sameDay(paramounEpiph) ? 'برامون الغطاس — صوم انقطاعي' : 'عيد سيدي كبير — فطار بدون صوم', isFast: sameDay(paramounEpiph), fastProgress: null, prophecyCat: 'nativity' };
     } else if (sameDay(paramounEpiph)) {
       status = { theme: 'lent', seasonName: 'برامون عيد الغطاس', tone: 'اللحن السنوي', fastLabel: 'صوم درجة أولى انقطاعي (بدون سمك)', isFast: true, fastProgress: null, prophecyCat: 'nativity' };
     } else if (inRange(prevNatFastStart, thisJan6)) {
@@ -185,7 +195,7 @@
       var cur2 = diffDays(thisNatFastStart, now) + 1;
       var isKiahk = now >= startOfDay(kiahkStart);
       status = {
-        theme: 'kiahk',
+        theme: isKiahk ? 'kiahk' : 'annual',
         seasonName: isKiahk ? 'شهر كيهك المريمي وصوم الميلاد 🌙' : 'صوم الميلاد المجيد ⭐',
         tone: isKiahk ? 'اللحن الكيهكي' : 'اللحن السنوي',
         fastLabel: (dow === 3 || dow === 5) ? 'صوم الميلاد (الأربعاء/الجمعة بدون سمك)' : 'صوم الميلاد (درجة ثانية — يُسمح بالسمك)',
@@ -204,7 +214,7 @@
         prophecyCat: 'pascha'
       };
     } else if (sameDay(palmSunday)) {
-      status = { theme: 'festive', seasonName: 'أحد الشعانين المبارك 🌿', tone: 'اللحن الشعانيني', fastLabel: 'عيد سيدي كبير (صيامي نباتي)', isFast: true, fastProgress: { name: 'الصوم الكبير', day: 49, total: 55 }, prophecyCat: 'ministry' };
+      status = { theme: 'palm-sunday', seasonName: 'أحد الشعانين المبارك 🌿', tone: 'اللحن الشعانيني', fastLabel: 'عيد سيدي كبير (صيامي نباتي)', isFast: true, fastProgress: { name: 'الصوم الكبير', day: 49, total: 55 }, prophecyCat: 'ministry' };
     } else if (inRange(paschaStart, paschaEnd)) {
       status = {
         theme: 'pascha',
@@ -227,7 +237,7 @@
       };
     } else if (inRange(easter, pentecostEnd)) {
       status = {
-        theme: 'festive',
+        theme: 'resurrection',
         seasonName: 'فترة الخماسين المقدسة ☀️',
         tone: 'اللحن الفرايحي',
         fastLabel: 'أيام فرح — لا صوم ولا ميطانيات',
@@ -238,7 +248,7 @@
     } else if (inRange(apostlesStart, apostlesEnd)) {
       var totA = diffDays(apostlesStart, apostlesEnd) + 1;
       status = {
-        theme: 'martyrs',
+        theme: 'nayrouz',
         seasonName: 'صوم الآباء الرسل ⛵',
         tone: 'اللحن السنوي',
         fastLabel: (dow === 3 || dow === 5) ? 'صوم الرسل (الأربعاء/الجمعة بدون سمك)' : 'صوم درجة ثانية — يُسمح بالسمك',
@@ -247,10 +257,10 @@
         prophecyCat: 'resurrection'
       };
     } else if (sameDay(apostlesFeast)) {
-      status = { theme: 'martyrs', seasonName: 'عيد الرسل القديسين 🗝️', tone: 'اللحن الفرايحي', fastLabel: 'عيد — فطار', isFast: false, fastProgress: null, prophecyCat: 'resurrection' };
+      status = { theme: 'nayrouz', seasonName: 'عيد الرسل القديسين 🗝️', tone: 'اللحن الفرايحي', fastLabel: 'عيد — فطار', isFast: false, fastProgress: null, prophecyCat: 'resurrection' };
     } else if (inRange(virginStart, virginEnd)) {
       status = {
-        theme: 'kiahk',
+        theme: 'virgin-mary',
         seasonName: 'صوم السيدة العذراء مريم 💙',
         tone: 'اللحن السنوي المريمي',
         fastLabel: (dow === 3 || dow === 5) ? 'صوم العذراء (نباتي بدون سمك)' : 'صوم درجة ثانية (١٥ يوماً)',
@@ -259,11 +269,11 @@
         prophecyCat: 'nativity'
       };
     } else if (sameDay(virginFeast)) {
-      status = { theme: 'festive', seasonName: 'عيد السيدة العذراء مريم 👑', tone: 'اللحن الفرايحي', fastLabel: 'عيد مجيد — فطار', isFast: false, fastProgress: null, prophecyCat: 'nativity' };
+      status = { theme: 'virgin-mary', seasonName: 'عيد السيدة العذراء مريم 👑', tone: 'اللحن الفرايحي', fastLabel: 'عيد مجيد — فطار', isFast: false, fastProgress: null, prophecyCat: 'nativity' };
     } else if (inRange(nayrouzStart, nayrouzEnd)) {
-      status = { theme: 'martyrs', seasonName: 'عيد النيروز — عيد الشهداء 🌺', tone: 'اللحن الفرايحي', fastLabel: (dow === 3 || dow === 5) ? 'صوم الأربعاء/الجمعة' : 'فطار', isFast: (dow === 3 || dow === 5), fastProgress: null, prophecyCat: 'resurrection' };
+      status = { theme: 'nayrouz', seasonName: 'عيد النيروز — عيد الشهداء 🌺', tone: 'اللحن الفرايحي', fastLabel: (dow === 3 || dow === 5) ? 'صوم الأربعاء/الجمعة' : 'فطار', isFast: (dow === 3 || dow === 5), fastProgress: null, prophecyCat: 'resurrection' };
     } else if (inRange(crossStart, crossEnd)) {
-      status = { theme: 'martyrs', seasonName: 'عيد الصليب المجيد ✝️', tone: 'اللحن الشعانيني', fastLabel: (dow === 3 || dow === 5) ? 'صوم الأربعاء/الجمعة' : 'فطار', isFast: (dow === 3 || dow === 5), fastProgress: null, prophecyCat: 'pascha' };
+      status = { theme: 'nayrouz', seasonName: 'عيد الصليب المجيد ✝️', tone: 'اللحن الشعانيني', fastLabel: (dow === 3 || dow === 5) ? 'صوم الأربعاء/الجمعة' : 'فطار', isFast: (dow === 3 || dow === 5), fastProgress: null, prophecyCat: 'pascha' };
     }
 
     // حساب قائمة الأحداث القادمة خلال الـ 12 شهراً المقبلة
@@ -364,7 +374,7 @@
       '#cs-bible-hint { margin: 6px 0 12px; padding: 8px 12px; border-radius: 12px; background: rgba(229,193,88,.15); border: 1.5px solid rgba(229,193,88,.6); font-size: 12.5px; font-weight: 700; direction: rtl; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }',
       '.cs-hint-btn { background: #4a0f1f; color: #f7e2a0; border: 1.5px solid #e5c158; border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }',
       '.cs-verse-picked { background: rgba(229,193,88,.28) !important; outline: 2px solid #e5c158 !important; border-radius: 8px; transition: background .25s ease; }',
-      '#cs-verse-bar { display: none; position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 9960; background: #2d0914; color: #fff6e0; border: 2px solid #e5c158; border-radius: 16px; padding: 9px 11px; box-shadow: 0 12px 32px rgba(0,0,0,.58); direction: rtl; width: min(94vw, 500px); flex-direction: column; gap: 7px; font-family: inherit; }',
+      '#cs-verse-bar { display: none; position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 9650; background: #2d0914; color: #fff6e0; border: 2px solid #e5c158; border-radius: 16px; padding: 9px 11px; box-shadow: 0 12px 32px rgba(0,0,0,.58); direction: rtl; width: min(94vw, 500px); flex-direction: column; gap: 7px; font-family: inherit; }',
       '#cs-verse-bar.cs-open { display: flex; }',
       '.cs-vb-preview { font-size: 12px; color: #f7e2a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }',
       '.cs-vb-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }',
@@ -471,6 +481,10 @@
   }
 
   function applyLiturgicalTheme(status) {
+    if (window.RafiqiSeasonalThemes && typeof window.RafiqiSeasonalThemes.sync === 'function') {
+      window.RafiqiSeasonalThemes.sync(status);
+      return;
+    }
     var auto = isLiturgicalThemeAuto();
     if (auto && status && status.theme) {
       document.documentElement.setAttribute('data-liturgical-theme', status.theme);
@@ -686,8 +700,12 @@
     var themeBtn = document.createElement('button');
     themeBtn.type = 'button';
     themeBtn.className = 'cs-theme-toggle';
-    themeBtn.textContent = autoOn ? '🎨 ألوان الموسم: تلقائي' : '🎨 ألوان الموسم: افتراضي';
+    themeBtn.textContent = autoOn ? '🎨 ألوان الموسم (تلقائي)' : '🎨 ألوان الموسم';
     themeBtn.addEventListener('click', function () {
+      if (window.RafiqiSeasonalThemes && typeof window.RafiqiSeasonalThemes.openGalleryModal === 'function') {
+        window.RafiqiSeasonalThemes.openGalleryModal();
+        return;
+      }
       var next = !isLiturgicalThemeAuto();
       try { localStorage.setItem(THEME_PREF_KEY, next ? 'on' : 'off'); } catch (e) {}
       applyLiturgicalTheme(status);
@@ -1886,6 +1904,7 @@
       pickedVerseEl = null;
     }
     if (verseBar) verseBar.el.classList.remove('cs-open');
+    if (document.body) document.body.classList.remove('cs-verse-bar-open');
   }
 
   function getPageTitleText() {
@@ -2197,6 +2216,7 @@
     var vb = ensureVerseBar();
     vb.preview.textContent = '📖 ' + picked.text.slice(0, 74) + (picked.text.length > 74 ? '...' : '');
     vb.el.classList.add('cs-open');
+    if (document.body) document.body.classList.add('cs-verse-bar-open');
   }
 
 
@@ -3064,13 +3084,13 @@
     scheduleRefresh();
     /* general Rafiqi edition: skip church-specific schedule fetch */
 
-    var OWN_IDS = { 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1, 'acs-root': 1, 'rfq-home-ai-card': 1 };
+    var OWN_IDS = { 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1, 'acs-root': 1, 'rfq-home-ai-card': 1, 'rfq-season-fx': 1, 'rfq-hero-stage': 1, 'rfq-season-ribbon': 1, 'rfq-church-bar': 1 };
     function isInjectedNode(n) {
       return Boolean(n && n.nodeType === 1 && (OWN_IDS[n.id] || (n.classList && n.classList.contains('bs-votd-wrap'))));
     }
     function isInjectedMutation(m) {
       var t = m.target;
-      if (t && t.closest && t.closest('#cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #v10-smart-hub, #v10-bible-hl-bar, #acs-root, #rfq-home-ai-card')) {
+      if (t && t.closest && t.closest('#cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #v10-smart-hub, #v10-bible-hl-bar, #acs-root, #rfq-home-ai-card, #rfq-season-fx, #rfq-hero-stage, #rfq-season-ribbon, #rfq-church-bar')) {
         return true;
       }
       if (m.type === 'childList') {

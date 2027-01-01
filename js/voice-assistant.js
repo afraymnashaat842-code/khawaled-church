@@ -7,6 +7,30 @@
   'use strict';
 
   var VOICE_TTS_KEY = 'rafiqi_voice_tts_on_v1';
+  var VOICE_RECENT_KEY = 'rafiqi_voice_recent_cmds_v1';
+  var HIDDEN_FAB_ROUTES = { assistant: 1, 'ai-card': 1, beads: 1, notes: 1, card: 1 };
+
+  function loadRecentVoiceCmds() {
+    try {
+      var raw = localStorage.getItem(VOICE_RECENT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 3) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveRecentVoiceCmd(cmdText) {
+    var clean = String(cmdText || '').trim();
+    if (!clean) return;
+    var list = loadRecentVoiceCmds().filter(function (x) { return x !== clean; });
+    list.unshift(clean);
+    try { localStorage.setItem(VOICE_RECENT_KEY, JSON.stringify(list.slice(0, 3))); } catch (e) {}
+  }
+
+  function syncVoiceFabRouteVisibility() {
+    if (!document.body) return;
+    var seg = (location.hash || '#/home').replace(/^#\/?/, '').split('/')[0].toLowerCase();
+    document.body.classList.toggle('rfq-fab-route-hidden', Boolean(HIDDEN_FAB_ROUTES[seg]));
+  }
 
   function escH(s) {
     return String(s || '').replace(/[&<>"']/g, function (c) {
@@ -494,6 +518,20 @@
     }
 
     // 6) الميزات الذكية والأدوات
+    if (/(وضع الكنيسه|مود الكنيسه|امنع قفل الشاشه|منع قفل الشاشه)/.test(q)) {
+      var cmOn = window.RafiqiChurchMode && typeof window.RafiqiChurchMode.isActive === 'function' && window.RafiqiChurchMode.isActive();
+      return {
+        label: cmOn ? '⛪ إيقاف وضع الكنيسة' : '⛪ تفعيل وضع الكنيسة (منع قفل الشاشة)',
+        say: cmOn ? 'حاضر، أوقفت وضع الكنيسة' : 'حاضر، فعّلت وضع الكنيسة',
+        exec: function () {
+          if (window.RafiqiChurchMode && typeof window.RafiqiChurchMode.toggle === 'function') {
+            window.RafiqiChurchMode.toggle();
+          } else {
+            showToastMsg('وضع الكنيسة غير متاح حالياً');
+          }
+        },
+      };
+    }
     if (/خلوتي|خلوه/.test(q)) return { label: '🕯 خلوتي الآن', say: 'حاضر، بفتحلك خلوتي الآن', exec: function () { if (typeof window.openRafiqiDevotion === 'function') window.openRafiqiDevotion(); } };
     if (/وضع الطريق|الطريق الصوتي|اسمع في العربيه|في الطريق/.test(q)) return { label: '🎧 وضع الطريق الصوتي', say: 'حاضر، بفتحلك وضع الطريق الصوتي', exec: function () { if (typeof window.openRafiqiRoadMode === 'function') window.openRafiqiRoadMode(); } };
     if (/الغذاء اليومي|خطه الكتاب|ختم الكتاب|ختم الانجيل|الكتاب في سنه|خطه القراءه/.test(q)) return { label: '📖 خطة الغذاء اليومي (ختم الكتاب المقدس)', say: 'حاضر، بفتحلك خطة الغذاء اليومي', exec: function () { if (typeof window.openRafiqiBiblePlan === 'function') window.openRafiqiBiblePlan(); } };
@@ -518,6 +556,20 @@
     if (/الرئيسيه|الصفحه الرئيسيه|البدايه|ارجع للاول|ارجع للرئيسيه/.test(q)) return { label: '🏠 الصفحة الرئيسية', say: 'حاضر، رجعتك للرئيسية', exec: function () { location.hash = '#/home'; } };
     if (/القانونيه التانيه|القانونيه الثانيه|طوبيا|يهوديت|الحكمه|سيراخ|باروخ|المكابيين/.test(q)) {
       return { label: '📜 الأسفار القانونية الثانية', say: 'حاضر، بفتحلك الأسفار القانونية الثانية', exec: function () { location.hash = '#/bible/dc'; } };
+    }
+
+    // الألقاب الشعبية للمزامير
+    if (/(الساكن في ستر العلي|في ستر العلي|ستر العلي)/.test(q)) {
+      return { label: '📖 مزمور ٩١ (الساكن في ستر العلي)', say: 'حاضر، بفتحلك مزمور واحد وتسعين', exec: function () { location.hash = '#/bible/18/91'; } };
+    }
+    if (/(الرب راعي|الرب راعيا|الرب راعيي)/.test(q)) {
+      return { label: '📖 مزمور ٢٣ (الرب راعيّ)', say: 'حاضر، بفتحلك مزمور ثلاثة وعشرين', exec: function () { location.hash = '#/bible/18/23'; } };
+    }
+    if (/(ارحمني يا الله|ارحمني يالله|مزمور التوبه)/.test(q)) {
+      return { label: '📖 مزمور ٥١ (ارحمني يا الله)', say: 'حاضر، بفتحلك مزمور واحد وخمسين', exec: function () { location.hash = '#/bible/18/51'; } };
+    }
+    if (/(ارفع عيني الي الجبال|ارفع عيني للجبال|عيني الي الجبال|عيني للجبال)/.test(q)) {
+      return { label: '📖 مزمور ١٢١ (أرفع عينيّ إلى الجبال)', say: 'حاضر، بفتحلك مزمور مية واحد وعشرين', exec: function () { location.hash = '#/bible/18/121'; } };
     }
 
     // 7) أسفار وإصحاحات الكتاب المقدس الـ ٦٦ (مع الأرقام المنطوقة والمكتوبة!)
@@ -596,10 +648,11 @@
     var st = document.createElement('style');
     st.id = 'rfq-voice-styles';
     st.textContent = [
-      '#rfq-voice-fab{position:fixed;left:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:9940;display:inline-flex;align-items:center;gap:7px;padding:11px 16px;border-radius:999px;border:2px solid #f0cf6b;background:linear-gradient(135deg,#5a1126,#8a1d3d);color:#fff8e7;font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 10px 26px rgba(58,11,24,.45);transition:transform .15s ease,box-shadow .15s ease}',
+      '#rfq-voice-fab{position:fixed;left:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:9700;display:inline-flex;align-items:center;gap:7px;padding:11px 16px;border-radius:999px;border:2px solid #f0cf6b;background:linear-gradient(135deg,#5a1126,#8a1d3d);color:#fff8e7;font-family:inherit;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 10px 26px rgba(58,11,24,.45);transition:transform .15s ease,box-shadow .15s ease}',
       '#rfq-voice-fab:hover{transform:translateY(-2px)}',
       '#rfq-voice-fab:active{transform:scale(.95)}',
       '@media(min-width:901px){#rfq-voice-fab{bottom:20px;left:20px}}',
+      '@media(max-width:900px){#rfq-voice-fab{width:46px;height:46px;padding:0;justify-content:center;border-radius:50%;left:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));font-size:20px}#rfq-voice-fab .rfq-vf-lbl{display:none}}',
       '#rfq-voice-backdrop{position:fixed;inset:0;z-index:11200;background:rgba(12,4,8,.76);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:inherit}',
       '#rfq-voice-modal{width:min(96vw,580px);max-height:90vh;background:var(--card,#fffdf8);color:var(--ink,#221512);border:2px solid #d4af37;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 54px rgba(0,0,0,.5)}',
       '[data-theme="dark"] #rfq-voice-modal{background:#1b1218;color:#f7eee5}',
@@ -636,14 +689,50 @@
     var rec = null;
     var listening = false;
     var spokenText = presetText ? String(presetText) : '';
+    var finalCaptured = '';
+    var safetyTimer = null;
+    var stopFallbackTimer = null;
+    var didRun = false;
     var feedbackHtml = '';
 
-    function stopListening() {
+    function clearVoiceTimers() {
+      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+      if (stopFallbackTimer) { clearTimeout(stopFallbackTimer); stopFallbackTimer = null; }
+    }
+
+    function abortListening() {
+      clearVoiceTimers();
       listening = false;
       if (rec) {
-        try { rec.onresult = null; rec.onend = null; rec.onerror = null; rec.stop(); } catch (e) {}
+        var r = rec;
         rec = null;
+        try { r.onresult = null; r.onend = null; r.onerror = null; r.abort(); } catch (e) {}
       }
+    }
+
+    function finishListening() {
+      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+      var activeRec = rec;
+      if (!activeRec) {
+        listening = false;
+        render();
+        return;
+      }
+      // نستدعي stop() بدون مسح onend حتى يُنفّذ الكلام الذي التُقط بالفعل
+      try { activeRec.stop(); } catch (e) {}
+      if (stopFallbackTimer) clearTimeout(stopFallbackTimer);
+      stopFallbackTimer = setTimeout(function () {
+        stopFallbackTimer = null;
+        if (didRun) return;
+        listening = false;
+        var textToRun = (finalCaptured || spokenText || '').trim();
+        if (textToRun) {
+          didRun = true;
+          executeCommandText(textToRun);
+        } else {
+          render();
+        }
+      }, 650);
     }
 
     var bg = document.createElement('div');
@@ -653,13 +742,17 @@
     bg.innerHTML = '<div id="rfq-voice-modal"></div>';
     document.body.appendChild(bg);
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('rfq-modal-open');
 
     var modal = bg.querySelector('#rfq-voice-modal');
 
     function closeAll() {
-      stopListening();
+      abortListening();
       bg.remove();
       document.body.style.overflow = '';
+      if (!document.querySelector('.v10-backdrop, #cs-modal-wrap.cs-open, #rfq-voice-backdrop, #card-modal-bg, #rfq-season-modal-bg')) {
+        document.body.classList.remove('rfq-modal-open');
+      }
     }
 
     function executeCommandText(txt) {
@@ -668,6 +761,7 @@
       spokenText = clean;
       var cmd = resolveVoiceCommand(clean);
       if (!cmd) return;
+      saveRecentVoiceCmd(clean);
 
       if (cmd.exec) {
         if (cmd.say) speakShort(cmd.say);
@@ -712,23 +806,36 @@
       }
     }
 
-    function startListening() {
+    function startListening(langOverride, retriedNetwork) {
       if (!SpeechRec) {
         showToastMsg('⚠️ المايك المباشر غير مدعوم على هذا المتصفح — اكتب طلبك بالأسفل أو اختر من الأزرار السريعة');
         return;
       }
-      stopListening();
+      // تحرير قناة الصوت أولاً وإيقاف أي جلسة سابقة بأمان
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+      abortListening();
+      spokenText = '';
+      finalCaptured = '';
+      didRun = false;
       feedbackHtml = '';
+
       try {
-        rec = new SpeechRec();
-        rec.lang = 'ar-EG';
-        rec.continuous = false;
-        rec.interimResults = true;
+        var curRec = new SpeechRec();
+        rec = curRec;
+        curRec.lang = langOverride || 'ar-EG';
+        curRec.continuous = false;
+        curRec.interimResults = true;
         listening = true;
         render();
 
-        var finalCaptured = '';
-        rec.onresult = function (ev) {
+        safetyTimer = setTimeout(function () {
+          safetyTimer = null;
+          if (listening && rec === curRec) {
+            finishListening();
+          }
+        }, 10000);
+
+        curRec.onresult = function (ev) {
           var combined = '';
           for (var i = 0; i < ev.results.length; i++) {
             combined += ev.results[i][0].transcript + ' ';
@@ -740,30 +847,62 @@
           var st = modal.querySelector('#rfq-vm-status');
           if (st && spokenText) st.textContent = '🗣️ سمعت: «' + spokenText + '»';
         };
-        rec.onerror = function () {
+        curRec.onerror = function (ev) {
+          var errCode = (ev && ev.error) ? String(ev.error) : '';
+          if (errCode === 'aborted') return;
+          clearVoiceTimers();
           listening = false;
+          if (rec === curRec) rec = null;
+
+          if (errCode === 'network' && !retriedNetwork) {
+            startListening('ar', true);
+            return;
+          }
+          if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+            feedbackHtml = '<div class="rfq-vm-res">⚠️ تعذّر الوصول للمايكروفون. اسمح بصلاحية المايك من إعدادات المتصفح، وإذا كنت تفتح التطبيق من داخل واتساب أو فيسبوك فافتح الرابط في Chrome أو Safari.</div>';
+          } else if (errCode === 'no-speech') {
+            feedbackHtml = '<div class="rfq-vm-res">🔇 لم أسمع صوتاً — قرّب المايك واضغط للتجربة مرة أخرى.</div>';
+          } else if (errCode === 'network') {
+            feedbackHtml = '<div class="rfq-vm-res">🌐 تعذّر التعرّف الصوتي عبر الشبكة — اكتب طلبك بالأسفل أو اختر من الأزرار الجاهزة.</div>';
+          } else {
+            feedbackHtml = '<div class="rfq-vm-res">تأكد من السماح بالمايكروفون وتكلّم بوضوح، أو اضغط أحد الأزرار الجاهزة بالأسفل.</div>';
+          }
           render();
-          showToastMsg('تأكد من السماح بالمايكروفون وتكلّم بوضوح، أو اضغط أحد الأزرار الجاهزة');
         };
-        rec.onend = function () {
+        curRec.onend = function () {
+          clearVoiceTimers();
           listening = false;
+          if (rec === curRec) rec = null;
+          if (didRun) return;
           var textToRun = (finalCaptured || spokenText || '').trim();
           if (textToRun) {
+            didRun = true;
             executeCommandText(textToRun);
           } else {
             render();
           }
         };
-        rec.start();
+        curRec.start();
       } catch (e) {
+        clearVoiceTimers();
         listening = false;
+        rec = null;
+        feedbackHtml = '<div class="rfq-vm-res">⚠️ يرجى السماح بصلاحية المايكروفون في المتصفح (أو افتح التطبيق في Chrome/Safari).</div>';
         render();
-        showToastMsg('يرجى السماح بصلاحية المايكروفون في المتصفح');
       }
     }
 
     function render() {
       var ttsOn = isTtsOn();
+      var recent = loadRecentVoiceCmds();
+      var recentHtml = recent.length
+        ? ('  <div style="font-size:13px;font-weight:800;margin-top:8px;opacity:.88">🕒 آخر أوامرك:</div>'
+          + '  <div class="rfq-vm-chips" style="margin-bottom:8px">'
+          + recent.map(function (c) {
+              return '<button type="button" class="rfq-vm-chip" data-vq="' + escH(c) + '">↺ ' + escH(c) + '</button>';
+            }).join('')
+          + '  </div>')
+        : '';
       modal.innerHTML = ''
         + '<div class="rfq-vm-hdr">'
         + '  <div>'
@@ -778,10 +917,11 @@
         + '    <div class="rfq-vm-status" id="rfq-vm-status">' + (listening ? '🔴 أنا سامعك الآن... اتكلم بوضوح' : (SpeechRec ? 'اضغط على المايك وقول عايز إيه' : 'اكتب طلبك أو اضغط زر جاهز بالأسفل')) + '</div>'
         + '  </div>'
         + '  <form class="rfq-vm-form" id="rfq-vm-form">'
-        + '    <input type="text" id="rfq-vm-inp" class="rfq-vm-input" value="' + escH(spokenText) + '" placeholder="مثال: افتح مزمور ٩١، صلاة النوم، كبّر الخط...">'
+        + '    <input type="text" id="rfq-vm-inp" class="rfq-vm-input" value="' + escH(spokenText) + '" placeholder="مثال: الساكن في ستر العلي، صمم كارت، وضع الكنيسة...">'
         + '    <button type="submit" class="rfq-vm-go">نفّذ ⬅</button>'
         + '  </form>'
         +    feedbackHtml
+        +    recentHtml
         + '  <div style="font-size:13px;font-weight:800;margin-top:8px;opacity:.85">👆 أو اضغط مباشرة على أي طلب جاهز:</div>'
         + '  <div class="rfq-vm-chips">'
         +      VOICE_QUICK_EXAMPLES.map(function (ex) {
@@ -797,7 +937,7 @@
       modal.querySelector('#rfq-vm-x').onclick = closeAll;
       modal.querySelector('#rfq-vm-chat').onclick = closeAll;
       modal.querySelector('#rfq-vm-mic').onclick = function () {
-        if (listening) stopListening();
+        if (listening) finishListening();
         else startListening();
       };
       modal.querySelector('#rfq-vm-form').addEventListener('submit', function (ev) {
@@ -822,7 +962,8 @@
     if (presetText) {
       executeCommandText(presetText);
     } else if (autoListen && SpeechRec) {
-      setTimeout(startListening, 160);
+      // تشغيل متزامن داخل نفس ضغطة المستخدم حتى لا يحظر iOS Safari / Android Chrome المايكروفون
+      startListening();
     }
   }
 
@@ -834,9 +975,10 @@
     fab.id = 'rfq-voice-fab';
     fab.setAttribute('aria-label', 'المساعد الصوتي — قول لي عايز إيه');
     fab.title = 'المساعد الصوتي — قول لي عايز إيه';
-    fab.innerHTML = '<span>🎙</span><span>اطلب بصوتك</span>';
+    fab.innerHTML = '<span>🎙</span><span class="rfq-vf-lbl">اطلب بصوتك</span>';
     fab.onclick = function () { openRafiqiVoiceAssistant(true); };
     document.body.appendChild(fab);
+    syncVoiceFabRouteVisibility();
   }
 
   function cycleSeniorFontSize() {
@@ -878,6 +1020,7 @@
       Actions['senior-fs'] = cycleSeniorFontSize;
     }
     ensureVoiceFab();
+    window.addEventListener('hashchange', syncVoiceFabRouteVisibility);
   }
 
   if (document.readyState === 'loading') {

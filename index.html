@@ -331,6 +331,7 @@
     <link rel="stylesheet" href="css/mobile-fix.css">
     <link rel="stylesheet" href="css/pro-features.css">
     <link rel="stylesheet" href="css/hymns-osama.css">
+    <link rel="stylesheet" href="css/seasonal-themes.css">
 <!-- MOBILE_LAYOUT_FIX_STYLE_START -->
 <style>
   /* === إصلاح تقطيع الحروف وتنسيق الشريط العلوي بدون أي تداخل === */
@@ -1775,10 +1776,11 @@
     }
     [data-theme="dark"] #mc-bottom-nav a.mc-on { color: #FFE599; }
 
-    #view { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
-    body.ls-dock-active #view { padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px)) !important; }
-    #ls-deacon-dock { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
-    #cs-verse-bar { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+    #view { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+    body.ls-dock-active #view { padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px)) !important; }
+    #ls-deacon-dock, .ls-deacon-dock { bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; z-index: 9600 !important; }
+    #cs-verse-bar { bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; z-index: 9650 !important; }
+    body.ls-dock-active #cs-verse-bar { bottom: calc(134px + env(safe-area-inset-bottom, 0px)) !important; }
     #pwa-install-btn { bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; }
     body.ls-dock-active #pwa-install-btn { bottom: calc(130px + env(safe-area-inset-bottom, 0px)) !important; }
     #ai-fab, .ai-fab, #ai-chat-fab, #ai-assistant-btn { bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -2559,6 +2561,123 @@
     box-shadow: var(--mc-shadow);
   }
   .rfq-strip-btn:hover { border-color: #d4af37; background: var(--mc-gold-soft); }
+
+  /* === تدقيق وتوحيد الطبقات z-index ومنع أي تداخل على الموبايل === */
+  #rfq-season-fx { z-index: 35 !important; pointer-events: none !important; }
+  #toast, #v10-toast {
+    top: 66px !important;
+    bottom: auto !important;
+    z-index: 10950 !important;
+    max-width: min(92vw, 440px);
+    text-align: center;
+  }
+  body.rfq-church-mode #toast,
+  body.rfq-church-mode #v10-toast {
+    top: 108px !important;
+  }
+  #ls-deacon-dock, .ls-deacon-dock { z-index: 9600 !important; }
+  #cs-verse-bar { z-index: 9650 !important; }
+  #rfq-voice-fab { z-index: 9700 !important; }
+
+  @media (max-width: 900px) {
+    #cs-verse-bar {
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body.ls-dock-active #cs-verse-bar {
+      bottom: calc(134px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #rfq-voice-fab {
+      width: 46px !important;
+      height: 46px !important;
+      padding: 0 !important;
+      justify-content: center !important;
+      border-radius: 50% !important;
+      left: 12px !important;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+      font-size: 20px !important;
+    }
+    #rfq-voice-fab .rfq-vf-lbl { display: none !important; }
+    body.ls-dock-active #rfq-voice-fab,
+    body.cs-verse-bar-open #rfq-voice-fab {
+      bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body:has(#cs-verse-bar.cs-open) #rfq-voice-fab {
+      bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #view {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body.ls-dock-active #view {
+      padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
+
+  /* إخفاء تلقائي للزر العائم عند الكيبورد أو النوافذ أو وضع الكنيسة أو صفحات الإدخال */
+  body.ls-kb-open #rfq-voice-fab,
+  body.rfq-church-mode #rfq-voice-fab,
+  body.rfq-fab-route-hidden #rfq-voice-fab,
+  body.rfq-modal-open #rfq-voice-fab,
+  body:has(.v10-backdrop) #rfq-voice-fab,
+  body:has(#cs-modal-wrap.cs-open) #rfq-voice-fab,
+  body:has(#rfq-voice-backdrop) #rfq-voice-fab,
+  body:has(#card-modal-bg) #rfq-voice-fab,
+  body:has(#rfq-season-modal-bg) #rfq-voice-fab {
+    display: none !important;
+  }
+
+  /* تنظيم الشريط العلوي #topbar على الموبايلات الصغيرة (<= 480px) */
+  @media (max-width: 480px) {
+    #topbar {
+      flex-wrap: nowrap !important;
+      gap: 4px !important;
+      padding: 7px 8px !important;
+      align-items: center !important;
+    }
+    #mc-home-btn {
+      padding: 5px 7px !important;
+      height: 32px !important;
+      min-width: 32px !important;
+    }
+    #page-title {
+      font-size: 14px !important;
+      flex: 1 1 auto !important;
+      min-width: 72px !important;
+      max-width: none !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      margin: 0 !important;
+    }
+    #topbar .top-actions {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      flex: 0 1 auto !important;
+      min-width: 0 !important;
+      flex-wrap: nowrap !important;
+    }
+    #rfq-top-settings {
+      display: none !important;
+    }
+    .rfq-top-icon-btn,
+    #theme-btn {
+      min-width: 32px !important;
+      width: 32px !important;
+      height: 32px !important;
+      padding: 0 !important;
+      font-size: 13.5px !important;
+      flex-shrink: 0 !important;
+    }
+    #global-search {
+      width: auto !important;
+      flex: 1 1 72px !important;
+      min-width: 60px !important;
+      max-width: 112px !important;
+      height: 32px !important;
+      padding: 4px 8px !important;
+      font-size: 12.5px !important;
+    }
+  }
 
 </style>
 <!-- MODERN_COPTIC_UI_STYLE_END -->
@@ -3981,13 +4100,13 @@
     setInterval(checkScheduledNotification, 60000);
     handleVotdEntry();
 
-    var OWN_IDS = { 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'mc-pills-slot': 1, 'mc-bottom-nav': 1, 'kw-sched-pill': 1, 'agp-reminder-card': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1, 'acs-root': 1, 'rfq-home-ai-card': 1 };
+    var OWN_IDS = { 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'mc-pills-slot': 1, 'mc-bottom-nav': 1, 'kw-sched-pill': 1, 'agp-reminder-card': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1, 'acs-root': 1, 'rfq-home-ai-card': 1, 'rfq-season-fx': 1, 'rfq-hero-stage': 1, 'rfq-season-ribbon': 1, 'rfq-church-bar': 1 };
     function isInjectedNode(n) {
       return Boolean(n && n.nodeType === 1 && (OWN_IDS[n.id] || (n.classList && n.classList.contains('bs-votd-wrap'))));
     }
     function isInjectedMutation(m) {
       var t = m.target;
-      if (t && t.closest && t.closest('#bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #mc-pills-slot, #mc-bottom-nav, #kw-sched-pill, #agp-reminder-card, #v10-smart-hub, #v10-bible-hl-bar, #acs-root, #rfq-home-ai-card')) {
+      if (t && t.closest && t.closest('#bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #mc-pills-slot, #mc-bottom-nav, #kw-sched-pill, #agp-reminder-card, #v10-smart-hub, #v10-bible-hl-bar, #acs-root, #rfq-home-ai-card, #rfq-season-fx, #rfq-hero-stage, #rfq-season-ribbon, #rfq-church-bar')) {
         return true;
       }
       if (m.type === 'childList') {
@@ -4345,5 +4464,7 @@
   <script src="./js/v10-smart.js"></script>
   <script src="./js/voice-assistant.js"></script>
   <script src="./js/ai-card-studio.js"></script>
+  <script src="./js/seasonal-themes.js"></script>
+  <script src="./js/church-mode.js"></script>
 </body>
 </html>

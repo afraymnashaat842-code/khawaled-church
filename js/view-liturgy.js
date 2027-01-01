@@ -2829,6 +2829,7 @@ Views.liturgy = (tab) => {
         ${(tab === 'today' || tab === 'basil' || tab === 'gregory' || tab === 'cyril') && L && L.fractions && L.fractions.length ? `<button type="button" class="btn ghost sm" data-action="lit-fractions">📜 القسمة</button>` : ''}
         <button type="button" class="btn ghost sm lit-pl-trigger" data-action="lit-praylist" data-ptab="all">${litCountPrayList() > 0 ? `🙏 قائمة صلاتي (${litCountPrayList()})` : '🙏 قائمة صلاتي'}</button>
         ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
+        <button type="button" class="btn ghost sm rfq-church-btn" data-action="church-mode">⛪ وضع الكنيسة</button>
         ${!isBookMode ? '<button class="btn ghost sm" data-action="lit-toggle-all" data-open="1">📂 طيّ الكل</button>' : ''}
         <button class="btn ghost sm" data-action="print">🖨</button>
       </div>
@@ -3394,6 +3395,7 @@ Views.tasbeha = (tab) => {
           <div class="muted" style="font-size:12.5px;margin-top:1px">الهوسات الأربعة، الثيئوطوكيات، الذكصولوجيات، ومدائح السيدة العذراء كاملة.</div>
         </div>
         ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
+        <button type="button" class="btn ghost sm rfq-church-btn" data-action="church-mode">⛪ وضع الكنيسة</button>
         <button class="btn ghost sm" data-action="tasb-toggle-all" data-open="0">📂 فتح الكل</button>
         <button class="btn ghost sm" data-action="print">🖨</button>
       </div>
@@ -3543,6 +3545,7 @@ Views.pascha = (tab) => {
           <div class="lit-ctl-row">
             <button class="btn gold sm" data-action="pascha-toggle-notes" data-open="0">💡 الشرح والتأملات</button>
             ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
+            <button type="button" class="btn ghost sm rfq-church-btn" data-action="church-mode">⛪ وضع الكنيسة</button>
             ${buildFontControlHtml(prefs, 'lit')}
             <button class="btn ghost sm" data-action="print">🖨</button>
           </div>

@@ -249,6 +249,7 @@ Views.agpeya = (id, svcIdx) => {
         title: ex.title,
         html: `<div class="card" id="pray-box"><div class="row"><h2 style="margin:0">${esc(ex.title)}</h2><span class="spacer"></span>
           ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
+          <button type="button" class="btn ghost sm rfq-church-btn" data-action="church-mode">⛪ وضع الكنيسة</button>
           <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button><button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
           <button class="btn ghost sm" data-action="speak" data-target="#pray-txt">🔊 استماع</button>
           <button class="btn ghost sm" data-action="stopspeak">⏹</button></div>
@@ -285,6 +286,7 @@ Views.agpeya = (id, svcIdx) => {
       <button class="btn ${readMode === 'book' ? 'gold' : 'ghost'} sm" data-action="agp-mode" data-v="book">📖 تقليب يمين/شمال</button>
       <button class="btn ${readMode === 'scroll' ? 'gold' : 'ghost'} sm" data-action="agp-mode" data-v="scroll">📜 تمرير</button>
       ${window.ChurchWakeLock ? window.ChurchWakeLock.btnHtml() : ''}
+      <button type="button" class="btn ghost sm rfq-church-btn" data-action="church-mode">⛪ وضع الكنيسة</button>
       <button class="btn ghost sm" data-action="fs" data-d="-1">أ-</button>
       <button class="btn ghost sm" data-action="fs" data-d="1">أ+</button>
       <button class="btn ${tr[hMeta.id] ? 'gold' : 'ghost'} sm" data-action="prayed" data-id="${hMeta.id}">${tr[hMeta.id] ? '✅ مُسجَّلة اليوم' : '✅ أتممتُ الصلاة'}</button>

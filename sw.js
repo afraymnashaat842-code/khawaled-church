@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'rafiqi-offline-v19';
-const UPDATE_NOTE = 'تحديث رفيقي v12.2 — إضافة ✨ مصمّم كروت التهنئة بالذكاء الاصطناعي (خلفيات AI حيّة + تهنئة مخصصة بجودة HD للواتساب)';
+const CACHE_NAME = 'rafiqi-offline-v20';
+const UPDATE_NOTE = 'تحديث رفيقي v13 — ١٠ ثيمات موسمية مبهرة (الكريسماس مفعّل تلقائياً)، وضع الكنيسة، تطوير المساعد الصوتي، وإصلاح شامل لتداخل الأزرار';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   "./assets/icon.svg",
   "./assets/intro.mp3",
   "./css/hymns-osama.css",
+  "./css/seasonal-themes.css",
   "./css/mobile-fix.css",
   "./css/pro-features.css",
   "./css/style.css",
@@ -59,7 +60,9 @@ const PRECACHE_URLS = [
   "./js/push-reminders.js",
   "./js/v10-smart.js",
   "./js/voice-assistant.js",
-  "./js/ai-card-studio.js"
+  "./js/ai-card-studio.js",
+  "./js/seasonal-themes.js",
+  "./js/church-mode.js"
 ];
 
 async function broadcast(msg) {

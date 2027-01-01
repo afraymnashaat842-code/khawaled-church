@@ -550,10 +550,11 @@
 
       #v10-toast {
         position: fixed;
-        bottom: 82px;
+        top: 66px;
+        bottom: auto;
         left: 50%;
         transform: translateX(-50%);
-        z-index: 10900;
+        z-index: 10950;
         background: #4a0f1f;
         color: #ffe8a3;
         border: 1.5px solid #e5c158;
@@ -2283,11 +2284,11 @@
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {
           var t = muts[i].target;
-          if (t && t.closest && t.closest('#v10-smart-hub, #v10-bible-hl-bar, #bs-streak-card, #bs-bible-done-wrap, #acs-root, #rfq-home-ai-card')) continue;
+          if (t && t.closest && t.closest('#v10-smart-hub, #v10-bible-hl-bar, #bs-streak-card, #bs-bible-done-wrap, #acs-root, #rfq-home-ai-card, #rfq-season-fx, #rfq-hero-stage, #rfq-season-ribbon, #rfq-church-bar')) continue;
           if (muts[i].type === 'childList') {
             var nodes = Array.prototype.slice.call(muts[i].addedNodes).concat(Array.prototype.slice.call(muts[i].removedNodes));
             if (nodes.length && nodes.every(function (n) {
-              return n && n.nodeType === 1 && (n.id === 'v10-smart-hub' || n.id === 'v10-bible-hl-bar' || n.id === 'bs-streak-card' || n.id === 'bs-bible-done-wrap' || n.id === 'acs-root' || n.id === 'rfq-home-ai-card');
+              return n && n.nodeType === 1 && (n.id === 'v10-smart-hub' || n.id === 'v10-bible-hl-bar' || n.id === 'bs-streak-card' || n.id === 'bs-bible-done-wrap' || n.id === 'acs-root' || n.id === 'rfq-home-ai-card' || n.id === 'rfq-season-fx' || n.id === 'rfq-hero-stage' || n.id === 'rfq-season-ribbon' || n.id === 'rfq-church-bar');
             })) continue;
           }
           scheduleV10();

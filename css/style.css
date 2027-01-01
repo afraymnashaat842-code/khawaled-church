@@ -150,7 +150,7 @@ textarea{width:100%;min-height:90px}
 .note-item{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:8px 0}
 .search-hit{padding:10px 0;border-bottom:1px solid var(--line)}
 .search-hit mark{background:#ffe680;color:#000;border-radius:3px;padding:0 2px}
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#222;color:#fff;padding:10px 22px;border-radius:999px;opacity:0;transition:.3s;z-index:99;pointer-events:none}
+#toast{position:fixed;top:66px;bottom:auto;left:50%;transform:translateX(-50%) translateY(-18px);background:#222;color:#fff;padding:10px 22px;border-radius:999px;opacity:0;transition:.3s;z-index:10950;pointer-events:none}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .fs-ctl{display:flex;gap:6px;align-items:center}
 .warn{background:#fff4e0;border:1px solid #f0c987;color:#6c4300;padding:10px 14px;border-radius:10px;font-size:14px}

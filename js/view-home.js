@@ -65,6 +65,7 @@ function buildCategories(ctx) {
         ['agpeya', '🕯', 'كل ساعات الأجبية', 'السبع صلوات + الستار ونصف الليل'],
         ['tracker', '🔥', 'متابعة واستريك الأجبية ♾️', `أتممت اليوم ${doneN} من ${AGPEYA_HOURS.length} — سجل مفتوح`],
         ['v10-devotion', '🕊️', 'خلوتي الآن', 'خلوة هادئة ٣ أو ٧ أو ١٥ دقيقة', true],
+        ['church-mode', '⛪', 'وضع الكنيسة (منع قفل الشاشة)', 'مظهر داكن هادئ منخفض السطوع للقداس والتسبحة', true],
         ['prayers', '🙏', 'صلوات وأدعية متنوعة', 'صلوات يومية وللمناسبات'],
         ['notes', '📝', 'مفكرة الصلاة والطلبات', 'سجّل طلباتك وتأملاتك الخاصة'],
         ['confession', '🔒', 'ركن الاعتراف وقائمة الصلاة', 'فحص ضمير + أسماء المرضى والراقدين'],
@@ -212,7 +213,10 @@ Views.home = () => {
         <div class="mc-hero-greet">${greeting()} ✝</div>
         <div class="mc-hero-church">${CopticCal.WEEKDAYS[now.getDay()]} • ${CopticCal.fmtCoptic(info.coptic)} • ${CopticCal.fmtGreg(now)}</div>
       </div>
-      <a class="rfq-hero-cal-link" href="#/feasts/${now.getFullYear()}">📅 الأعياد</a>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end">
+        <button type="button" class="rfq-hero-cal-link rfq-church-btn" data-action="church-mode" style="cursor:pointer;font-family:inherit">⛪ وضع الكنيسة</button>
+        <a class="rfq-hero-cal-link" href="#/feasts/${now.getFullYear()}">📅 الأعياد</a>
+      </div>
     </div>
     <div class="mc-hero-badges">
       ${info.fast ? fastBadge(info.fast) : '<span class="badge b-feast">🍽 يوم إفطار</span>'}

@@ -1,0 +1,612 @@
+/* ============================================================================
+   css/seasonal-themes.css — الهويات البصرية الموسمية الفاخرة لتطبيق «رفيقي»
+   ١٠ مواسم قبطية متدرّجة + مسرح SVG فني + مؤثرات حركة GPU-only (60fps)
+   ============================================================================ */
+
+/* انتقال لوني ناعم بين المواسم */
+#topbar,
+.mc-hero,
+#cs-countdown-card,
+#bs-streak-card,
+#mc-bottom-nav,
+#mc-bottom-nav a.mc-on {
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, color 0.25s ease;
+}
+
+/* ---------- ١٠ لوحات ألوان موسمية فاخرة ---------- */
+
+/* 1) الكريسماس وعيد الميلاد (20 ديسمبر – 10 يناير) */
+html[data-liturgical-theme="christmas"] {
+  --cs-accent: #5E0B1A;
+  --cs-accent-2: #0F3826;
+  --cs-accent-3: #3B0712;
+  --cs-gold: #F8D878;
+  --cs-gold-2: #E5B94C;
+  --cs-glow: rgba(248, 216, 120, 0.34);
+  --cs-hero-grad: linear-gradient(135deg, #5E0B1A 0%, #3E0916 42%, #0F3826 100%);
+  --cs-topbar-border: #F8D878;
+  --cs-badge-bg: rgba(15, 56, 38, 0.72);
+  --cs-badge-ink: #FFF0B8;
+  --cs-shadow: 0 10px 28px rgba(94, 11, 26, 0.28);
+}
+
+/* 2) ليالي كيهك (10 – 19 ديسمبر) */
+html[data-liturgical-theme="kiahk"] {
+  --cs-accent: #0A1836;
+  --cs-accent-2: #183160;
+  --cs-accent-3: #071026;
+  --cs-gold: #F5CE6C;
+  --cs-gold-2: #D6A73E;
+  --cs-glow: rgba(245, 206, 108, 0.30);
+  --cs-hero-grad: linear-gradient(135deg, #071026 0%, #0A1836 45%, #183160 100%);
+  --cs-topbar-border: #F5CE6C;
+  --cs-badge-bg: rgba(10, 24, 54, 0.74);
+  --cs-badge-ink: #FFE9AA;
+  --cs-shadow: 0 10px 28px rgba(10, 24, 54, 0.32);
+}
+
+/* 3) عيد الغطاس (18 – 20 يناير) */
+html[data-liturgical-theme="epiphany"] {
+  --cs-accent: #0B3558;
+  --cs-accent-2: #136A8A;
+  --cs-accent-3: #08233B;
+  --cs-gold: #E6F2FA;
+  --cs-gold-2: #F0D58C;
+  --cs-glow: rgba(145, 219, 255, 0.32);
+  --cs-hero-grad: linear-gradient(135deg, #08233B 0%, #0B3558 46%, #136A8A 100%);
+  --cs-topbar-border: #F0D58C;
+  --cs-badge-bg: rgba(8, 35, 59, 0.68);
+  --cs-badge-ink: #E6F6FF;
+  --cs-shadow: 0 10px 28px rgba(11, 53, 88, 0.28);
+}
+
+/* 4) الصوم الكبير وصوم نينوى وبرامون الغطاس */
+html[data-liturgical-theme="lent"] {
+  --cs-accent: #2C0E45;
+  --cs-accent-2: #4E1D73;
+  --cs-accent-3: #1E0830;
+  --cs-gold: #DFBE6F;
+  --cs-gold-2: #B9933B;
+  --cs-glow: rgba(196, 148, 255, 0.24);
+  --cs-hero-grad: linear-gradient(135deg, #1E0830 0%, #2C0E45 48%, #4E1D73 100%);
+  --cs-topbar-border: #DFBE6F;
+  --cs-badge-bg: rgba(30, 8, 48, 0.72);
+  --cs-badge-ink: #F2DFAC;
+  --cs-shadow: 0 10px 28px rgba(44, 14, 69, 0.30);
+}
+
+/* 5) أحد الشعانين */
+html[data-liturgical-theme="palm-sunday"] {
+  --cs-accent: #0E3E29;
+  --cs-accent-2: #22613F;
+  --cs-accent-3: #09291B;
+  --cs-gold: #F2D272;
+  --cs-gold-2: #C9A136;
+  --cs-glow: rgba(242, 210, 114, 0.30);
+  --cs-hero-grad: linear-gradient(135deg, #09291B 0%, #0E3E29 48%, #22613F 100%);
+  --cs-topbar-border: #F2D272;
+  --cs-badge-bg: rgba(9, 41, 27, 0.72);
+  --cs-badge-ink: #FFF0B8;
+  --cs-shadow: 0 10px 28px rgba(14, 62, 41, 0.28);
+}
+
+/* 6) أسبوع الآلام (البصخة) — سكون مهيب */
+html[data-liturgical-theme="pascha"] {
+  --cs-accent: #12080C;
+  --cs-accent-2: #2C0B15;
+  --cs-accent-3: #090406;
+  --cs-gold: #C89B4B;
+  --cs-gold-2: #8E6929;
+  --cs-glow: rgba(200, 155, 75, 0.16);
+  --cs-hero-grad: linear-gradient(135deg, #090406 0%, #12080C 52%, #2C0B15 100%);
+  --cs-topbar-border: #C89B4B;
+  --cs-badge-bg: rgba(18, 8, 12, 0.85);
+  --cs-badge-ink: #E5C88F;
+  --cs-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* 7) عيد القيامة والخماسين */
+html[data-liturgical-theme="resurrection"] {
+  --cs-accent: #6D4808;
+  --cs-accent-2: #A87414;
+  --cs-accent-3: #5E1224;
+  --cs-gold: #FFF4D4;
+  --cs-gold-2: #F2CA52;
+  --cs-glow: rgba(255, 240, 180, 0.36);
+  --cs-hero-grad: linear-gradient(135deg, #5E1224 0%, #6D4808 48%, #A87414 100%);
+  --cs-topbar-border: #F2CA52;
+  --cs-badge-bg: rgba(94, 18, 36, 0.72);
+  --cs-badge-ink: #FFF4D4;
+  --cs-shadow: 0 10px 28px rgba(109, 72, 8, 0.30);
+}
+
+/* 8) صوم وعيد السيدة العذراء (7 – 22 أغسطس) */
+html[data-liturgical-theme="virgin-mary"] {
+  --cs-accent: #133466;
+  --cs-accent-2: #26589B;
+  --cs-accent-3: #0C2245;
+  --cs-gold: #EBF3FF;
+  --cs-gold-2: #E9CF84;
+  --cs-glow: rgba(182, 214, 255, 0.34);
+  --cs-hero-grad: linear-gradient(135deg, #0C2245 0%, #133466 48%, #26589B 100%);
+  --cs-topbar-border: #E9CF84;
+  --cs-badge-bg: rgba(12, 34, 69, 0.72);
+  --cs-badge-ink: #F4F9FF;
+  --cs-shadow: 0 10px 28px rgba(19, 52, 102, 0.28);
+}
+
+/* 9) عيد النيروز وعيد الصليب */
+html[data-liturgical-theme="nayrouz"] {
+  --cs-accent: #610918;
+  --cs-accent-2: #911428;
+  --cs-accent-3: #3D050E;
+  --cs-gold: #F4CE6A;
+  --cs-gold-2: #C9972E;
+  --cs-glow: rgba(255, 130, 130, 0.26);
+  --cs-hero-grad: linear-gradient(135deg, #3D050E 0%, #610918 46%, #911428 100%);
+  --cs-topbar-border: #F4CE6A;
+  --cs-badge-bg: rgba(61, 5, 14, 0.72);
+  --cs-badge-ink: #FFE9AA;
+  --cs-shadow: 0 10px 28px rgba(97, 9, 24, 0.30);
+}
+
+/* 10) الطقس السنوي المعتاد */
+html[data-liturgical-theme="annual"] {
+  --cs-accent: #4A0F1F;
+  --cs-accent-2: #6E1830;
+  --cs-accent-3: #2B0711;
+  --cs-gold: #E5C158;
+  --cs-gold-2: #C6972C;
+  --cs-glow: rgba(229, 193, 88, 0.26);
+  --cs-hero-grad: linear-gradient(135deg, #2B0711 0%, #4A0F1F 48%, #6E1830 100%);
+  --cs-topbar-border: #E5C158;
+  --cs-badge-bg: rgba(43, 7, 17, 0.68);
+  --cs-badge-ink: #FFE8A3;
+  --cs-shadow: 0 10px 28px rgba(74, 15, 31, 0.24);
+}
+
+/* ---------- تطبيق متناغم على الهيدر والهيرو والبطاقات والشريط السفلي ---------- */
+html[data-liturgical-theme] #topbar {
+  border-bottom: 2px solid var(--cs-topbar-border, var(--cs-gold)) !important;
+}
+html[data-liturgical-theme] .mc-hero {
+  background: var(--cs-hero-grad) !important;
+  border-color: var(--cs-gold-2, var(--cs-gold)) !important;
+  box-shadow: var(--cs-shadow) !important;
+}
+html[data-liturgical-theme] .mc-hero::after {
+  opacity: 0.03 !important;
+}
+html[data-liturgical-theme] #cs-countdown-card,
+html[data-liturgical-theme] #bs-streak-card:not(.bs-compact) {
+  background: var(--cs-hero-grad) !important;
+  border-color: var(--cs-gold-2, var(--cs-gold)) !important;
+  box-shadow: var(--cs-shadow) !important;
+}
+html[data-liturgical-theme] #cs-countdown-card .cs-cd-counter {
+  background: var(--cs-gold-2, var(--cs-gold)) !important;
+  color: #1f0a0f !important;
+}
+html[data-liturgical-theme] #mc-bottom-nav {
+  border-top-color: var(--cs-gold-2, var(--cs-gold)) !important;
+}
+html[data-liturgical-theme] #mc-bottom-nav a.mc-on {
+  color: var(--cs-accent) !important;
+  background: var(--cs-glow) !important;
+  box-shadow: inset 0 -2.5px 0 var(--cs-gold-2, var(--cs-gold));
+}
+html[data-theme="dark"][data-liturgical-theme] #mc-bottom-nav a.mc-on {
+  color: var(--cs-gold) !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+
+/* ---------- مسرح SVG الفني داخل كارت الهيرو ---------- */
+#rfq-hero-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+#rfq-hero-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mc-hero > :not(#rfq-hero-stage) {
+  position: relative;
+  z-index: 1;
+}
+.mc-hero .rfq-hero-cal-link {
+  background: rgba(16, 6, 12, 0.58) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-color: rgba(255, 229, 153, 0.68) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* حركات SVG فائقة النعومة GPU-only */
+@keyframes rfqStarSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes rfqTwinkle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@keyframes rfqFlameSway {
+  0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.85; }
+  50% { transform: translateY(-2px) scaleY(1.1); opacity: 1; }
+}
+@keyframes rfqRipple {
+  0%, 100% { transform: scale(1); opacity: 0.28; }
+  50% { transform: scale(1.04); opacity: 0.52; }
+}
+.rfq-svg-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rfqStarSpin 42s linear infinite;
+}
+.rfq-svg-twinkle {
+  animation: rfqTwinkle 3.2s ease-in-out infinite;
+}
+.rfq-svg-twinkle-b {
+  animation: rfqTwinkle 2.4s ease-in-out 0.9s infinite;
+}
+.rfq-svg-flame {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: rfqFlameSway 2.8s ease-in-out infinite;
+}
+.rfq-svg-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rfqRipple 5.5s ease-in-out infinite;
+}
+
+/* ---------- شريط وشارة الموسم داخل الهيرو ---------- */
+#rfq-season-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 240, 195, 0.24);
+}
+.rfq-season-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cs-badge-bg, rgba(0, 0, 0, 0.35));
+  border: 1px solid var(--cs-gold-2, var(--cs-gold));
+  color: var(--cs-badge-ink, #fff2c4);
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.1px;
+  box-shadow: 0 0 14px var(--cs-glow);
+}
+.rfq-season-cta {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f8d878, #d9a834);
+  color: #240710;
+  border: 1px solid #fff0b8;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+}
+.rfq-season-cta:hover {
+  filter: brightness(1.06);
+}
+
+/* ---------- ومضة انعكاس ذهبي ناعمة (Subtle Gold Sheen) ---------- */
+.rfq-ai-card-cta,
+.mc-book-feat,
+.rfq-season-cta {
+  position: relative;
+  overflow: hidden;
+}
+.rfq-ai-card-cta::after,
+.mc-book-feat::after,
+.rfq-season-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 244, 198, 0.22) 50%, transparent 100%);
+  transform: translateX(-180%) skewX(-18deg);
+  animation: rfqGoldSheen 6.5s ease-in-out infinite;
+}
+@keyframes rfqGoldSheen {
+  0%, 72% { transform: translateX(-180%) skewX(-18deg); }
+  100% { transform: translateX(490%) skewX(-18deg); }
+}
+
+/* ---------- طبقة المؤثرات الموسمية GPU-only (z-index: 35) ---------- */
+#rfq-season-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+body.rfq-fx-paused #rfq-season-fx,
+body.rfq-church-mode #rfq-season-fx,
+html[data-liturgical-theme="pascha"] #rfq-season-fx,
+html[data-liturgical-theme="annual"] #rfq-season-fx {
+  display: none !important;
+}
+body.rfq-church-mode .rfq-svg-spin,
+body.rfq-church-mode .rfq-svg-twinkle,
+body.rfq-church-mode .rfq-svg-twinkle-b,
+body.rfq-church-mode .rfq-svg-flame,
+body.rfq-church-mode .rfq-svg-ripple,
+body.rfq-church-mode .rfq-ai-card-cta::after,
+body.rfq-church-mode .mc-book-feat::after,
+body.rfq-church-mode .rfq-season-cta::after {
+  animation: none !important;
+}
+
+.rfq-fx-p {
+  position: absolute;
+  top: -16px;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@keyframes rfqFallSnow {
+  0% { transform: translate3d(0, -24px, 0); opacity: 0; }
+  10% { opacity: var(--fx-op, 0.72); }
+  88% { opacity: var(--fx-op, 0.72); }
+  100% { transform: translate3d(var(--fx-drift, 28px), 106vh, 0); opacity: 0; }
+}
+@keyframes rfqRiseSpark {
+  0% { transform: translate3d(0, 104vh, 0) scale(0.7); opacity: 0; }
+  18% { opacity: var(--fx-op, 0.75); }
+  85% { opacity: var(--fx-op, 0.55); }
+  100% { transform: translate3d(var(--fx-drift, -18px), -20px, 0) scale(1.1); opacity: 0; }
+}
+@keyframes rfqFloatIncense {
+  0% { transform: translate3d(0, 102vh, 0) scale(1); opacity: 0; }
+  25% { opacity: var(--fx-op, 0.13); }
+  75% { opacity: var(--fx-op, 0.10); }
+  100% { transform: translate3d(var(--fx-drift, 32px), -18vh, 0) scale(1.45); opacity: 0; }
+}
+@keyframes rfqTwinkleDot {
+  0%, 100% { opacity: 0.18; transform: scale(0.8); }
+  50% { opacity: var(--fx-op, 0.85); transform: scale(1.22); }
+}
+
+.rfq-fx-snow {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.15) 70%, transparent 100%);
+  animation: rfqFallSnow var(--fx-dur, 12s) linear var(--fx-delay, 0s) infinite;
+}
+.rfq-fx-gold {
+  background: radial-gradient(circle, rgba(255, 232, 148, 0.95) 0%, rgba(245, 198, 76, 0.25) 68%, transparent 100%);
+  animation: rfqFallSnow var(--fx-dur, 14s) linear var(--fx-delay, 0s) infinite;
+}
+.rfq-fx-drop {
+  background: radial-gradient(circle, rgba(220, 244, 255, 0.95) 0%, rgba(128, 212, 255, 0.2) 70%, transparent 100%);
+  animation: rfqFallSnow var(--fx-dur, 10s) linear var(--fx-delay, 0s) infinite;
+}
+.rfq-fx-spark {
+  background: radial-gradient(circle, rgba(255, 242, 178, 0.95) 0%, rgba(235, 184, 58, 0.25) 70%, transparent 100%);
+  animation: rfqRiseSpark var(--fx-dur, 11s) linear var(--fx-delay, 0s) infinite;
+}
+.rfq-fx-ruby {
+  background: radial-gradient(circle, rgba(255, 200, 120, 0.9) 0%, rgba(210, 56, 76, 0.28) 70%, transparent 100%);
+  animation: rfqRiseSpark var(--fx-dur, 12s) linear var(--fx-delay, 0s) infinite;
+}
+.rfq-fx-incense {
+  background: radial-gradient(circle, rgba(225, 205, 250, 0.28) 0%, rgba(185, 148, 230, 0.08) 55%, transparent 100%);
+  animation: rfqFloatIncense var(--fx-dur, 20s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+.rfq-fx-star {
+  background: radial-gradient(circle, rgba(255, 246, 205, 0.95) 0%, rgba(245, 210, 110, 0.15) 68%, transparent 100%);
+  animation: rfqTwinkleDot var(--fx-dur, 4.2s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+.rfq-fx-blue-star {
+  background: radial-gradient(circle, rgba(235, 246, 255, 0.95) 0%, rgba(145, 198, 255, 0.22) 68%, transparent 100%);
+  animation: rfqTwinkleDot var(--fx-dur, 4.6s) ease-in-out var(--fx-delay, 0s) infinite;
+}
+
+/* ---------- احترام prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #rfq-season-fx { display: none !important; }
+  .rfq-svg-spin,
+  .rfq-svg-twinkle,
+  .rfq-svg-twinkle-b,
+  .rfq-svg-flame,
+  .rfq-svg-ripple,
+  .rfq-ai-card-cta::after,
+  .mc-book-feat::after,
+  .rfq-season-cta::after {
+    animation: none !important;
+  }
+}
+
+/* ---------- معرض معاينة ثيمات الأعياد (١٠ مواسم) ---------- */
+.rfq-st-gallery {
+  direction: rtl;
+  font-family: inherit;
+}
+.rfq-st-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rfq-st-auto-btn {
+  appearance: none;
+  border: 1.5px solid #d4af37;
+  background: var(--bg, #f6f1e7);
+  color: var(--ink, #24141a);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rfq-st-auto-btn.on {
+  background: linear-gradient(135deg, var(--cs-accent), var(--cs-accent-2));
+  color: #ffeeb3;
+  border-color: var(--cs-gold-2, #e5c158);
+}
+.rfq-st-fx-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rfq-st-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+@media (min-width: 640px) {
+  .rfq-st-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+.rfq-st-card {
+  appearance: none;
+  border: 2px solid var(--mc-line, rgba(140, 100, 40, 0.22));
+  background: var(--mc-card, #fff);
+  color: var(--mc-ink, #24141a);
+  border-radius: 15px;
+  overflow: hidden;
+  padding: 0;
+  text-align: right;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.rfq-st-card:active { transform: scale(0.97); }
+.rfq-st-card.on {
+  border-color: #d4af37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.32), 0 8px 18px rgba(0, 0, 0, 0.14);
+}
+.rfq-st-swatch {
+  height: 52px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 21px;
+  border-bottom: 2px solid rgba(255, 232, 160, 0.55);
+}
+.rfq-st-meta {
+  padding: 8px 10px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rfq-st-meta b {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.rfq-st-meta small {
+  font-size: 11px;
+  color: var(--mc-muted, #6e5a60);
+  line-height: 1.3;
+}
+.rfq-st-active-dot {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 240, 190, 0.7);
+  color: #fff8e0;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+/* مودال معرض الأعياد من زر «🎨 ألوان الموسم» */
+#rfq-season-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 10980;
+  background: rgba(10, 4, 8, 0.76);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  direction: rtl;
+  font-family: inherit;
+}
+#rfq-season-modal {
+  width: min(96vw, 700px);
+  max-height: 90vh;
+  background: var(--mc-card, #fffdf8);
+  color: var(--mc-ink, #24141a);
+  border: 2px solid var(--cs-gold-2, #d4af37);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="dark"] #rfq-season-modal {
+  background: #181116;
+  color: #f4ece3;
+}
+.rfq-sm-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 16px;
+  background: var(--cs-hero-grad, linear-gradient(135deg, #4a0f1f, #6e1830));
+  color: #fff8e7;
+  border-bottom: 1.5px solid var(--cs-gold-2, #e5c158);
+}
+.rfq-sm-hdr h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #ffe8a3;
+}
+.rfq-sm-close {
+  border: 1px solid rgba(255, 229, 153, 0.6);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff8e7;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rfq-sm-body {
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}

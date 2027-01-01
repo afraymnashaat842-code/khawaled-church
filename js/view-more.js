@@ -401,6 +401,10 @@ Views.settings = () => {
         ${[['light', '☀ فاتح'], ['sepia', '📜 ورقي مريح'], ['dark', '🌙 داكن']].map(([k, n]) => `<button class="btn ${settings.theme === k ? 'gold' : 'ghost'}" data-action="theme" data-v="${k}">${n}</button>`).join('')}</div>
         <h3>حجم الخط: <span id="fsv">${settings.fs}</span>px</h3><input type="range" id="fsr" min="14" max="34" step="1" value="${settings.fs}" style="width:260px">
         <label class="check" style="margin-top:10px"><input type="checkbox" id="tsh" ${settings.tashkeel ? 'checked' : ''}> إظهار التشكيل الكامل في آيات الكتاب المقدس</label></div>
+      <div class="card" id="rfq-settings-season-card"><h3 style="margin-top:0">🎨 ثيمات الأعياد والمواسم القبطية (١٠ هويات بصرية)</h3>
+        <p class="muted" style="margin:4px 0 10px;font-size:13.5px">يتغيّر مظهر التطبيق تلقائياً حسب الموسم القبطي اليوم، أو يمكنك معاينة واختيار أي موسم يدوياً من المعرض:</p>
+        <div id="rfq-settings-season-gallery">${window.RafiqiSeasonalThemes ? window.RafiqiSeasonalThemes.renderGalleryHtml() : '<p class="muted">جاري تحميل المعرض...</p>'}</div>
+      </div>
       <div class="card"><h3 style="margin-top:0">🎵 صوت الترحيب عند فتح التطبيق</h3>
         <label class="check" style="margin:6px 0 10px"><input type="checkbox" id="rafiqi-intro-chk" ${(typeof window.rafiqiIntroAudio === 'object' ? window.rafiqiIntroAudio.isEnabled() : localStorage.getItem('rafiqi_intro_sound') !== 'off') ? 'checked' : ''}> تشغيل مقطع «يسوع رفيقي» عند فتح التطبيق</label>
         <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
@@ -427,6 +431,10 @@ Views.settings = () => {
         <button class="btn ghost" data-action="wipe">🗑 مسح كل البيانات</button></div></div>`,
     after: () => {
       $('#fsr').addEventListener('input', (e) => { settings.fs = +e.target.value; $('#fsv').textContent = settings.fs; saveSettings(); });
+      if (window.RafiqiSeasonalThemes && typeof window.RafiqiSeasonalThemes.bindGallery === 'function') {
+        const gal = $('#rfq-settings-season-gallery');
+        if (gal) window.RafiqiSeasonalThemes.bindGallery(gal);
+      }
       $('#tsh').addEventListener('change', (e) => { settings.tashkeel = e.target.checked; saveSettings(); toast(settings.tashkeel ? 'تم تفعيل التشكيل' : 'تم إخفاء التشكيل'); });
       const introChk = $('#rafiqi-intro-chk');
       if (introChk) introChk.addEventListener('change', (e) => {
