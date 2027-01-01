@@ -469,6 +469,18 @@
       };
     }
 
+    // كروت التهنئة بالذكاء الاصطناعي (قبل الأعياد وكروت الآيات حتى لا تتداخل مع «عيد الميلاد» أو «صمم كارت»)
+    if (!/(كارت ايه|كروت الايات)/.test(q) && /(كارت عيد الميلاد|كارت تهن|كروت تهن|كارت معايد|كروت معايد|كارت بالذكاء|مصمم كروت التهن|صمم كارت)/.test(q)) {
+      return {
+        label: '✨ مصمّم كروت التهنئة بالذكاء الاصطناعي',
+        say: 'حاضر، بفتحلك مصمّم كروت التهنئة بالذكاء الاصطناعي',
+        exec: function () {
+          if (typeof window.openAiCardStudio === 'function') window.openAiCardStudio();
+          else location.hash = '#/ai-card';
+        },
+      };
+    }
+
     // 5) القراءات والتقويم والسنكسار
     if (/قطمارس|القطمارس|قراءات اليوم|انجيل اليوم/.test(q)) return { label: '📑 قطمارس وقراءات اليوم', say: 'حاضر، بفتحلك قطمارس اليوم', exec: function () { location.hash = '#/katamaros'; } };
     if (/سنكسار|السنكسار|قديس اليوم/.test(q)) return { label: '🕊 السنكسار اليومي', say: 'حاضر، بفتحلك سنكسار اليوم', exec: function () { location.hash = '#/synaxarium'; } };
@@ -494,7 +506,7 @@
     if (/متابعه الصلاه|استريك|سجل الصلاه|سجل الاجبيه/.test(q)) return { label: '🔥 متابعة واستريك الأجبية', say: 'حاضر، بفتحلك متابعة الصلاة', exec: function () { location.hash = '#/tracker'; } };
     if (/مفكره|طلبات صلاه|ملاحظاتي/.test(q)) return { label: '📝 مفكرة الصلاة والطلبات', say: 'حاضر، بفتحلك مفكرة الصلاة', exec: function () { location.hash = '#/notes'; } };
     if (/مسابقه|المسابقه|اسئله دينيه/.test(q)) return { label: '🎯 المسابقة الكنسية التفاعلية', say: 'حاضر، بفتحلك المسابقة الكنسية', exec: function () { location.hash = '#/quiz'; } };
-    if (/كارت ايه|كروت الايات|صمم كارت/.test(q)) return { label: '🖼️ مصمّم كروت الآيات', say: 'حاضر، بفتحلك مصمّم الكروت', exec: function () { location.hash = '#/card'; } };
+    if (/كارت ايه|كروت الايات/.test(q)) return { label: '🖼️ مصمّم كروت الآيات', say: 'حاضر، بفتحلك مصمّم الكروت', exec: function () { location.hash = '#/card'; } };
     if (/ميلادي القبطي|يوم ميلادي|قديس ميلادي/.test(q)) return { label: '🕊️ قدّيسو يوم ميلادك القبطي', say: 'حاضر، بفتحلك قدّيسي يوم ميلادك', exec: function () { location.hash = '#/birthday'; } };
     if (/بستان الرهبان|اقوال الاباء|اباء/.test(q)) return { label: '💬 بستان الرهبان وأقوال الآباء', say: 'حاضر، بفتحلك بستان الرهبان', exec: function () { location.hash = '#/patristic'; } };
     if (/العقيده|عقيده|الاسرار السبعه|قانون الايمان|مجامع/.test(q)) return { label: '✝️ العقيدة الأرثوذكسية والأسرار السبعة', say: 'حاضر، بفتحلك العقيدة الأرثوذكسية', exec: function () { location.hash = '#/doctrine'; } };

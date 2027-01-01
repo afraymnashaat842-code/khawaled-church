@@ -2425,6 +2425,80 @@
   }
   .rfq-vq-pill:hover { border-color: #d4af37; }
 
+  /* بطاقة مصمّم كروت التهنئة بالذكاء الاصطناعي أسفل عدّاد الصوم/المناسبات */
+  .rfq-ai-card-cta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2px 0 14px;
+    padding: 13px 15px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #2d1247 0%, #5c1638 56%, #3a0b18 100%);
+    color: #fff8e7;
+    border: 2px solid #e5c158;
+    text-decoration: none;
+    box-shadow: 0 10px 26px rgba(58, 11, 24, .24);
+    transition: transform .13s ease, filter .15s ease;
+  }
+  .rfq-ai-card-cta:hover { filter: brightness(1.06); }
+  .rfq-ai-card-cta:active { transform: scale(.985); }
+  .rfq-aic-ic {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f3d27a, #c99a1e);
+    color: #260710;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(243, 210, 122, .42);
+  }
+  .rfq-aic-txt {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: right;
+  }
+  .rfq-aic-badge {
+    align-self: flex-start;
+    background: rgba(243, 210, 122, .22);
+    border: 1px solid rgba(243, 210, 122, .6);
+    color: #ffe9ad;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .rfq-aic-txt b {
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffe8a3;
+    line-height: 1.35;
+  }
+  .rfq-aic-txt small {
+    font-size: 12.5px;
+    color: rgba(255, 248, 231, .9);
+    line-height: 1.45;
+  }
+  .rfq-aic-go {
+    background: #e5c158;
+    color: #260710;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  @media (max-width: 560px) {
+    .rfq-aic-go { display: none; }
+    .rfq-aic-txt b { font-size: 15px; }
+  }
+
   /* شبكة الكتب الـ ٦ الكبيرة والواضحة لكبار السن */
   .rfq-books-6 {
     display: grid;
@@ -3907,13 +3981,13 @@
     setInterval(checkScheduledNotification, 60000);
     handleVotdEntry();
 
-    var OWN_IDS = { 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'mc-pills-slot': 1, 'mc-bottom-nav': 1, 'kw-sched-pill': 1, 'agp-reminder-card': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1 };
+    var OWN_IDS = { 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'mc-pills-slot': 1, 'mc-bottom-nav': 1, 'kw-sched-pill': 1, 'agp-reminder-card': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1, 'acs-root': 1, 'rfq-home-ai-card': 1 };
     function isInjectedNode(n) {
       return Boolean(n && n.nodeType === 1 && (OWN_IDS[n.id] || (n.classList && n.classList.contains('bs-votd-wrap'))));
     }
     function isInjectedMutation(m) {
       var t = m.target;
-      if (t && t.closest && t.closest('#bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #mc-pills-slot, #mc-bottom-nav, #kw-sched-pill, #agp-reminder-card, #v10-smart-hub, #v10-bible-hl-bar')) {
+      if (t && t.closest && t.closest('#bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #mc-pills-slot, #mc-bottom-nav, #kw-sched-pill, #agp-reminder-card, #v10-smart-hub, #v10-bible-hl-bar, #acs-root, #rfq-home-ai-card')) {
         return true;
       }
       if (m.type === 'childList') {
@@ -4270,5 +4344,6 @@
 
   <script src="./js/v10-smart.js"></script>
   <script src="./js/voice-assistant.js"></script>
+  <script src="./js/ai-card-studio.js"></script>
 </body>
 </html>

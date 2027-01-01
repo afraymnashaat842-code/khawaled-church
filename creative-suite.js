@@ -3064,13 +3064,13 @@
     scheduleRefresh();
     /* general Rafiqi edition: skip church-specific schedule fetch */
 
-    var OWN_IDS = { 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1 };
+    var OWN_IDS = { 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1, 'acs-root': 1, 'rfq-home-ai-card': 1 };
     function isInjectedNode(n) {
       return Boolean(n && n.nodeType === 1 && (OWN_IDS[n.id] || (n.classList && n.classList.contains('bs-votd-wrap'))));
     }
     function isInjectedMutation(m) {
       var t = m.target;
-      if (t && t.closest && t.closest('#cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #v10-smart-hub, #v10-bible-hl-bar')) {
+      if (t && t.closest && t.closest('#cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #v10-smart-hub, #v10-bible-hl-bar, #acs-root, #rfq-home-ai-card')) {
         return true;
       }
       if (m.type === 'childList') {
