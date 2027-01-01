@@ -633,24 +633,25 @@
       status.nextMajor ? (status.nextMajor.id + ':' + status.nextMajor.daysLeft) : ''
     ].join('|');
 
+    var homeWrap = viewEl.querySelector('.mc-home') || viewEl;
+    var pillsSlot = homeWrap.querySelector('#mc-pills-slot');
     var card = document.getElementById('cs-countdown-card');
-    if (card && card.parentElement === viewEl && !force && card.getAttribute('data-cs-sig') === sig) {
+    if (card && card.parentElement === homeWrap && !force && card.getAttribute('data-cs-sig') === sig) {
       return;
     }
-    if (!card || card.parentElement !== viewEl) {
+    if (!card || card.parentElement !== homeWrap) {
       if (card) card.remove();
       card = document.createElement('section');
       card.id = 'cs-countdown-card';
       card.setAttribute('aria-label', 'عدّاد الأعياد والأصوام والمميزات التفاعلية');
-      var streakCard = document.getElementById('bs-streak-card');
-      if (streakCard && streakCard.parentElement === viewEl && streakCard.nextSibling) {
-        viewEl.insertBefore(card, streakCard.nextSibling);
-      } else if (streakCard && streakCard.parentElement === viewEl) {
-        viewEl.appendChild(card);
-      } else if (viewEl.firstElementChild && viewEl.firstElementChild.nextSibling) {
-        viewEl.insertBefore(card, viewEl.firstElementChild.nextSibling);
+      if (pillsSlot && pillsSlot.parentElement === homeWrap && pillsSlot.nextSibling) {
+        homeWrap.insertBefore(card, pillsSlot.nextSibling);
+      } else if (pillsSlot && pillsSlot.parentElement === homeWrap) {
+        homeWrap.appendChild(card);
+      } else if (homeWrap.firstElementChild && homeWrap.firstElementChild.nextSibling) {
+        homeWrap.insertBefore(card, homeWrap.firstElementChild.nextSibling);
       } else {
-        viewEl.insertBefore(card, viewEl.firstChild);
+        homeWrap.insertBefore(card, homeWrap.firstChild);
       }
     }
 
@@ -3038,9 +3039,8 @@
     ensureSidebarButton();
 
     if (isHomePage()) {
-      applyLiturgicalTheme(getLiturgicalStatus(new Date()));
-      var oldCd = document.getElementById('cs-countdown-card');
-      if (oldCd) oldCd.remove();
+      renderCountdownCard(viewEl);
+      /* general Rafiqi edition: church-specific schedule card disabled */
       hideVerseBar();
     } else {
       var cd = document.getElementById('cs-countdown-card');
