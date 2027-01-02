@@ -1,6 +1,6 @@
 /* sw.js — محرك الأوفلاين الكامل ١٠٠٪ (يشمل الـ ١١ موسماً كاملة للألحان) */
-const CACHE_NAME = 'rafiqi-offline-v20';
-const UPDATE_NOTE = 'تحديث رفيقي v13 — ١٠ ثيمات موسمية مبهرة (الكريسماس مفعّل تلقائياً)، وضع الكنيسة، تطوير المساعد الصوتي، وإصلاح شامل لتداخل الأزرار';
+const CACHE_NAME = 'rafiqi-offline-v21';
+const UPDATE_NOTE = 'تحديث رفيقي v14 — استوديو كروت عصري (Editorial/Glass)، ثيمات أعياد شاملة تغيّر كامل الأجواء، مساعد صوتي هجين (فوري + دقيق AI)، وتنظيم جديد للرئيسية والتنقل';
 const PRECACHE_URLS = [
   "./index.html",
   "./creative-suite.js",

@@ -648,20 +648,22 @@
     ].join('|');
 
     var homeWrap = viewEl.querySelector('.mc-home') || viewEl;
+    var cdSlot = homeWrap.querySelector('#rfq-hero-countdown-slot');
     var pillsSlot = homeWrap.querySelector('#mc-pills-slot');
+    var targetParent = cdSlot || homeWrap;
     var card = document.getElementById('cs-countdown-card');
-    if (card && card.parentElement === homeWrap && !force && card.getAttribute('data-cs-sig') === sig) {
+    if (card && card.parentElement === targetParent && !force && card.getAttribute('data-cs-sig') === sig) {
       return;
     }
-    if (!card || card.parentElement !== homeWrap) {
+    if (!card || card.parentElement !== targetParent) {
       if (card) card.remove();
       card = document.createElement('section');
       card.id = 'cs-countdown-card';
-      card.setAttribute('aria-label', 'عدّاد الأعياد والأصوام والمميزات التفاعلية');
-      if (pillsSlot && pillsSlot.parentElement === homeWrap && pillsSlot.nextSibling) {
+      card.setAttribute('aria-label', 'عدّاد الأعياد والأصوام');
+      if (cdSlot) {
+        cdSlot.appendChild(card);
+      } else if (pillsSlot && pillsSlot.parentElement === homeWrap && pillsSlot.nextSibling) {
         homeWrap.insertBefore(card, pillsSlot.nextSibling);
-      } else if (pillsSlot && pillsSlot.parentElement === homeWrap) {
-        homeWrap.appendChild(card);
       } else if (homeWrap.firstElementChild && homeWrap.firstElementChild.nextSibling) {
         homeWrap.insertBefore(card, homeWrap.firstElementChild.nextSibling);
       } else {
@@ -669,10 +671,68 @@
       }
     }
 
+    var isSlim = Boolean(cdSlot);
+    card.className = isSlim ? 'rfq-slim-countdown' : '';
     card.setAttribute('data-cs-sig', sig);
     card.textContent = '';
     var inner = document.createElement('div');
     inner.className = 'cs-cd-inner';
+
+    if (isSlim) {
+      // شريط عدّاد مدمج وأنيق أسفل بطاقة اليوم الموحدة (بدون تكرار التحية أو الأزرار الثانوية)
+      if (status.nextMajor) {
+        var sRow = document.createElement('div');
+        sRow.className = 'rfq-slim-row';
+
+        var sLeft = document.createElement('div');
+        sLeft.className = 'rfq-slim-info';
+        sLeft.innerHTML = '<b>' + status.nextMajor.icon + ' القادم: ' + status.nextMajor.name + '</b>'
+          + '<small>' + formatGregDateAr(status.nextMajor.date) + '</small>';
+
+        var sRight = document.createElement('div');
+        sRight.className = 'rfq-slim-actions';
+
+        var sBadgePill = document.createElement('span');
+        sBadgePill.className = 'cs-cd-counter rfq-slim-badge';
+        var dl2 = status.nextMajor.daysLeft;
+        sBadgePill.textContent = dl2 === 0 ? 'اليوم 🎉' : (dl2 === 1 ? 'غداً' : (dl2 === 2 ? 'يومان' : (dl2 <= 10 ? (dl2 + ' أيام') : (dl2 + ' يوماً'))));
+
+        var calBtn = document.createElement('button');
+        calBtn.type = 'button';
+        calBtn.className = 'rfq-slim-cal-btn';
+        calBtn.textContent = '📅 الأجندة';
+        calBtn.addEventListener('click', function () { openFeastsCalendarModal(status); });
+
+        sRight.appendChild(sBadgePill);
+        sRight.appendChild(calBtn);
+        sRow.appendChild(sLeft);
+        sRow.appendChild(sRight);
+        inner.appendChild(sRow);
+      }
+
+      if (status.fastProgress) {
+        var fpS = status.fastProgress;
+        var pctS = Math.min(100, Math.max(2, Math.round((fpS.day / fpS.total) * 100)));
+        var pWrapS = document.createElement('div');
+        pWrapS.className = 'cs-prog-wrap';
+        pWrapS.style.margin = '8px 0 0';
+        var pHeadS = document.createElement('div');
+        pHeadS.className = 'cs-prog-head';
+        pHeadS.innerHTML = '<span>' + fpS.name + ': اليوم ' + fpS.day + ' من ' + fpS.total + '</span><span>' + pctS + '%</span>';
+        var barS = document.createElement('div');
+        barS.className = 'cs-prog-bar';
+        var fillS = document.createElement('div');
+        fillS.className = 'cs-prog-fill';
+        fillS.style.width = pctS + '%';
+        barS.appendChild(fillS);
+        pWrapS.appendChild(pHeadS);
+        pWrapS.appendChild(barS);
+        inner.appendChild(pWrapS);
+      }
+
+      card.appendChild(inner);
+      return;
+    }
 
     // Top row: season + tone + live theme toggle
     var top = document.createElement('div');
@@ -3084,13 +3144,13 @@
     scheduleRefresh();
     /* general Rafiqi edition: skip church-specific schedule fetch */
 
-    var OWN_IDS = { 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1, 'acs-root': 1, 'rfq-home-ai-card': 1, 'rfq-season-fx': 1, 'rfq-hero-stage': 1, 'rfq-season-ribbon': 1, 'rfq-church-bar': 1 };
+    var OWN_IDS = { 'cs-countdown-card': 1, 'cs-schedule-card': 1, 'cs-bible-hint': 1, 'bs-streak-card': 1, 'bs-bible-done-wrap': 1, 'v10-smart-hub': 1, 'v10-bible-hl-bar': 1, 'acs-root': 1, 'rfq-home-ai-card': 1, 'rfq-season-fx': 1, 'rfq-hero-stage': 1, 'rfq-season-ribbon': 1, 'rfq-church-bar': 1, 'rfq-hero-countdown-slot': 1 };
     function isInjectedNode(n) {
       return Boolean(n && n.nodeType === 1 && (OWN_IDS[n.id] || (n.classList && n.classList.contains('bs-votd-wrap'))));
     }
     function isInjectedMutation(m) {
       var t = m.target;
-      if (t && t.closest && t.closest('#cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #v10-smart-hub, #v10-bible-hl-bar, #acs-root, #rfq-home-ai-card, #rfq-season-fx, #rfq-hero-stage, #rfq-season-ribbon, #rfq-church-bar')) {
+      if (t && t.closest && t.closest('#cs-countdown-card, #cs-schedule-card, #cs-bible-hint, #bs-streak-card, .bs-votd-wrap, [data-bs-votd-card], #bs-bible-done-wrap, #v10-smart-hub, #v10-bible-hl-bar, #acs-root, #rfq-home-ai-card, #rfq-season-fx, #rfq-hero-stage, #rfq-season-ribbon, #rfq-church-bar, #rfq-hero-countdown-slot')) {
         return true;
       }
       if (m.type === 'childList') {

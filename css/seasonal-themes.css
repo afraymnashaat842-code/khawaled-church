@@ -1,171 +1,361 @@
 /* ============================================================================
-   css/seasonal-themes.css — الهويات البصرية الموسمية الفاخرة لتطبيق «رفيقي»
-   ١٠ مواسم قبطية متدرّجة + مسرح SVG فني + مؤثرات حركة GPU-only (60fps)
+   css/seasonal-themes.css — الهويات الموسمية الشاملة لتطبيق «رفيقي» (v14)
+   ١٠ مواسم قبطية تغيّر كامل أجواء التطبيق + Sanctuary صافي لصفحات القراءة
    ============================================================================ */
 
-/* انتقال لوني ناعم بين المواسم */
+body,
 #topbar,
+.card,
 .mc-hero,
 #cs-countdown-card,
 #bs-streak-card,
 #mc-bottom-nav,
-#mc-bottom-nav a.mc-on {
+#mc-bottom-nav a.mc-on,
+.rfq-core-card,
+.rfq-carousel-card,
+.rfq-hub-item {
   transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, color 0.25s ease;
 }
 
-/* ---------- ١٠ لوحات ألوان موسمية فاخرة ---------- */
+/* ---------- ١٠ هويات بصرية شاملة (فاتح + داكن) ---------- */
 
-/* 1) الكريسماس وعيد الميلاد (20 ديسمبر – 10 يناير) */
+/* 1) الكريسماس والميلاد (20 ديسمبر – 10 يناير) */
 html[data-liturgical-theme="christmas"] {
   --cs-accent: #5E0B1A;
   --cs-accent-2: #0F3826;
-  --cs-accent-3: #3B0712;
   --cs-gold: #F8D878;
   --cs-gold-2: #E5B94C;
-  --cs-glow: rgba(248, 216, 120, 0.34);
+  --cs-glow: rgba(248, 216, 120, 0.30);
   --cs-hero-grad: linear-gradient(135deg, #5E0B1A 0%, #3E0916 42%, #0F3826 100%);
-  --cs-topbar-border: #F8D878;
-  --cs-badge-bg: rgba(15, 56, 38, 0.72);
+  --cs-topbar-border: #E8C466;
+  --cs-badge-bg: rgba(15, 56, 38, 0.78);
   --cs-badge-ink: #FFF0B8;
-  --cs-shadow: 0 10px 28px rgba(94, 11, 26, 0.28);
+  --cs-shadow: 0 10px 28px rgba(94, 11, 26, 0.24);
+  --bg-mesh: radial-gradient(circle at 12% 8%, rgba(168, 28, 48, 0.08), transparent 40%),
+             radial-gradient(circle at 88% 14%, rgba(15, 72, 48, 0.09), transparent 42%),
+             linear-gradient(180deg, #FBF6EE 0%, #F4EFE6 100%);
+  --card-surface: rgba(255, 252, 246, 0.94);
+  --card-border: rgba(165, 112, 40, 0.24);
+  --btn-grad: linear-gradient(135deg, #741226 0%, #B88622 100%);
+  --btn-ink: #FFF9EB;
+  --nav-active-bg: rgba(15, 56, 38, 0.13);
+  --nav-active-ink: #5E0B1A;
+  --accent-glow: rgba(232, 192, 92, 0.24);
+}
+html[data-theme="dark"][data-liturgical-theme="christmas"] {
+  --bg-mesh: radial-gradient(circle at 14% 10%, rgba(138, 22, 42, 0.34), transparent 44%),
+             radial-gradient(circle at 86% 18%, rgba(22, 86, 58, 0.30), transparent 46%),
+             linear-gradient(180deg, #0A1A14 0%, #0D1411 100%);
+  --card-surface: rgba(19, 32, 26, 0.92);
+  --card-border: rgba(240, 204, 108, 0.22);
+  --nav-active-bg: rgba(248, 216, 120, 0.16);
+  --nav-active-ink: #F8D878;
 }
 
 /* 2) ليالي كيهك (10 – 19 ديسمبر) */
 html[data-liturgical-theme="kiahk"] {
   --cs-accent: #0A1836;
   --cs-accent-2: #183160;
-  --cs-accent-3: #071026;
   --cs-gold: #F5CE6C;
   --cs-gold-2: #D6A73E;
-  --cs-glow: rgba(245, 206, 108, 0.30);
+  --cs-glow: rgba(245, 206, 108, 0.28);
   --cs-hero-grad: linear-gradient(135deg, #071026 0%, #0A1836 45%, #183160 100%);
   --cs-topbar-border: #F5CE6C;
-  --cs-badge-bg: rgba(10, 24, 54, 0.74);
+  --cs-badge-bg: rgba(10, 24, 54, 0.78);
   --cs-badge-ink: #FFE9AA;
-  --cs-shadow: 0 10px 28px rgba(10, 24, 54, 0.32);
+  --cs-shadow: 0 10px 28px rgba(10, 24, 54, 0.28);
+  --bg-mesh: radial-gradient(circle at 16% 8%, rgba(20, 52, 112, 0.11), transparent 42%),
+             radial-gradient(circle at 84% 12%, rgba(232, 182, 76, 0.11), transparent 40%),
+             linear-gradient(180deg, #F0F3F9 0%, #E7EDF5 100%);
+  --card-surface: rgba(252, 253, 255, 0.94);
+  --card-border: rgba(24, 52, 106, 0.18);
+  --btn-grad: linear-gradient(135deg, #0A1836 0%, #244785 100%);
+  --btn-ink: #FFEBB4;
+  --nav-active-bg: rgba(18, 46, 98, 0.12);
+  --nav-active-ink: #0A1836;
+  --accent-glow: rgba(245, 206, 108, 0.24);
+}
+html[data-theme="dark"][data-liturgical-theme="kiahk"] {
+  --bg-mesh: radial-gradient(circle at 20% 8%, rgba(36, 74, 148, 0.34), transparent 45%),
+             radial-gradient(circle at 82% 16%, rgba(212, 152, 48, 0.18), transparent 42%),
+             linear-gradient(180deg, #081229 0%, #060D1E 100%);
+  --card-surface: rgba(15, 26, 52, 0.92);
+  --card-border: rgba(245, 206, 108, 0.22);
+  --nav-active-bg: rgba(245, 206, 108, 0.15);
+  --nav-active-ink: #F5CE6C;
 }
 
 /* 3) عيد الغطاس (18 – 20 يناير) */
 html[data-liturgical-theme="epiphany"] {
   --cs-accent: #0B3558;
   --cs-accent-2: #136A8A;
-  --cs-accent-3: #08233B;
-  --cs-gold: #E6F2FA;
+  --cs-gold: #E6F6FF;
   --cs-gold-2: #F0D58C;
-  --cs-glow: rgba(145, 219, 255, 0.32);
+  --cs-glow: rgba(132, 214, 250, 0.30);
   --cs-hero-grad: linear-gradient(135deg, #08233B 0%, #0B3558 46%, #136A8A 100%);
-  --cs-topbar-border: #F0D58C;
-  --cs-badge-bg: rgba(8, 35, 59, 0.68);
+  --cs-topbar-border: #7CC7E3;
+  --cs-badge-bg: rgba(8, 35, 59, 0.74);
   --cs-badge-ink: #E6F6FF;
-  --cs-shadow: 0 10px 28px rgba(11, 53, 88, 0.28);
+  --cs-shadow: 0 10px 28px rgba(11, 53, 88, 0.24);
+  --bg-mesh: radial-gradient(circle at 12% 10%, rgba(22, 126, 168, 0.12), transparent 42%),
+             radial-gradient(circle at 86% 18%, rgba(168, 224, 248, 0.20), transparent 44%),
+             linear-gradient(180deg, #EEF7FC 0%, #E4F0F7 100%);
+  --card-surface: rgba(252, 254, 255, 0.94);
+  --card-border: rgba(19, 106, 138, 0.20);
+  --btn-grad: linear-gradient(135deg, #0B3558 0%, #1780A4 100%);
+  --btn-ink: #F2FAFF;
+  --nav-active-bg: rgba(19, 106, 138, 0.14);
+  --nav-active-ink: #0B3558;
+  --accent-glow: rgba(124, 199, 227, 0.26);
+}
+html[data-theme="dark"][data-liturgical-theme="epiphany"] {
+  --bg-mesh: radial-gradient(circle at 15% 10%, rgba(24, 126, 164, 0.28), transparent 46%),
+             linear-gradient(180deg, #071A2B 0%, #05111D 100%);
+  --card-surface: rgba(12, 34, 54, 0.92);
+  --card-border: rgba(168, 224, 248, 0.22);
+  --nav-active-bg: rgba(168, 224, 248, 0.15);
+  --nav-active-ink: #D8F3FF;
 }
 
-/* 4) الصوم الكبير وصوم نينوى وبرامون الغطاس */
+/* 4) الصوم الكبير ونينوى والبرامون */
 html[data-liturgical-theme="lent"] {
   --cs-accent: #2C0E45;
   --cs-accent-2: #4E1D73;
-  --cs-accent-3: #1E0830;
   --cs-gold: #DFBE6F;
   --cs-gold-2: #B9933B;
   --cs-glow: rgba(196, 148, 255, 0.24);
   --cs-hero-grad: linear-gradient(135deg, #1E0830 0%, #2C0E45 48%, #4E1D73 100%);
-  --cs-topbar-border: #DFBE6F;
-  --cs-badge-bg: rgba(30, 8, 48, 0.72);
+  --cs-topbar-border: #C5A059;
+  --cs-badge-bg: rgba(30, 8, 48, 0.78);
   --cs-badge-ink: #F2DFAC;
-  --cs-shadow: 0 10px 28px rgba(44, 14, 69, 0.30);
+  --cs-shadow: 0 10px 28px rgba(44, 14, 69, 0.26);
+  --bg-mesh: radial-gradient(circle at 15% 10%, rgba(92, 36, 134, 0.10), transparent 42%),
+             linear-gradient(180deg, #F5F0F8 0%, #ECE5F2 100%);
+  --card-surface: rgba(254, 252, 255, 0.95);
+  --card-border: rgba(78, 29, 115, 0.18);
+  --btn-grad: linear-gradient(135deg, #2C0E45 0%, #60268C 100%);
+  --btn-ink: #F5E6BE;
+  --nav-active-bg: rgba(78, 29, 115, 0.13);
+  --nav-active-ink: #2C0E45;
+  --accent-glow: rgba(154, 96, 208, 0.20);
+}
+html[data-theme="dark"][data-liturgical-theme="lent"] {
+  --bg-mesh: radial-gradient(circle at 18% 10%, rgba(108, 46, 158, 0.28), transparent 46%),
+             linear-gradient(180deg, #150922 0%, #0E0618 100%);
+  --card-surface: rgba(28, 15, 44, 0.92);
+  --card-border: rgba(223, 190, 111, 0.22);
+  --nav-active-bg: rgba(223, 190, 111, 0.14);
+  --nav-active-ink: #DFBE6F;
 }
 
 /* 5) أحد الشعانين */
 html[data-liturgical-theme="palm-sunday"] {
   --cs-accent: #0E3E29;
   --cs-accent-2: #22613F;
-  --cs-accent-3: #09291B;
   --cs-gold: #F2D272;
   --cs-gold-2: #C9A136;
-  --cs-glow: rgba(242, 210, 114, 0.30);
+  --cs-glow: rgba(242, 210, 114, 0.28);
   --cs-hero-grad: linear-gradient(135deg, #09291B 0%, #0E3E29 48%, #22613F 100%);
-  --cs-topbar-border: #F2D272;
-  --cs-badge-bg: rgba(9, 41, 27, 0.72);
+  --cs-topbar-border: #D9B44C;
+  --cs-badge-bg: rgba(9, 41, 27, 0.78);
   --cs-badge-ink: #FFF0B8;
-  --cs-shadow: 0 10px 28px rgba(14, 62, 41, 0.28);
+  --cs-shadow: 0 10px 28px rgba(14, 62, 41, 0.24);
+  --bg-mesh: radial-gradient(circle at 12% 10%, rgba(34, 112, 68, 0.11), transparent 42%),
+             radial-gradient(circle at 86% 14%, rgba(232, 194, 82, 0.13), transparent 40%),
+             linear-gradient(180deg, #F1F8F3 0%, #E6F0E8 100%);
+  --card-surface: rgba(252, 255, 252, 0.95);
+  --card-border: rgba(34, 97, 63, 0.20);
+  --btn-grad: linear-gradient(135deg, #0E3E29 0%, #2C7A50 100%);
+  --btn-ink: #FFF5D4;
+  --nav-active-bg: rgba(34, 97, 63, 0.14);
+  --nav-active-ink: #0E3E29;
+  --accent-glow: rgba(232, 194, 82, 0.22);
+}
+html[data-theme="dark"][data-liturgical-theme="palm-sunday"] {
+  --bg-mesh: radial-gradient(circle at 18% 12%, rgba(34, 118, 72, 0.28), transparent 46%),
+             linear-gradient(180deg, #091C14 0%, #06130D 100%);
+  --card-surface: rgba(15, 38, 28, 0.92);
+  --card-border: rgba(242, 210, 114, 0.22);
+  --nav-active-bg: rgba(242, 210, 114, 0.15);
+  --nav-active-ink: #F2D272;
 }
 
-/* 6) أسبوع الآلام (البصخة) — سكون مهيب */
+/* 6) أسبوع الآلام (البصخة) — أجواء داكنة وقورة صامتة تلقائياً */
 html[data-liturgical-theme="pascha"] {
   --cs-accent: #12080C;
   --cs-accent-2: #2C0B15;
-  --cs-accent-3: #090406;
   --cs-gold: #C89B4B;
   --cs-gold-2: #8E6929;
-  --cs-glow: rgba(200, 155, 75, 0.16);
-  --cs-hero-grad: linear-gradient(135deg, #090406 0%, #12080C 52%, #2C0B15 100%);
-  --cs-topbar-border: #C89B4B;
-  --cs-badge-bg: rgba(18, 8, 12, 0.85);
+  --cs-glow: rgba(200, 155, 75, 0.14);
+  --cs-hero-grad: linear-gradient(135deg, #090406 0%, #160A0E 52%, #2C0B15 100%);
+  --cs-topbar-border: #8E6929;
+  --cs-badge-bg: rgba(18, 8, 12, 0.88);
   --cs-badge-ink: #E5C88F;
-  --cs-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --cs-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --bg-mesh: linear-gradient(180deg, #0E0A0C 0%, #160F12 100%);
+  --card-surface: #1A1216;
+  --card-border: rgba(200, 155, 75, 0.26);
+  --btn-grad: linear-gradient(135deg, #2C0B15 0%, #6E5020 100%);
+  --btn-ink: #EFE2C8;
+  --nav-active-bg: rgba(200, 155, 75, 0.18);
+  --nav-active-ink: #E5C88F;
+  --accent-glow: rgba(200, 155, 75, 0.12);
+  --mc-bg: #0E0A0C;
+  --mc-card: #1A1216;
+  --mc-card-alt: #21171C;
+  --mc-ink: #EAE0D2;
+  --mc-muted: #A69788;
+  --mc-line: rgba(200, 155, 75, 0.22);
 }
 
-/* 7) عيد القيامة والخماسين */
+/* 7) عيد القيامة والخماسين — نورانية شامبانيا وذهب مشرق */
 html[data-liturgical-theme="resurrection"] {
-  --cs-accent: #6D4808;
-  --cs-accent-2: #A87414;
-  --cs-accent-3: #5E1224;
+  --cs-accent: #7A5008;
+  --cs-accent-2: #B88318;
   --cs-gold: #FFF4D4;
-  --cs-gold-2: #F2CA52;
-  --cs-glow: rgba(255, 240, 180, 0.36);
-  --cs-hero-grad: linear-gradient(135deg, #5E1224 0%, #6D4808 48%, #A87414 100%);
-  --cs-topbar-border: #F2CA52;
-  --cs-badge-bg: rgba(94, 18, 36, 0.72);
+  --cs-gold-2: #F0C64C;
+  --cs-glow: rgba(255, 228, 140, 0.36);
+  --cs-hero-grad: linear-gradient(135deg, #5E1224 0%, #8A5A0A 48%, #C48F1B 100%);
+  --cs-topbar-border: #E5B842;
+  --cs-badge-bg: rgba(94, 18, 36, 0.78);
   --cs-badge-ink: #FFF4D4;
-  --cs-shadow: 0 10px 28px rgba(109, 72, 8, 0.30);
+  --cs-shadow: 0 10px 28px rgba(138, 90, 10, 0.24);
+  --bg-mesh: radial-gradient(circle at 20% 8%, rgba(248, 206, 92, 0.20), transparent 44%),
+             radial-gradient(circle at 84% 12%, rgba(255, 240, 190, 0.34), transparent 42%),
+             linear-gradient(180deg, #FDF8EA 0%, #F5EBD2 100%);
+  --card-surface: rgba(255, 253, 246, 0.96);
+  --card-border: rgba(196, 143, 27, 0.28);
+  --btn-grad: linear-gradient(135deg, #8A5A0A 0%, #D4A124 100%);
+  --btn-ink: #FFFDF7;
+  --nav-active-bg: rgba(212, 161, 36, 0.18);
+  --nav-active-ink: #6B4405;
+  --accent-glow: rgba(248, 206, 92, 0.32);
+}
+html[data-theme="dark"][data-liturgical-theme="resurrection"] {
+  --bg-mesh: radial-gradient(circle at 18% 10%, rgba(196, 143, 27, 0.28), transparent 46%),
+             linear-gradient(180deg, #1B1307 0%, #120D05 100%);
+  --card-surface: rgba(34, 24, 11, 0.92);
+  --card-border: rgba(240, 198, 76, 0.28);
+  --nav-active-bg: rgba(240, 198, 76, 0.18);
+  --nav-active-ink: #FFF0B8;
 }
 
 /* 8) صوم وعيد السيدة العذراء (7 – 22 أغسطس) */
 html[data-liturgical-theme="virgin-mary"] {
   --cs-accent: #133466;
   --cs-accent-2: #26589B;
-  --cs-accent-3: #0C2245;
   --cs-gold: #EBF3FF;
   --cs-gold-2: #E9CF84;
-  --cs-glow: rgba(182, 214, 255, 0.34);
+  --cs-glow: rgba(182, 214, 255, 0.32);
   --cs-hero-grad: linear-gradient(135deg, #0C2245 0%, #133466 48%, #26589B 100%);
-  --cs-topbar-border: #E9CF84;
-  --cs-badge-bg: rgba(12, 34, 69, 0.72);
+  --cs-topbar-border: #8FB8ED;
+  --cs-badge-bg: rgba(12, 34, 69, 0.78);
   --cs-badge-ink: #F4F9FF;
-  --cs-shadow: 0 10px 28px rgba(19, 52, 102, 0.28);
+  --cs-shadow: 0 10px 28px rgba(19, 52, 102, 0.24);
+  --bg-mesh: radial-gradient(circle at 16% 10%, rgba(56, 114, 192, 0.12), transparent 42%),
+             radial-gradient(circle at 86% 12%, rgba(212, 228, 252, 0.28), transparent 44%),
+             linear-gradient(180deg, #F2F6FC 0%, #E7EFFA 100%);
+  --card-surface: rgba(253, 254, 255, 0.95);
+  --card-border: rgba(38, 88, 155, 0.18);
+  --btn-grad: linear-gradient(135deg, #133466 0%, #306BB8 100%);
+  --btn-ink: #F6FAFF;
+  --nav-active-bg: rgba(38, 88, 155, 0.14);
+  --nav-active-ink: #133466;
+  --accent-glow: rgba(143, 184, 237, 0.26);
+}
+html[data-theme="dark"][data-liturgical-theme="virgin-mary"] {
+  --bg-mesh: radial-gradient(circle at 18% 10%, rgba(44, 104, 182, 0.30), transparent 46%),
+             linear-gradient(180deg, #0B1B36 0%, #071226 100%);
+  --card-surface: rgba(16, 33, 62, 0.92);
+  --card-border: rgba(182, 214, 255, 0.22);
+  --nav-active-bg: rgba(182, 214, 255, 0.15);
+  --nav-active-ink: #DCEBFF;
 }
 
-/* 9) عيد النيروز وعيد الصليب */
+/* 9) عيد النيروز والصليب */
 html[data-liturgical-theme="nayrouz"] {
   --cs-accent: #610918;
   --cs-accent-2: #911428;
-  --cs-accent-3: #3D050E;
   --cs-gold: #F4CE6A;
   --cs-gold-2: #C9972E;
-  --cs-glow: rgba(255, 130, 130, 0.26);
+  --cs-glow: rgba(255, 118, 118, 0.24);
   --cs-hero-grad: linear-gradient(135deg, #3D050E 0%, #610918 46%, #911428 100%);
-  --cs-topbar-border: #F4CE6A;
-  --cs-badge-bg: rgba(61, 5, 14, 0.72);
+  --cs-topbar-border: #D9A844;
+  --cs-badge-bg: rgba(61, 5, 14, 0.78);
   --cs-badge-ink: #FFE9AA;
-  --cs-shadow: 0 10px 28px rgba(97, 9, 24, 0.30);
+  --cs-shadow: 0 10px 28px rgba(97, 9, 24, 0.26);
+  --bg-mesh: radial-gradient(circle at 14% 10%, rgba(162, 22, 44, 0.11), transparent 42%),
+             linear-gradient(180deg, #FCF3F2 0%, #F4E6E4 100%);
+  --card-surface: rgba(255, 252, 251, 0.95);
+  --card-border: rgba(145, 20, 40, 0.20);
+  --btn-grad: linear-gradient(135deg, #610918 0%, #A61C34 100%);
+  --btn-ink: #FFF4D6;
+  --nav-active-bg: rgba(145, 20, 40, 0.13);
+  --nav-active-ink: #610918;
+  --accent-glow: rgba(232, 180, 74, 0.22);
+}
+html[data-theme="dark"][data-liturgical-theme="nayrouz"] {
+  --bg-mesh: radial-gradient(circle at 18% 10%, rgba(154, 24, 48, 0.30), transparent 46%),
+             linear-gradient(180deg, #1F070C 0%, #140508 100%);
+  --card-surface: rgba(38, 13, 18, 0.92);
+  --card-border: rgba(244, 206, 106, 0.22);
+  --nav-active-bg: rgba(244, 206, 106, 0.15);
+  --nav-active-ink: #F4CE6A;
 }
 
 /* 10) الطقس السنوي المعتاد */
 html[data-liturgical-theme="annual"] {
   --cs-accent: #4A0F1F;
   --cs-accent-2: #6E1830;
-  --cs-accent-3: #2B0711;
   --cs-gold: #E5C158;
   --cs-gold-2: #C6972C;
-  --cs-glow: rgba(229, 193, 88, 0.26);
+  --cs-glow: rgba(229, 193, 88, 0.22);
   --cs-hero-grad: linear-gradient(135deg, #2B0711 0%, #4A0F1F 48%, #6E1830 100%);
-  --cs-topbar-border: #E5C158;
-  --cs-badge-bg: rgba(43, 7, 17, 0.68);
+  --cs-topbar-border: #D9B652;
+  --cs-badge-bg: rgba(43, 7, 17, 0.72);
   --cs-badge-ink: #FFE8A3;
-  --cs-shadow: 0 10px 28px rgba(74, 15, 31, 0.24);
+  --cs-shadow: 0 10px 26px rgba(74, 15, 31, 0.20);
+  --bg-mesh: linear-gradient(180deg, #FAF6EE 0%, #F3ECE0 100%);
+  --card-surface: #FFFFFF;
+  --card-border: rgba(138, 102, 42, 0.16);
+  --btn-grad: linear-gradient(135deg, #4A0F1F 0%, #7A1C37 100%);
+  --btn-ink: #FFF6DF;
+  --nav-active-bg: rgba(198, 151, 44, 0.14);
+  --nav-active-ink: #4A0F1F;
+  --accent-glow: rgba(229, 193, 88, 0.18);
+}
+html[data-theme="dark"][data-liturgical-theme="annual"] {
+  --bg-mesh: linear-gradient(180deg, #130D11 0%, #0E090C 100%);
+  --card-surface: #1E151B;
+  --card-border: rgba(229, 193, 88, 0.18);
+  --nav-active-bg: rgba(229, 193, 88, 0.14);
+  --nav-active-ink: #E5C158;
 }
 
-/* ---------- تطبيق متناغم على الهيدر والهيرو والبطاقات والشريط السفلي ---------- */
+/* ---------- تطبيق كامل البيئة البصرية على الصفحة ---------- */
+html[data-liturgical-theme] body:not(.rfq-reading-mode):not(.rfq-church-mode) {
+  background: var(--bg-mesh) !important;
+  background-attachment: fixed !important;
+}
+html[data-liturgical-theme] body:not(.rfq-reading-mode):not(.rfq-church-mode) .card,
+html[data-liturgical-theme] body:not(.rfq-reading-mode):not(.rfq-church-mode) .rfq-core-card,
+html[data-liturgical-theme] body:not(.rfq-reading-mode):not(.rfq-church-mode) .rfq-carousel-card,
+html[data-liturgical-theme] body:not(.rfq-reading-mode):not(.rfq-church-mode) .rfq-hub-item,
+html[data-liturgical-theme] body:not(.rfq-reading-mode):not(.rfq-church-mode) .mc-sub-card {
+  background: var(--card-surface) !important;
+  border-color: var(--card-border) !important;
+}
+html[data-liturgical-theme="pascha"] body:not(.rfq-reading-mode) {
+  color: #EAE0D2 !important;
+}
+html[data-liturgical-theme="pascha"] body:not(.rfq-reading-mode) #topbar,
+html[data-liturgical-theme="pascha"] body:not(.rfq-reading-mode) #mc-bottom-nav {
+  background: rgba(16, 10, 13, 0.96) !important;
+  color: #EAE0D2 !important;
+}
+html[data-liturgical-theme="pascha"] body:not(.rfq-reading-mode) #page-title {
+  color: #E5C88F !important;
+}
 html[data-liturgical-theme] #topbar {
   border-bottom: 2px solid var(--cs-topbar-border, var(--cs-gold)) !important;
 }
@@ -174,9 +364,7 @@ html[data-liturgical-theme] .mc-hero {
   border-color: var(--cs-gold-2, var(--cs-gold)) !important;
   box-shadow: var(--cs-shadow) !important;
 }
-html[data-liturgical-theme] .mc-hero::after {
-  opacity: 0.03 !important;
-}
+html[data-liturgical-theme] .mc-hero::after { opacity: 0.03 !important; }
 html[data-liturgical-theme] #cs-countdown-card,
 html[data-liturgical-theme] #bs-streak-card:not(.bs-compact) {
   background: var(--cs-hero-grad) !important;
@@ -188,16 +376,23 @@ html[data-liturgical-theme] #cs-countdown-card .cs-cd-counter {
   color: #1f0a0f !important;
 }
 html[data-liturgical-theme] #mc-bottom-nav {
-  border-top-color: var(--cs-gold-2, var(--cs-gold)) !important;
+  border-top-color: var(--card-border, var(--cs-gold-2)) !important;
 }
 html[data-liturgical-theme] #mc-bottom-nav a.mc-on {
-  color: var(--cs-accent) !important;
-  background: var(--cs-glow) !important;
+  color: var(--nav-active-ink, var(--cs-accent)) !important;
+  background: var(--nav-active-bg, var(--cs-glow)) !important;
   box-shadow: inset 0 -2.5px 0 var(--cs-gold-2, var(--cs-gold));
 }
 html[data-theme="dark"][data-liturgical-theme] #mc-bottom-nav a.mc-on {
-  color: var(--cs-gold) !important;
-  background: rgba(255, 255, 255, 0.10) !important;
+  color: var(--nav-active-ink, var(--cs-gold)) !important;
+}
+
+/* ---------- ملاذ القراءة الصافية (الكتاب / الأجبية / القداس / الخولاجي) ---------- */
+body.rfq-reading-mode {
+  background: var(--mc-bg) !important;
+}
+body.rfq-reading-mode #rfq-season-fx {
+  display: none !important;
 }
 
 /* ---------- مسرح SVG الفني داخل كارت الهيرو ---------- */
@@ -209,133 +404,80 @@ html[data-theme="dark"][data-liturgical-theme] #mc-bottom-nav a.mc-on {
   overflow: hidden;
   border-radius: inherit;
 }
-#rfq-hero-stage svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.mc-hero > :not(#rfq-hero-stage) {
-  position: relative;
-  z-index: 1;
-}
+#rfq-hero-stage svg { width: 100%; height: 100%; display: block; }
+.mc-hero > :not(#rfq-hero-stage) { position: relative; z-index: 1; }
 .mc-hero .rfq-hero-cal-link {
-  background: rgba(16, 6, 12, 0.58) !important;
+  background: rgba(16, 6, 12, 0.56) !important;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  border-color: rgba(255, 229, 153, 0.68) !important;
+  border-color: rgba(255, 229, 153, 0.65) !important;
+  color: #fff6dc !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
-/* حركات SVG فائقة النعومة GPU-only */
-@keyframes rfqStarSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-@keyframes rfqTwinkle {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 1; }
-}
-@keyframes rfqFlameSway {
-  0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.85; }
-  50% { transform: translateY(-2px) scaleY(1.1); opacity: 1; }
-}
-@keyframes rfqRipple {
-  0%, 100% { transform: scale(1); opacity: 0.28; }
-  50% { transform: scale(1.04); opacity: 0.52; }
-}
-.rfq-svg-spin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rfqStarSpin 42s linear infinite;
-}
-.rfq-svg-twinkle {
-  animation: rfqTwinkle 3.2s ease-in-out infinite;
-}
-.rfq-svg-twinkle-b {
-  animation: rfqTwinkle 2.4s ease-in-out 0.9s infinite;
-}
-.rfq-svg-flame {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-  animation: rfqFlameSway 2.8s ease-in-out infinite;
-}
-.rfq-svg-ripple {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rfqRipple 5.5s ease-in-out infinite;
-}
+@keyframes rfqStarSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes rfqTwinkle { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes rfqFlameSway { 0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.85; } 50% { transform: translateY(-2px) scaleY(1.1); opacity: 1; } }
+@keyframes rfqRipple { 0%, 100% { transform: scale(1); opacity: 0.28; } 50% { transform: scale(1.04); opacity: 0.52; } }
+.rfq-svg-spin { transform-box: fill-box; transform-origin: center; animation: rfqStarSpin 42s linear infinite; }
+.rfq-svg-twinkle { animation: rfqTwinkle 3.2s ease-in-out infinite; }
+.rfq-svg-twinkle-b { animation: rfqTwinkle 2.4s ease-in-out 0.9s infinite; }
+.rfq-svg-flame { transform-box: fill-box; transform-origin: bottom center; animation: rfqFlameSway 2.8s ease-in-out infinite; }
+.rfq-svg-ripple { transform-box: fill-box; transform-origin: center; animation: rfqRipple 5.5s ease-in-out infinite; }
 
-/* ---------- شريط وشارة الموسم داخل الهيرو ---------- */
+/* ---------- شريط وشارة الموسم ---------- */
 #rfq-season-ribbon {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid rgba(255, 240, 195, 0.24);
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 240, 195, 0.22);
 }
 .rfq-season-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 4px 11px;
   border-radius: 999px;
   background: var(--cs-badge-bg, rgba(0, 0, 0, 0.35));
   border: 1px solid var(--cs-gold-2, var(--cs-gold));
   color: var(--cs-badge-ink, #fff2c4);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.1px;
-  box-shadow: 0 0 14px var(--cs-glow);
+  box-shadow: 0 0 12px var(--cs-glow);
 }
 .rfq-season-cta {
   position: relative;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
+  gap: 5px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: linear-gradient(135deg, #f8d878, #d9a834);
   color: #240710;
   border: 1px solid #fff0b8;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 900;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
-}
-.rfq-season-cta:hover {
-  filter: brightness(1.06);
 }
 
-/* ---------- ومضة انعكاس ذهبي ناعمة (Subtle Gold Sheen) ---------- */
-.rfq-ai-card-cta,
-.mc-book-feat,
-.rfq-season-cta {
-  position: relative;
-  overflow: hidden;
-}
-.rfq-ai-card-cta::after,
-.mc-book-feat::after,
-.rfq-season-cta::after {
+/* ---------- ومضة انعكاس ذهبي ناعمة ---------- */
+.rfq-season-cta::after,
+.rfq-carousel-card.rfq-hl-card::after {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -40%;
-  width: 34%;
+  top: 0; bottom: 0; left: -40%; width: 34%;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 0%, rgba(255, 244, 198, 0.22) 50%, transparent 100%);
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 244, 198, 0.24) 50%, transparent 100%);
   transform: translateX(-180%) skewX(-18deg);
-  animation: rfqGoldSheen 6.5s ease-in-out infinite;
+  animation: rfqGoldSheen 6.8s ease-in-out infinite;
 }
-@keyframes rfqGoldSheen {
-  0%, 72% { transform: translateX(-180%) skewX(-18deg); }
-  100% { transform: translateX(490%) skewX(-18deg); }
-}
+@keyframes rfqGoldSheen { 0%, 72% { transform: translateX(-180%) skewX(-18deg); } 100% { transform: translateX(490%) skewX(-18deg); } }
 
 /* ---------- طبقة المؤثرات الموسمية GPU-only (z-index: 35) ---------- */
 #rfq-season-fx {
@@ -357,256 +499,49 @@ body.rfq-church-mode .rfq-svg-twinkle,
 body.rfq-church-mode .rfq-svg-twinkle-b,
 body.rfq-church-mode .rfq-svg-flame,
 body.rfq-church-mode .rfq-svg-ripple,
-body.rfq-church-mode .rfq-ai-card-cta::after,
-body.rfq-church-mode .mc-book-feat::after,
-body.rfq-church-mode .rfq-season-cta::after {
-  animation: none !important;
-}
+body.rfq-church-mode .rfq-season-cta::after { animation: none !important; }
 
-.rfq-fx-p {
-  position: absolute;
-  top: -16px;
-  border-radius: 50%;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
+.rfq-fx-p { position: absolute; top: -16px; border-radius: 50%; pointer-events: none; will-change: transform, opacity; }
+@keyframes rfqFallSnow { 0% { transform: translate3d(0,-24px,0); opacity: 0; } 10% { opacity: var(--fx-op,.72); } 88% { opacity: var(--fx-op,.72); } 100% { transform: translate3d(var(--fx-drift,28px),106vh,0); opacity: 0; } }
+@keyframes rfqRiseSpark { 0% { transform: translate3d(0,104vh,0) scale(.7); opacity: 0; } 18% { opacity: var(--fx-op,.75); } 85% { opacity: var(--fx-op,.55); } 100% { transform: translate3d(var(--fx-drift,-18px),-20px,0) scale(1.1); opacity: 0; } }
+@keyframes rfqFloatIncense { 0% { transform: translate3d(0,102vh,0) scale(1); opacity: 0; } 25% { opacity: var(--fx-op,.13); } 75% { opacity: var(--fx-op,.10); } 100% { transform: translate3d(var(--fx-drift,32px),-18vh,0) scale(1.45); opacity: 0; } }
+@keyframes rfqTwinkleDot { 0%, 100% { opacity: .18; transform: scale(.8); } 50% { opacity: var(--fx-op,.85); transform: scale(1.22); } }
 
-@keyframes rfqFallSnow {
-  0% { transform: translate3d(0, -24px, 0); opacity: 0; }
-  10% { opacity: var(--fx-op, 0.72); }
-  88% { opacity: var(--fx-op, 0.72); }
-  100% { transform: translate3d(var(--fx-drift, 28px), 106vh, 0); opacity: 0; }
-}
-@keyframes rfqRiseSpark {
-  0% { transform: translate3d(0, 104vh, 0) scale(0.7); opacity: 0; }
-  18% { opacity: var(--fx-op, 0.75); }
-  85% { opacity: var(--fx-op, 0.55); }
-  100% { transform: translate3d(var(--fx-drift, -18px), -20px, 0) scale(1.1); opacity: 0; }
-}
-@keyframes rfqFloatIncense {
-  0% { transform: translate3d(0, 102vh, 0) scale(1); opacity: 0; }
-  25% { opacity: var(--fx-op, 0.13); }
-  75% { opacity: var(--fx-op, 0.10); }
-  100% { transform: translate3d(var(--fx-drift, 32px), -18vh, 0) scale(1.45); opacity: 0; }
-}
-@keyframes rfqTwinkleDot {
-  0%, 100% { opacity: 0.18; transform: scale(0.8); }
-  50% { opacity: var(--fx-op, 0.85); transform: scale(1.22); }
-}
+.rfq-fx-snow { background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.15) 70%, transparent 100%); animation: rfqFallSnow var(--fx-dur,12s) linear var(--fx-delay,0s) infinite; }
+.rfq-fx-gold { background: radial-gradient(circle, rgba(255,232,148,.95) 0%, rgba(245,198,76,.25) 68%, transparent 100%); animation: rfqFallSnow var(--fx-dur,14s) linear var(--fx-delay,0s) infinite; }
+.rfq-fx-drop { background: radial-gradient(circle, rgba(220,244,255,.95) 0%, rgba(128,212,255,.2) 70%, transparent 100%); animation: rfqFallSnow var(--fx-dur,10s) linear var(--fx-delay,0s) infinite; }
+.rfq-fx-spark { background: radial-gradient(circle, rgba(255,242,178,.95) 0%, rgba(235,184,58,.25) 70%, transparent 100%); animation: rfqRiseSpark var(--fx-dur,11s) linear var(--fx-delay,0s) infinite; }
+.rfq-fx-ruby { background: radial-gradient(circle, rgba(255,200,120,.9) 0%, rgba(210,56,76,.28) 70%, transparent 100%); animation: rfqRiseSpark var(--fx-dur,12s) linear var(--fx-delay,0s) infinite; }
+.rfq-fx-incense { background: radial-gradient(circle, rgba(225,205,250,.28) 0%, rgba(185,148,230,.08) 55%, transparent 100%); animation: rfqFloatIncense var(--fx-dur,20s) ease-in-out var(--fx-delay,0s) infinite; }
+.rfq-fx-star { background: radial-gradient(circle, rgba(255,246,205,.95) 0%, rgba(245,210,110,.15) 68%, transparent 100%); animation: rfqTwinkleDot var(--fx-dur,4.2s) ease-in-out var(--fx-delay,0s) infinite; }
+.rfq-fx-blue-star { background: radial-gradient(circle, rgba(235,246,255,.95) 0%, rgba(145,198,255,.22) 68%, transparent 100%); animation: rfqTwinkleDot var(--fx-dur,4.6s) ease-in-out var(--fx-delay,0s) infinite; }
 
-.rfq-fx-snow {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.15) 70%, transparent 100%);
-  animation: rfqFallSnow var(--fx-dur, 12s) linear var(--fx-delay, 0s) infinite;
-}
-.rfq-fx-gold {
-  background: radial-gradient(circle, rgba(255, 232, 148, 0.95) 0%, rgba(245, 198, 76, 0.25) 68%, transparent 100%);
-  animation: rfqFallSnow var(--fx-dur, 14s) linear var(--fx-delay, 0s) infinite;
-}
-.rfq-fx-drop {
-  background: radial-gradient(circle, rgba(220, 244, 255, 0.95) 0%, rgba(128, 212, 255, 0.2) 70%, transparent 100%);
-  animation: rfqFallSnow var(--fx-dur, 10s) linear var(--fx-delay, 0s) infinite;
-}
-.rfq-fx-spark {
-  background: radial-gradient(circle, rgba(255, 242, 178, 0.95) 0%, rgba(235, 184, 58, 0.25) 70%, transparent 100%);
-  animation: rfqRiseSpark var(--fx-dur, 11s) linear var(--fx-delay, 0s) infinite;
-}
-.rfq-fx-ruby {
-  background: radial-gradient(circle, rgba(255, 200, 120, 0.9) 0%, rgba(210, 56, 76, 0.28) 70%, transparent 100%);
-  animation: rfqRiseSpark var(--fx-dur, 12s) linear var(--fx-delay, 0s) infinite;
-}
-.rfq-fx-incense {
-  background: radial-gradient(circle, rgba(225, 205, 250, 0.28) 0%, rgba(185, 148, 230, 0.08) 55%, transparent 100%);
-  animation: rfqFloatIncense var(--fx-dur, 20s) ease-in-out var(--fx-delay, 0s) infinite;
-}
-.rfq-fx-star {
-  background: radial-gradient(circle, rgba(255, 246, 205, 0.95) 0%, rgba(245, 210, 110, 0.15) 68%, transparent 100%);
-  animation: rfqTwinkleDot var(--fx-dur, 4.2s) ease-in-out var(--fx-delay, 0s) infinite;
-}
-.rfq-fx-blue-star {
-  background: radial-gradient(circle, rgba(235, 246, 255, 0.95) 0%, rgba(145, 198, 255, 0.22) 68%, transparent 100%);
-  animation: rfqTwinkleDot var(--fx-dur, 4.6s) ease-in-out var(--fx-delay, 0s) infinite;
-}
-
-/* ---------- احترام prefers-reduced-motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   #rfq-season-fx { display: none !important; }
-  .rfq-svg-spin,
-  .rfq-svg-twinkle,
-  .rfq-svg-twinkle-b,
-  .rfq-svg-flame,
-  .rfq-svg-ripple,
-  .rfq-ai-card-cta::after,
-  .mc-book-feat::after,
-  .rfq-season-cta::after {
-    animation: none !important;
-  }
+  .rfq-svg-spin, .rfq-svg-twinkle, .rfq-svg-twinkle-b, .rfq-svg-flame, .rfq-svg-ripple, .rfq-season-cta::after, .rfq-carousel-card.rfq-hl-card::after { animation: none !important; }
 }
 
-/* ---------- معرض معاينة ثيمات الأعياد (١٠ مواسم) ---------- */
-.rfq-st-gallery {
-  direction: rtl;
-  font-family: inherit;
-}
-.rfq-st-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.rfq-st-auto-btn {
-  appearance: none;
-  border: 1.5px solid #d4af37;
-  background: var(--bg, #f6f1e7);
-  color: var(--ink, #24141a);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.rfq-st-auto-btn.on {
-  background: linear-gradient(135deg, var(--cs-accent), var(--cs-accent-2));
-  color: #ffeeb3;
-  border-color: var(--cs-gold-2, #e5c158);
-}
-.rfq-st-fx-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.rfq-st-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-@media (min-width: 640px) {
-  .rfq-st-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
-.rfq-st-card {
-  appearance: none;
-  border: 2px solid var(--mc-line, rgba(140, 100, 40, 0.22));
-  background: var(--mc-card, #fff);
-  color: var(--mc-ink, #24141a);
-  border-radius: 15px;
-  overflow: hidden;
-  padding: 0;
-  text-align: right;
-  font-family: inherit;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
-  transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-}
-.rfq-st-card:active { transform: scale(0.97); }
-.rfq-st-card.on {
-  border-color: #d4af37;
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.32), 0 8px 18px rgba(0, 0, 0, 0.14);
-}
-.rfq-st-swatch {
-  height: 52px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 10px;
-  font-size: 21px;
-  border-bottom: 2px solid rgba(255, 232, 160, 0.55);
-}
-.rfq-st-meta {
-  padding: 8px 10px 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.rfq-st-meta b {
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.3;
-}
-.rfq-st-meta small {
-  font-size: 11px;
-  color: var(--mc-muted, #6e5a60);
-  line-height: 1.3;
-}
-.rfq-st-active-dot {
-  background: rgba(255, 255, 255, 0.22);
-  border: 1px solid rgba(255, 240, 190, 0.7);
-  color: #fff8e0;
-  border-radius: 999px;
-  padding: 1px 7px;
-  font-size: 10px;
-  font-weight: 900;
-}
+/* ---------- معرض معاينة ثيمات الأعياد ---------- */
+.rfq-st-gallery { direction: rtl; font-family: inherit; }
+.rfq-st-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.rfq-st-auto-btn { appearance: none; border: 1.5px solid #d4af37; background: var(--bg,#f6f1e7); color: var(--ink,#24141a); border-radius: 999px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.rfq-st-auto-btn.on { background: var(--cs-hero-grad); color: #ffeeb3; border-color: var(--cs-gold-2,#e5c158); }
+.rfq-st-fx-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; cursor: pointer; }
+.rfq-st-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+@media (min-width: 640px) { .rfq-st-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+.rfq-st-card { appearance: none; border: 2px solid var(--card-border, rgba(140,100,40,.22)); background: var(--card-surface,#fff); color: var(--mc-ink,#24141a); border-radius: 15px; overflow: hidden; padding: 0; text-align: right; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; box-shadow: 0 3px 10px rgba(0,0,0,.06); transition: transform .14s ease, border-color .18s ease, box-shadow .18s ease; }
+.rfq-st-card:active { transform: scale(.97); }
+.rfq-st-card.on { border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55,.32), 0 8px 18px rgba(0,0,0,.14); }
+.rfq-st-swatch { height: 50px; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 20px; border-bottom: 2px solid rgba(255,232,160,.55); }
+.rfq-st-meta { padding: 8px 10px 9px; display: flex; flex-direction: column; gap: 2px; }
+.rfq-st-meta b { font-size: 13px; font-weight: 800; line-height: 1.3; }
+.rfq-st-meta small { font-size: 11px; color: var(--mc-muted,#6e5a60); line-height: 1.3; }
+.rfq-st-active-dot { background: rgba(255,255,255,.22); border: 1px solid rgba(255,240,190,.7); color: #fff8e0; border-radius: 999px; padding: 1px 7px; font-size: 10px; font-weight: 900; }
 
-/* مودال معرض الأعياد من زر «🎨 ألوان الموسم» */
-#rfq-season-modal-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 10980;
-  background: rgba(10, 4, 8, 0.76);
-  backdrop-filter: blur(5px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  direction: rtl;
-  font-family: inherit;
-}
-#rfq-season-modal {
-  width: min(96vw, 700px);
-  max-height: 90vh;
-  background: var(--mc-card, #fffdf8);
-  color: var(--mc-ink, #24141a);
-  border: 2px solid var(--cs-gold-2, #d4af37);
-  border-radius: 20px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
-}
-html[data-theme="dark"] #rfq-season-modal {
-  background: #181116;
-  color: #f4ece3;
-}
-.rfq-sm-hdr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 13px 16px;
-  background: var(--cs-hero-grad, linear-gradient(135deg, #4a0f1f, #6e1830));
-  color: #fff8e7;
-  border-bottom: 1.5px solid var(--cs-gold-2, #e5c158);
-}
-.rfq-sm-hdr h2 {
-  margin: 0;
-  font-size: 16.5px;
-  font-weight: 900;
-  color: #ffe8a3;
-}
-.rfq-sm-close {
-  border: 1px solid rgba(255, 229, 153, 0.6);
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff8e7;
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.rfq-sm-body {
-  padding: 14px 16px 18px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
+#rfq-season-modal-bg { position: fixed; inset: 0; z-index: 10980; background: rgba(10,4,8,.76); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 12px; direction: rtl; font-family: inherit; }
+#rfq-season-modal { width: min(96vw, 700px); max-height: 90vh; background: var(--card-surface,#fffdf8); color: var(--mc-ink,#24141a); border: 2px solid var(--cs-gold-2,#d4af37); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 22px 54px rgba(0,0,0,.5); }
+html[data-theme="dark"] #rfq-season-modal { background: #181116; color: #f4ece3; }
+.rfq-sm-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px; background: var(--cs-hero-grad); color: #fff8e7; border-bottom: 1.5px solid var(--cs-gold-2,#e5c158); }
+.rfq-sm-hdr h2 { margin: 0; font-size: 16px; font-weight: 900; color: #ffe8a3; }
+.rfq-sm-close { border: 1px solid rgba(255,229,153,.6); background: rgba(255,255,255,.16); color: #fff8e7; border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.rfq-sm-body { padding: 14px 16px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; }

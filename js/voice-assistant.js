@@ -8,7 +8,62 @@
 
   var VOICE_TTS_KEY = 'rafiqi_voice_tts_on_v1';
   var VOICE_RECENT_KEY = 'rafiqi_voice_recent_cmds_v1';
+  var VOICE_ENGINE_KEY = 'rafiqi_voice_engine_pref_v1';
+  var VOICE_CMD_URL = 'https://khawaled-ai.afraymnashaat842.workers.dev/voice-cmd';
   var HIDDEN_FAB_ROUTES = { assistant: 1, 'ai-card': 1, beads: 1, notes: 1, card: 1 };
+
+  function isIosOrSafariOrPwa() {
+    var ua = navigator.userAgent || '';
+    var isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+    var isStandalone = Boolean((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
+    return isIos || isSafari || isStandalone;
+  }
+
+  function hasMediaRecorder() {
+    return Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+  }
+
+  function pickVoiceMime() {
+    if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+    var iosPrefs = ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+    var stdPrefs = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    var list = isIosOrSafariOrPwa() ? iosPrefs : stdPrefs;
+    for (var i = 0; i < list.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+    }
+    return '';
+  }
+
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onloadend = function () {
+        var res = String(r.result || '');
+        var idx = res.indexOf(',');
+        resolve(idx !== -1 ? res.slice(idx + 1) : res);
+      };
+      r.onerror = function () { reject(new Error('read_failed')); };
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function getPreferredEngine() {
+    var srAvail = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+    var mrAvail = hasMediaRecorder();
+    try {
+      var saved = localStorage.getItem(VOICE_ENGINE_KEY);
+      if (saved === 'smart' && mrAvail) return 'smart';
+      if (saved === 'instant' && srAvail) return 'instant';
+    } catch (e) {}
+    if (isIosOrSafariOrPwa() && mrAvail) return 'smart';
+    if (!srAvail && mrAvail) return 'smart';
+    return srAvail ? 'instant' : 'smart';
+  }
+
+  function setPreferredEngine(mode) {
+    try { localStorage.setItem(VOICE_ENGINE_KEY, mode === 'smart' ? 'smart' : 'instant'); } catch (e) {}
+  }
 
   function loadRecentVoiceCmds() {
     try {
@@ -675,6 +730,12 @@
       '.rfq-vm-chip{padding:10px 8px;border-radius:13px;border:1.5px solid rgba(197,155,39,.5);background:rgba(197,155,39,.1);color:inherit;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:center;line-height:1.35}',
       '.rfq-vm-chip:hover{background:rgba(197,155,39,.22)}',
       '.rfq-vm-res{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(197,155,39,.13);border:1.5px solid #d4af37}',
+      '.rfq-vm-engine{display:inline-flex;gap:4px;background:rgba(197,155,39,.14);border:1px solid rgba(197,155,39,.45);border-radius:999px;padding:3px;margin:0 auto 12px}',
+      '.rfq-vm-eng-btn{appearance:none;border:0;background:transparent;color:inherit;border-radius:999px;padding:5px 12px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}',
+      '.rfq-vm-eng-btn.on{background:linear-gradient(135deg,#4a0f1f,#751934);color:#ffe8a3}',
+      '.rfq-vm-wave{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;margin:8px auto 4px}',
+      '.rfq-vm-wave i{display:block;width:6px;height:8px;border-radius:999px;background:linear-gradient(180deg,#f2d38a,#c9314b);transition:height .09s ease}',
+      '.rfq-vm-stop-btn{appearance:none;border:0;border-radius:999px;background:linear-gradient(135deg,#c0223b,#e03b54);color:#fff;font-family:inherit;font-size:14.5px;font-weight:900;padding:8px 20px;margin-top:6px;cursor:pointer;box-shadow:0 6px 16px rgba(192,34,59,.35)}',
       '.rfq-vm-ftr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid rgba(197,155,39,.3)}',
     ].join('\n');
     document.head.appendChild(st);
@@ -686,39 +747,89 @@
     if (old) old.remove();
 
     var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    var mrSupported = hasMediaRecorder();
+    var engineMode = getPreferredEngine();
     var rec = null;
+    var mediaStream = null;
+    var mediaRec = null;
+    var audioCtx = null;
+    var waveRaf = null;
+    var recCountdownTimer = null;
+    var recAutoStopTimer = null;
+    var recSecondsLeft = 6;
+    var recChunks = [];
+    var analyzingSmart = false;
     var listening = false;
     var spokenText = presetText ? String(presetText) : '';
     var finalCaptured = '';
     var safetyTimer = null;
     var stopFallbackTimer = null;
+    var watchdogTimer = null;
     var didRun = false;
     var feedbackHtml = '';
 
     function clearVoiceTimers() {
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       if (stopFallbackTimer) { clearTimeout(stopFallbackTimer); stopFallbackTimer = null; }
+      if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+      if (recCountdownTimer) { clearInterval(recCountdownTimer); recCountdownTimer = null; }
+      if (recAutoStopTimer) { clearTimeout(recAutoStopTimer); recAutoStopTimer = null; }
+    }
+
+    function stopWaveAndStream() {
+      if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = null; }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+      }
+      if (mediaStream) {
+        try { mediaStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        mediaStream = null;
+      }
     }
 
     function abortListening() {
       clearVoiceTimers();
       listening = false;
+      analyzingSmart = false;
       if (rec) {
         var r = rec;
         rec = null;
         try { r.onresult = null; r.onend = null; r.onerror = null; r.abort(); } catch (e) {}
       }
+      if (mediaRec) {
+        var mr = mediaRec;
+        mediaRec = null;
+        try { mr.onstop = null; mr.ondataavailable = null; if (mr.state !== 'inactive') mr.stop(); } catch (e) {}
+      }
+      stopWaveAndStream();
+    }
+
+    function finishSmartRecording() {
+      if (recCountdownTimer) { clearInterval(recCountdownTimer); recCountdownTimer = null; }
+      if (recAutoStopTimer) { clearTimeout(recAutoStopTimer); recAutoStopTimer = null; }
+      if (mediaRec && mediaRec.state !== 'inactive') {
+        try { mediaRec.stop(); } catch (e) {}
+      } else {
+        stopWaveAndStream();
+        listening = false;
+        render();
+      }
     }
 
     function finishListening() {
+      if (mediaRec) {
+        finishSmartRecording();
+        return;
+      }
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+      if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
       var activeRec = rec;
       if (!activeRec) {
         listening = false;
         render();
         return;
       }
-      // نستدعي stop() بدون مسح onend حتى يُنفّذ الكلام الذي التُقط بالفعل
       try { activeRec.stop(); } catch (e) {}
       if (stopFallbackTimer) clearTimeout(stopFallbackTimer);
       stopFallbackTimer = setTimeout(function () {
@@ -733,6 +844,154 @@
           render();
         }
       }, 650);
+    }
+
+    function startWaveMeter(stream) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        var src = audioCtx.createMediaStreamSource(stream);
+        var analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        src.connect(analyser);
+        var data = new Uint8Array(analyser.frequencyBinCount);
+        var bars = null;
+        function tick() {
+          if (!listening || !mediaRec) return;
+          if (!bars) bars = modal.querySelectorAll('.rfq-vm-wave i');
+          analyser.getByteFrequencyData(data);
+          for (var i = 0; i < bars.length; i++) {
+            var val = data[(i * 2) % data.length] || 0;
+            var h = Math.max(7, Math.min(28, Math.round(7 + (val / 255) * 21)));
+            bars[i].style.height = h + 'px';
+          }
+          waveRaf = requestAnimationFrame(tick);
+        }
+        waveRaf = requestAnimationFrame(tick);
+      } catch (e) {}
+    }
+
+    async function sendSmartAudioToWorker(blob, actualMime) {
+      analyzingSmart = true;
+      listening = false;
+      feedbackHtml = '';
+      render();
+      try {
+        var b64 = await blobToBase64(blob);
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var tmr = ctrl ? setTimeout(function () { ctrl.abort(); }, 22000) : null;
+        var res = await fetch(VOICE_CMD_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ audioBase64: b64, mimeType: actualMime }),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (tmr) clearTimeout(tmr);
+        var raw = await res.text();
+        var data = null;
+        try { data = JSON.parse(raw); } catch (e) {}
+        analyzingSmart = false;
+        if (!bg.isConnected) return;
+
+        if (!res.ok || !data || !data.ok) {
+          var errMsg = (data && data.error) ? String(data.error) : ('HTTP ' + res.status);
+          feedbackHtml = '<div class="rfq-vm-res">⚠️ تعذّر تحليل الصوت عبر الذكاء الاصطناعي (' + escH(errMsg) + '). يمكنك الكتابة بالأسفل أو تجربة المحرك الفوري.</div>';
+          render();
+          return;
+        }
+        if (data.audible === false || !String(data.transcript || '').trim()) {
+          feedbackHtml = '<div class="rfq-vm-res">🔇 لم أسمع كلاماً واضحاً — قرّب المايك واضغط للتجربة مرة أخرى.</div>';
+          render();
+          return;
+        }
+        var txt = String(data.transcript).trim();
+        spokenText = txt;
+        executeCommandText(txt);
+      } catch (e) {
+        analyzingSmart = false;
+        if (!bg.isConnected) return;
+        feedbackHtml = '<div class="rfq-vm-res">🌐 تعذّر إرسال التسجيل الصوتي للسيرفر — تأكد من الإنترنت أو استخدم الكتابة/الأزرار الجاهزة.</div>';
+        render();
+      }
+    }
+
+    async function startSmartRecording(switchNote) {
+      if (!mrSupported) {
+        feedbackHtml = '<div class="rfq-vm-res">⚠️ التسجيل الذكي غير مدعوم على هذا المتصفح — اكتب طلبك بالأسفل أو اختر من الأزرار الجاهزة.</div>';
+        render();
+        return;
+      }
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+      abortListening();
+      engineMode = 'smart';
+      spokenText = '';
+      finalCaptured = '';
+      didRun = false;
+      recChunks = [];
+      recSecondsLeft = 6;
+      feedbackHtml = switchNote ? ('<div class="rfq-vm-res" style="font-size:13px">' + escH(switchNote) + '</div>') : '';
+
+      try {
+        var stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        if (!bg.isConnected) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          return;
+        }
+        mediaStream = stream;
+        var mime = pickVoiceMime();
+        var mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        var actualMime = (mr.mimeType || mime || 'audio/webm').split(';')[0];
+        mediaRec = mr;
+
+        mr.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+        };
+        mr.onstop = function () {
+          clearVoiceTimers();
+          stopWaveAndStream();
+          mediaRec = null;
+          if (!bg.isConnected) return;
+          if (!recChunks.length) {
+            listening = false;
+            feedbackHtml = '<div class="rfq-vm-res">🔇 لم يتم التقاط صوت — اضغط للتجربة مرة أخرى.</div>';
+            render();
+            return;
+          }
+          var blob = new Blob(recChunks, { type: actualMime });
+          if (blob.size < 800) {
+            listening = false;
+            feedbackHtml = '<div class="rfq-vm-res">🔇 التسجيل قصير جداً — تكلّم بوضوح ثم اضغط «تم — نفّذ».</div>';
+            render();
+            return;
+          }
+          sendSmartAudioToWorker(blob, actualMime);
+        };
+
+        listening = true;
+        mr.start(200);
+        render();
+        startWaveMeter(stream);
+
+        recCountdownTimer = setInterval(function () {
+          recSecondsLeft--;
+          var st = modal.querySelector('#rfq-vm-status');
+          if (st && listening && mediaRec) {
+            st.textContent = '🔴 جاري التسجيل الذكي (' + Math.max(0, recSecondsLeft) + ' ث)... اضغط «تم — نفّذ»';
+          }
+          if (recSecondsLeft <= 0) finishSmartRecording();
+        }, 1000);
+        recAutoStopTimer = setTimeout(finishSmartRecording, 6200);
+      } catch (e) {
+        clearVoiceTimers();
+        stopWaveAndStream();
+        mediaRec = null;
+        listening = false;
+        feedbackHtml = '<div class="rfq-vm-res">⚠️ تعذّر الوصول للمايكروفون. اسمح بصلاحية المايك من المتصفح (أو افتح الرابط في Chrome / Safari).</div>';
+        render();
+      }
     }
 
     var bg = document.createElement('div');
@@ -807,11 +1066,10 @@
     }
 
     function startListening(langOverride, retriedNetwork) {
-      if (!SpeechRec) {
-        showToastMsg('⚠️ المايك المباشر غير مدعوم على هذا المتصفح — اكتب طلبك بالأسفل أو اختر من الأزرار السريعة');
+      if (engineMode === 'smart' || !SpeechRec || (isIosOrSafariOrPwa() && !langOverride && mrSupported)) {
+        startSmartRecording();
         return;
       }
-      // تحرير قناة الصوت أولاً وإيقاف أي جلسة سابقة بأمان
       try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
       abortListening();
       spokenText = '';
@@ -821,6 +1079,7 @@
 
       try {
         var curRec = new SpeechRec();
+        var started = false;
         rec = curRec;
         curRec.lang = langOverride || 'ar-EG';
         curRec.continuous = false;
@@ -828,12 +1087,25 @@
         listening = true;
         render();
 
+        // Watchdog 1.4s: لو لم يطلق onstart تلقائياً نتحول بسلاسة للتسجيل الذكي
+        watchdogTimer = setTimeout(function () {
+          watchdogTimer = null;
+          if (!started && listening && rec === curRec) {
+            if (mrSupported) {
+              startSmartRecording('🎯 تم التحويل تلقائياً إلى التسجيل الذكي (أكثر استقراراً على جهازك)');
+            }
+          }
+        }, 1400);
+
         safetyTimer = setTimeout(function () {
           safetyTimer = null;
-          if (listening && rec === curRec) {
-            finishListening();
-          }
+          if (listening && rec === curRec) finishListening();
         }, 10000);
+
+        curRec.onstart = function () {
+          started = true;
+          if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; }
+        };
 
         curRec.onresult = function (ev) {
           var combined = '';
@@ -849,11 +1121,14 @@
         };
         curRec.onerror = function (ev) {
           var errCode = (ev && ev.error) ? String(ev.error) : '';
-          if (errCode === 'aborted') return;
           clearVoiceTimers();
           listening = false;
           if (rec === curRec) rec = null;
 
+          if ((errCode === 'network' || errCode === 'service-not-allowed' || errCode === 'aborted') && mrSupported) {
+            startSmartRecording('🎯 تم التحويل تلقائياً إلى التسجيل الذكي (/voice-cmd) لاستقرار أفضل');
+            return;
+          }
           if (errCode === 'network' && !retriedNetwork) {
             startListening('ar', true);
             return;
@@ -862,8 +1137,6 @@
             feedbackHtml = '<div class="rfq-vm-res">⚠️ تعذّر الوصول للمايكروفون. اسمح بصلاحية المايك من إعدادات المتصفح، وإذا كنت تفتح التطبيق من داخل واتساب أو فيسبوك فافتح الرابط في Chrome أو Safari.</div>';
           } else if (errCode === 'no-speech') {
             feedbackHtml = '<div class="rfq-vm-res">🔇 لم أسمع صوتاً — قرّب المايك واضغط للتجربة مرة أخرى.</div>';
-          } else if (errCode === 'network') {
-            feedbackHtml = '<div class="rfq-vm-res">🌐 تعذّر التعرّف الصوتي عبر الشبكة — اكتب طلبك بالأسفل أو اختر من الأزرار الجاهزة.</div>';
           } else {
             feedbackHtml = '<div class="rfq-vm-res">تأكد من السماح بالمايكروفون وتكلّم بوضوح، أو اضغط أحد الأزرار الجاهزة بالأسفل.</div>';
           }
@@ -887,8 +1160,12 @@
         clearVoiceTimers();
         listening = false;
         rec = null;
-        feedbackHtml = '<div class="rfq-vm-res">⚠️ يرجى السماح بصلاحية المايكروفون في المتصفح (أو افتح التطبيق في Chrome/Safari).</div>';
-        render();
+        if (mrSupported) {
+          startSmartRecording('🎯 تم التحويل تلقائياً إلى التسجيل الذكي');
+        } else {
+          feedbackHtml = '<div class="rfq-vm-res">⚠️ يرجى السماح بصلاحية المايكروفون في المتصفح.</div>';
+          render();
+        }
       }
     }
 
@@ -903,18 +1180,30 @@
             }).join('')
           + '  </div>')
         : '';
+
+      var statusTxt = analyzingSmart
+        ? '✨ جاري فهم أمرك بالذكاء الاصطناعي...'
+        : listening
+          ? (mediaRec ? ('🔴 جاري التسجيل الذكي (' + recSecondsLeft + ' ث)... اضغط «تم — نفّذ»') : '🔴 أنا سامعك الآن... اتكلم بوضوح')
+          : (engineMode === 'smart' ? 'اضغط المايك وسجّل أمرك بدقة (AI)' : (SpeechRec ? 'اضغط على المايك وقول عايز إيه' : 'اكتب طلبك أو اضغط زر جاهز بالأسفل'));
+
       modal.innerHTML = ''
         + '<div class="rfq-vm-hdr">'
         + '  <div>'
-        + '    <h2>🎙 المساعد الصوتي — قول لي عايز إيه!</h2>'
-        + '    <p>افتح أي صلاة، مزمور، إصحاح، لحن، أو كبّر الخط بصوتك فوراً</p>'
+        + '    <h2>🎙 المساعد الصوتي الهجين</h2>'
+        + '    <p>افتح أي صلاة، مزمور، كارت عيد، أو وضع الكنيسة بصوتك فوراً</p>'
         + '  </div>'
         + '  <button type="button" class="rfq-vm-close" id="rfq-vm-x">✕ إغلاق</button>'
         + '</div>'
         + '<div class="rfq-vm-body">'
         + '  <div class="rfq-vm-mic-wrap">'
-        + '    <button type="button" class="rfq-vm-mic ' + (listening ? 'listening' : '') + '" id="rfq-vm-mic" aria-label="تحدث الآن">' + (listening ? '⏹' : '🎙') + '</button>'
-        + '    <div class="rfq-vm-status" id="rfq-vm-status">' + (listening ? '🔴 أنا سامعك الآن... اتكلم بوضوح' : (SpeechRec ? 'اضغط على المايك وقول عايز إيه' : 'اكتب طلبك أو اضغط زر جاهز بالأسفل')) + '</div>'
+        + '    <div class="rfq-vm-engine" role="tablist" aria-label="محرك الصوت">'
+        + '      <button type="button" class="rfq-vm-eng-btn' + (engineMode === 'instant' ? ' on' : '') + '" data-eng="instant" ' + (SpeechRec ? '' : 'disabled') + '>⚡ فوري</button>'
+        + '      <button type="button" class="rfq-vm-eng-btn' + (engineMode === 'smart' ? ' on' : '') + '" data-eng="smart" ' + (mrSupported ? '' : 'disabled') + '>🎯 دقيق (AI)</button>'
+        + '    </div><br>'
+        + '    <button type="button" class="rfq-vm-mic ' + (listening ? 'listening' : '') + '" id="rfq-vm-mic" aria-label="تحدث الآن" ' + (analyzingSmart ? 'disabled' : '') + '>' + (analyzingSmart ? '⏳' : (listening ? '⏹' : '🎙')) + '</button>'
+        + ((listening && mediaRec) ? '<div class="rfq-vm-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button type="button" class="rfq-vm-stop-btn" id="rfq-vm-stop-go">⏹ تم — نفّذ</button>' : '')
+        + '    <div class="rfq-vm-status" id="rfq-vm-status">' + statusTxt + '</div>'
         + '  </div>'
         + '  <form class="rfq-vm-form" id="rfq-vm-form">'
         + '    <input type="text" id="rfq-vm-inp" class="rfq-vm-input" value="' + escH(spokenText) + '" placeholder="مثال: الساكن في ستر العلي، صمم كارت، وضع الكنيسة...">'
@@ -940,6 +1229,20 @@
         if (listening) finishListening();
         else startListening();
       };
+      var stopGoBtn = modal.querySelector('#rfq-vm-stop-go');
+      if (stopGoBtn) stopGoBtn.onclick = finishSmartRecording;
+      modal.querySelectorAll('[data-eng]').forEach(function (btn) {
+        btn.onclick = function () {
+          var m = btn.getAttribute('data-eng');
+          if (m === 'smart' && !mrSupported) return;
+          if (m === 'instant' && !SpeechRec) return;
+          abortListening();
+          engineMode = m;
+          setPreferredEngine(m);
+          feedbackHtml = '';
+          render();
+        };
+      });
       modal.querySelector('#rfq-vm-form').addEventListener('submit', function (ev) {
         ev.preventDefault();
         var v = modal.querySelector('#rfq-vm-inp').value;
@@ -961,7 +1264,7 @@
     render();
     if (presetText) {
       executeCommandText(presetText);
-    } else if (autoListen && SpeechRec) {
+    } else if (autoListen && (SpeechRec || mrSupported)) {
       // تشغيل متزامن داخل نفس ضغطة المستخدم حتى لا يحظر iOS Safari / Android Chrome المايكروفون
       startListening();
     }

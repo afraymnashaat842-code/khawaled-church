@@ -12,6 +12,7 @@
     bible: 1,
     agpeya: 1,
     liturgy: 1,
+    khulagi: 1,
     tasbeha: 1,
     pascha: 1,
     katamaros: 1,
@@ -554,9 +555,11 @@
     document.documentElement.setAttribute('data-liturgical-theme', theme.id);
 
     var churchOn = Boolean(document.body && document.body.classList.contains('rfq-church-mode'));
-    var fxPaused = !isFxEnabled() || prefersReducedMotion() || churchOn || isReadingRoute();
+    var readingOn = isReadingRoute();
+    var fxPaused = !isFxEnabled() || prefersReducedMotion() || churchOn || readingOn;
     if (document.body) {
       document.body.classList.toggle('rfq-fx-paused', fxPaused);
+      document.body.classList.toggle('rfq-reading-mode', readingOn);
     }
 
     var fxLayer = ensureFxLayer();

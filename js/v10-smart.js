@@ -2284,11 +2284,11 @@
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {
           var t = muts[i].target;
-          if (t && t.closest && t.closest('#v10-smart-hub, #v10-bible-hl-bar, #bs-streak-card, #bs-bible-done-wrap, #acs-root, #rfq-home-ai-card, #rfq-season-fx, #rfq-hero-stage, #rfq-season-ribbon, #rfq-church-bar')) continue;
+          if (t && t.closest && t.closest('#v10-smart-hub, #v10-bible-hl-bar, #bs-streak-card, #bs-bible-done-wrap, #acs-root, #rfq-home-ai-card, #rfq-season-fx, #rfq-hero-stage, #rfq-season-ribbon, #rfq-church-bar, #rfq-hero-countdown-slot')) continue;
           if (muts[i].type === 'childList') {
             var nodes = Array.prototype.slice.call(muts[i].addedNodes).concat(Array.prototype.slice.call(muts[i].removedNodes));
             if (nodes.length && nodes.every(function (n) {
-              return n && n.nodeType === 1 && (n.id === 'v10-smart-hub' || n.id === 'v10-bible-hl-bar' || n.id === 'bs-streak-card' || n.id === 'bs-bible-done-wrap' || n.id === 'acs-root' || n.id === 'rfq-home-ai-card' || n.id === 'rfq-season-fx' || n.id === 'rfq-hero-stage' || n.id === 'rfq-season-ribbon' || n.id === 'rfq-church-bar');
+              return n && n.nodeType === 1 && (n.id === 'v10-smart-hub' || n.id === 'v10-bible-hl-bar' || n.id === 'bs-streak-card' || n.id === 'bs-bible-done-wrap' || n.id === 'acs-root' || n.id === 'rfq-home-ai-card' || n.id === 'rfq-season-fx' || n.id === 'rfq-hero-stage' || n.id === 'rfq-season-ribbon' || n.id === 'rfq-church-bar' || n.id === 'rfq-hero-countdown-slot');
             })) continue;
           }
           scheduleV10();
